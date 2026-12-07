@@ -17,6 +17,7 @@ print/
   error.rs            ← PrintError enum
   adapter.rs          ← factory de drivers + dispatch (ESC/POS vs TSPL)
   ticket.rs           ← builders de tickets/comandas ESC/POS
+  shift_report.rs     ← corte de turno ESC/POS: filas a dos columnas (48) con codificación CP858 propia
   raw_usb.rs          ← transporte USB raw (nusb) para impresoras de etiqueta
   usb_detection.rs    ← detección de impresoras USB por class/VID
   label/
@@ -90,6 +91,7 @@ Detecta impresoras USB conectadas filtrando por:
 | Comando | Función | Descripción |
 | --- | --- | --- |
 | `print_ticket` | `print_ticket` | Imprime ticket de venta (ESC/POS) |
+| `print_shift_report` | `print_shift_report` | Imprime el corte de turno (ESC/POS, 80 mm) |
 | `print_command` | `print_command` | Imprime comanda de cocina (ESC/POS o TSPL) |
 | `test_printer` | `test_printer` | Envía página de prueba |
 | `list_usb_printers` | `list_usb_printers` | Lista impresoras USB detectadas |
@@ -100,13 +102,14 @@ Detecta impresoras USB conectadas filtrando por:
 | --- | --- |
 | `adapter.rs` | Parseo de direcciones USB/network, dispatch a TSPL, flush del driver |
 | `ticket.rs` | Render de items/modifiers ESC/POS, encoding PC858 |
+| `shift_report.rs` | Limpieza de caracteres, bytes CP858 (guion ASCII, `¿`), filas a 48 columnas, sin líneas de ticket de venta |
 | `label/tspl.rs` | Estructura de comandos TSPL, BITMAP, dimensiones, sin TEXT ni END |
 | `label/raster.rs` | Dimensiones del bitmap, padding, pixels negros por texto |
 | `label/zpl.rs` | Estructura de comandos ZPL |
 | `label/epl.rs` | Estructura de comandos EPL |
 | `label/cpcl.rs` | Estructura de comandos CPCL |
 
-Correr: `cargo test --lib print::` (30 tests).
+Correr: `cargo test --lib print::` (49 tests).
 
 ## Dependencias
 

@@ -68,6 +68,7 @@ The webview never touches SQLite, the filesystem, or printer hardware directly â
 | Command                    | Purpose                                                                                                 |
 | -------------------------- | ------------------------------------------------------------------------------------------------------- |
 | `print_ticket`             | Print a sale receipt (ESC/POS).                                                                         |
+| `print_shift_report`       | Print the shift cut summary (ESC/POS).                                                                  |
 | `print_command`            | Print a kitchen ticket â€” ESC/POS or a TSPL label, depending on the target printer.                      |
 | `test_printer`             | Send a test page to a configured printer.                                                               |
 | `list_usb_printers`        | Enumerate connected USB printers by device class/VID.                                                   |

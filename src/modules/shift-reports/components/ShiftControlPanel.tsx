@@ -10,7 +10,6 @@ import { useFetchOrderDetail } from "../use-order-management";
 import { usePrinters } from "@/modules/printer";
 import { PRINTER_ROLE } from "@/modules/printer";
 import { useCategories } from "@/modules/menu";
-import { useFeatureFlagsStore } from "@/modules/feature-flags";
 import { useSettingsStore } from "@/modules/settings";
 import { formatPosCurrency } from "@/lib/currency";
 import { reprintOrder } from "../lib/reprint-order";
@@ -95,9 +94,9 @@ export function ShiftControlPanel() {
   const { data: history = [], isLoading } = useShiftHistory();
   const { data: printers = [] } = usePrinters();
   const { data: categories = [] } = useCategories();
-  const categoriesEnabled = useFeatureFlagsStore((state) => state.flags.categories_enabled ?? false);
   const comandaHeaderText = useSettingsStore((state) => state.comandaHeaderText);
   const shiftListOrder = useSettingsStore((state) => state.shiftListOrder);
+  const locale = useSettingsStore((state) => state.locale);
   const headerText = comandaHeaderText?.trim() || "COMANDA";
   const orderedHistory = sortShiftList(history, (shift) => shift.openedAt, shiftListOrder);
   const queryClient = useQueryClient();
@@ -193,24 +192,31 @@ export function ShiftControlPanel() {
 
     const result = await reprintShiftReport(reportData, defaultReceiptPrinter, {
       title: t("reportTitle"),
-      ordersLabel: t("totalOrders"),
-      itemsLabel: t("totalItems"),
-      cashLabel: t("cashTotal"),
-      cardLabel: t("cardTotal"),
-      platformLabel: t("platformTotal"),
-      localLabel: t("localSales"),
-      pendingLabel: t("deliveryPending"),
-      voidedLabel: t("orderVoidedBadge"),
-      totalLabel: t("totalSales"),
-      openingCashLabel: t("openingCashLabel"),
-      expectedCashLabel: t("expectedCash"),
-      countedCashLabel: t("countedCashLabel"),
-      differenceLabel: t("cashDifference"),
-      categorySalesLabel: t("salesByCategory"),
-      uncategorizedCategoryLabel: t("uncategorizedCategory"),
-      itemCountLabel: t("itemCount"),
-      promotionsLabel: t("promotions.title"),
-    }, categoriesEnabled);
+      openedAt: t("openedAt"),
+      closedAt: t("closedAt"),
+      orders: t("totalOrders"),
+      items: t("totalItems"),
+      pendingDeliveries: t("deliveryPending"),
+      voidedOrders: t("filterVoided"),
+      totalSales: t("totalSales"),
+      paymentsTitle: t("paymentsSummary"),
+      cash: t("cashTotal"),
+      card: t("cardTotal"),
+      platform: t("platformTotal"),
+      channelsTitle: t("salesByChannel"),
+      local: t("localSales"),
+      cashSummaryTitle: t("cashSummary"),
+      openingCash: t("cashSummaryOpening"),
+      cashSales: t("cashSummarySales"),
+      cashIncome: t("cashSummaryIncome"),
+      cashExpense: t("cashSummaryExpense"),
+      expectedCash: t("cashSummaryExpected"),
+      countedCash: t("cashSummaryCounted"),
+      difference: t("cashSummaryDifference"),
+      differenceZero: t("cashDifferenceZero"),
+      differencePositive: t("cashDifferencePositive"),
+      differenceNegative: t("cashDifferenceNegative"),
+    }, locale);
     if (result.isErr()) {
       toast.error(t("reprintFailed"));
     } else {

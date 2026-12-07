@@ -5,210 +5,186 @@ import type { Printer } from "@/modules/printer";
 import type { ShiftReport } from "../shift";
 import { formatPosCurrency } from "@/lib/currency";
 
+const UBER_EATS_LABEL = "Uber Eats";
+const DIDI_LABEL = "DiDi";
+
 export interface ReprintShiftReportLabels {
   title: string;
-  ordersLabel: string;
-  itemsLabel: string;
-  cashLabel: string;
-  cardLabel: string;
-  platformLabel: string;
-  localLabel: string;
-  pendingLabel: string;
-  voidedLabel: string;
-  totalLabel: string;
-  openingCashLabel: string;
-  expectedCashLabel: string;
-  countedCashLabel: string;
-  differenceLabel: string;
-  categorySalesLabel: string;
-  uncategorizedCategoryLabel: string;
-  itemCountLabel: string;
-  promotionsLabel: string;
+  openedAt: string;
+  closedAt: string;
+  orders: string;
+  items: string;
+  pendingDeliveries: string;
+  voidedOrders: string;
+  totalSales: string;
+  paymentsTitle: string;
+  cash: string;
+  card: string;
+  platform: string;
+  channelsTitle: string;
+  local: string;
+  cashSummaryTitle: string;
+  openingCash: string;
+  cashSales: string;
+  cashIncome: string;
+  cashExpense: string;
+  expectedCash: string;
+  countedCash: string;
+  difference: string;
+  differenceZero: string;
+  differencePositive: string;
+  differenceNegative: string;
 }
 
-export interface ReprintShiftReportPayload {
+export interface ShiftReportPrintRow {
+  label: string;
+  value: string;
+  emphasis: boolean;
+}
+
+export interface ShiftReportPrintSection {
+  heading: string | null;
+  rows: ShiftReportPrintRow[];
+}
+
+export interface PrintShiftReportPayload {
   printerType: string;
   printerAddress: string;
-  ticketNumber: number;
-  createdAt: string;
-  total: number;
-  items: Array<{
-    name: string;
-    quantity: number;
-    unitPrice: number;
-    modifiers: Array<{
-      groupName: string;
-      optionName: string | null;
-      textValue: string | null;
-    }>;
-  }>;
-  payments: Array<{
-    method: string;
-    amount: number;
-    cashReceived: number | null;
-  }>;
+  title: string;
+  sections: ShiftReportPrintSection[];
 }
 
-type ReprintShiftReportItem = ReprintShiftReportPayload["items"][number];
+function row(label: string, value: string, emphasis = false): ShiftReportPrintRow {
+  return { label, value, emphasis };
+}
 
-function createSummaryItem(name: string, totalSales = 0): ReprintShiftReportItem {
+function formatPrintDateTime(date: Date, locale: string): string {
+  const day = new Intl.DateTimeFormat(locale, {
+    day: "2-digit",
+    month: "2-digit",
+    year: "numeric",
+  }).format(date);
+  const time = new Intl.DateTimeFormat(locale, {
+    hour: "2-digit",
+    minute: "2-digit",
+    hourCycle: "h23",
+  }).format(date);
+  return `${day} ${time}`;
+}
+
+function formatCashDifference(cents: number): string {
+  if (cents > 0) return `+${formatPosCurrency(cents)}`;
+  if (cents < 0) return `-${formatPosCurrency(Math.abs(cents))}`;
+  return formatPosCurrency(0);
+}
+
+function cashDifferenceVerdict(cents: number, labels: ReprintShiftReportLabels): string {
+  if (cents > 0) return labels.differencePositive;
+  if (cents < 0) return labels.differenceNegative;
+  return labels.differenceZero;
+}
+
+function buildPeriodSection(
+  report: ShiftReport,
+  labels: ReprintShiftReportLabels,
+  locale: string,
+): ShiftReportPrintSection {
   return {
-    name,
-    quantity: 1,
-    unitPrice: totalSales,
-    modifiers: [],
+    heading: null,
+    rows: [
+      row(labels.openedAt, formatPrintDateTime(report.openedAt, locale)),
+      ...(report.closedAt ? [row(labels.closedAt, formatPrintDateTime(report.closedAt, locale))] : []),
+    ],
   };
 }
 
-function buildCategorySummaryItems(
-  report: ShiftReport,
-  labels: ReprintShiftReportLabels,
-): ReprintShiftReportItem[] {
-  if (report.salesByCategory.length === 0) return [];
+function buildSalesSection(report: ShiftReport, labels: ReprintShiftReportLabels): ShiftReportPrintSection {
+  const voidedOrders = report.orders.filter((order) => order.isVoided).length;
+
+  return {
+    heading: null,
+    rows: [
+      row(labels.orders, String(report.totalOrders)),
+      row(labels.items, String(report.totalItems)),
+      ...(report.pendingDeliveries > 0
+        ? [row(labels.pendingDeliveries, String(report.pendingDeliveries))]
+        : []),
+      ...(voidedOrders > 0 ? [row(labels.voidedOrders, String(voidedOrders))] : []),
+      row(labels.totalSales, formatPosCurrency(report.totalSales), true),
+    ],
+  };
+}
+
+function buildPaymentsSection(report: ShiftReport, labels: ReprintShiftReportLabels): ShiftReportPrintSection {
+  return {
+    heading: labels.paymentsTitle,
+    rows: [
+      row(labels.cash, formatPosCurrency(report.cashTotal)),
+      row(labels.card, formatPosCurrency(report.cardTotal)),
+      ...(report.platformTotal > 0 ? [row(labels.platform, formatPosCurrency(report.platformTotal))] : []),
+    ],
+  };
+}
+
+function buildChannelSections(report: ShiftReport, labels: ReprintShiftReportLabels): ShiftReportPrintSection[] {
+  if (report.uberTotal + report.didiTotal <= 0) return [];
 
   return [
-    createSummaryItem(labels.categorySalesLabel),
-    ...report.salesByCategory.map((category) => {
-      const categoryName = category.categoryName ?? labels.uncategorizedCategoryLabel;
-      return createSummaryItem(
-        `${categoryName} — ${category.totalItems} ${labels.itemCountLabel}`,
-        category.totalSales,
-      );
-    }),
+    {
+      heading: labels.channelsTitle,
+      rows: [
+        row(labels.local, formatPosCurrency(report.localTotal)),
+        ...(report.uberTotal > 0 ? [row(UBER_EATS_LABEL, formatPosCurrency(report.uberTotal))] : []),
+        ...(report.didiTotal > 0 ? [row(DIDI_LABEL, formatPosCurrency(report.didiTotal))] : []),
+      ],
+    },
   ];
 }
 
-function buildPromotionSummaryItems(
-  report: ShiftReport,
-  labels: ReprintShiftReportLabels,
-): ReprintShiftReportItem[] {
-  if (report.promotions.length === 0) return [];
-
-  return [
-    createSummaryItem(labels.promotionsLabel),
-    ...report.promotions.map((promotion) =>
-      createSummaryItem(`${promotion.name} — ${promotion.timesApplied}x`, promotion.discountTotal),
-    ),
-  ];
+function buildCashSection(report: ShiftReport, labels: ReprintShiftReportLabels): ShiftReportPrintSection {
+  return {
+    heading: labels.cashSummaryTitle,
+    rows: [
+      row(labels.openingCash, formatPosCurrency(report.openingCash)),
+      row(labels.cashSales, `+${formatPosCurrency(report.cashTotal)}`),
+      ...(report.cashMovementsIn > 0
+        ? [row(labels.cashIncome, `+${formatPosCurrency(report.cashMovementsIn)}`)]
+        : []),
+      ...(report.cashMovementsOut > 0
+        ? [row(labels.cashExpense, `-${formatPosCurrency(report.cashMovementsOut)}`)]
+        : []),
+      row(labels.expectedCash, formatPosCurrency(report.expectedCash), true),
+      ...(report.countedCash !== null ? [row(labels.countedCash, formatPosCurrency(report.countedCash))] : []),
+      ...(report.cashDifference !== null
+        ? [
+            row(
+              `${labels.difference} (${cashDifferenceVerdict(report.cashDifference, labels)})`,
+              formatCashDifference(report.cashDifference),
+              true,
+            ),
+          ]
+        : []),
+    ],
+  };
 }
 
-export function buildReprintShiftReportPayload(
+export function buildShiftReportPrintPayload(
   report: ShiftReport,
   printer: Pick<Printer, "type" | "address">,
   labels: ReprintShiftReportLabels,
-  categoriesEnabled: boolean,
-): ReprintShiftReportPayload {
-  const dateStr = report.closedAt
-    ? `${new Date(report.openedAt).toLocaleString()} — ${new Date(report.closedAt).toLocaleString()}`
-    : new Date(report.openedAt).toLocaleString();
-
+  locale: string,
+): PrintShiftReportPayload {
   return {
     printerType: printer.type,
     printerAddress: printer.address,
-    ticketNumber: 0,
-    createdAt: dateStr,
-    total: report.totalSales,
-    items: [
-      {
-        name: labels.title,
-        quantity: 1,
-        unitPrice: 0,
-        modifiers: [],
-      },
-      {
-        name: `${labels.ordersLabel}: ${report.totalOrders}`,
-        quantity: 1,
-        unitPrice: 0,
-        modifiers: [],
-      },
-      {
-        name: `${labels.itemsLabel}: ${report.totalItems}`,
-        quantity: 1,
-        unitPrice: 0,
-        modifiers: [],
-      },
-      {
-        name: `${labels.cashLabel}: ${formatPosCurrency(report.cashTotal)}`,
-        quantity: 1,
-        unitPrice: 0,
-        modifiers: [],
-      },
-      {
-        name: `${labels.cardLabel}: ${formatPosCurrency(report.cardTotal)}`,
-        quantity: 1,
-        unitPrice: 0,
-        modifiers: [],
-      },
-      {
-        name: `${labels.totalLabel}: ${formatPosCurrency(report.totalSales)}`,
-        quantity: 1,
-        unitPrice: 0,
-        modifiers: [],
-      },
-      {
-        name: `${labels.openingCashLabel}: ${formatPosCurrency(report.openingCash)}`,
-        quantity: 1,
-        unitPrice: 0,
-        modifiers: [],
-      },
-      {
-        name: `${labels.expectedCashLabel}: ${formatPosCurrency(report.expectedCash)}`,
-        quantity: 1,
-        unitPrice: 0,
-        modifiers: [],
-      },
-      ...(report.countedCash !== null
-        ? [
-            {
-              name: `${labels.countedCashLabel}: ${formatPosCurrency(report.countedCash)}`,
-              quantity: 1,
-              unitPrice: 0,
-              modifiers: [],
-            },
-          ]
-        : []),
-      ...(report.cashDifference !== null
-        ? [
-            {
-              name: `${labels.differenceLabel}: ${report.cashDifference >= 0 ? "+" : ""}${formatPosCurrency(report.cashDifference)}`,
-              quantity: 1,
-              unitPrice: 0,
-              modifiers: [],
-            },
-          ]
-        : []),
-      createSummaryItem(`${labels.localLabel}: ${formatPosCurrency(report.localTotal)}`),
-      createSummaryItem(`Uber Eats: ${formatPosCurrency(report.uberTotal)}`),
-      createSummaryItem(`DiDi: ${formatPosCurrency(report.didiTotal)}`),
-      ...report.deliveryByChannel.flatMap((entry) => {
-        const channelLabel = entry.channel === "didi" ? "DiDi" : "Uber Eats";
-        return [
-          ...(entry.cash > 0 ? [createSummaryItem(`${channelLabel} · ${labels.cashLabel}: ${formatPosCurrency(entry.cash)}`)] : []),
-          ...(entry.platform > 0 ? [createSummaryItem(`${channelLabel} · ${labels.platformLabel}: ${formatPosCurrency(entry.platform)}`)] : []),
-        ];
-      }),
-      ...(report.platformTotal > 0 ? [createSummaryItem(`${labels.platformLabel}: ${formatPosCurrency(report.platformTotal)}`)] : []),
-      createSummaryItem(`${labels.pendingLabel}: ${report.pendingDeliveries}`),
-      ...(categoriesEnabled ? buildCategorySummaryItems(report, labels) : []),
-      ...buildPromotionSummaryItems(report, labels),
-      ...report.orders.map((order) => ({
-        name: [
-          `#${order.ticketNumber}`,
-          order.channel === "local" ? null : order.channel === "didi" ? "DiDi" : "Uber Eats",
-          order.deliveryReference,
-          order.isPending ? labels.pendingLabel : formatPosCurrency(order.total),
-          order.isVoided ? labels.voidedLabel : null,
-        ].filter(Boolean).join(" — "),
-        quantity: 1,
-        unitPrice: 0,
-        modifiers: [] as Array<{ groupName: string; optionName: string | null; textValue: string | null }>,
-      })),
+    title: labels.title,
+    sections: [
+      buildPeriodSection(report, labels, locale),
+      buildSalesSection(report, labels),
+      buildPaymentsSection(report, labels),
+      ...buildChannelSections(report, labels),
+      buildCashSection(report, labels),
     ],
-    payments: [
-      { method: "cash", amount: report.cashTotal, cashReceived: report.cashTotal },
-      { method: "card", amount: report.cardTotal, cashReceived: null },
-      { method: "platform", amount: report.platformTotal, cashReceived: null },
-    ].filter((payment) => payment.amount > 0),
   };
 }
 
@@ -216,16 +192,16 @@ export function reprintShiftReport(
   report: ShiftReport,
   printer: Printer | null,
   labels: ReprintShiftReportLabels,
-  categoriesEnabled = false,
+  locale: string,
 ): ResultAsync<void, Error> {
   if (!printer) {
     return okAsync(undefined);
   }
 
-  const payload = buildReprintShiftReportPayload(report, printer, labels, categoriesEnabled);
+  const payload = buildShiftReportPrintPayload(report, printer, labels, locale);
 
   const invokeAsync = async (): Promise<void> => {
-    await invoke("print_ticket", { input: payload });
+    await invoke("print_shift_report", { input: payload });
   };
 
   return ResultAsync.fromPromise(invokeAsync(), (error) => {

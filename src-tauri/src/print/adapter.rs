@@ -2,6 +2,7 @@ use super::error::PrintError;
 use super::label::{build_label_bytes, build_test_label, LabelLanguage, LabelPayload};
 #[cfg(not(target_os = "windows"))]
 use super::raw_usb::RawLabelUsbDriver;
+use super::shift_report::{build_shift_report, ShiftReportPayload};
 use super::ticket::{build_command, build_ticket, CommandPayload, TicketPayload};
 use escpos::printer::Printer;
 use escpos::printer_options::PrinterOptions;
@@ -219,6 +220,28 @@ pub fn print_ticket_with_driver(
         #[cfg(not(target_os = "windows"))]
         PrinterDriver::LabelUsb(label_driver) => print_ticket_inner(label_driver, payload),
         PrinterDriver::Network(net_driver) => print_ticket_inner(net_driver, payload),
+        PrinterDriver::None => Ok(()),
+    }
+}
+
+fn print_shift_report_inner<D: escpos::driver::Driver>(
+    driver: D,
+    payload: &ShiftReportPayload,
+) -> Result<(), PrintError> {
+    let mut printer = build_printer(driver);
+    build_shift_report(&mut printer, payload)?;
+    Ok(())
+}
+
+pub fn print_shift_report_with_driver(
+    driver: PrinterDriver,
+    payload: &ShiftReportPayload,
+) -> Result<(), PrintError> {
+    match driver {
+        PrinterDriver::Usb(usb_driver) => print_shift_report_inner(usb_driver, payload),
+        #[cfg(not(target_os = "windows"))]
+        PrinterDriver::LabelUsb(label_driver) => print_shift_report_inner(label_driver, payload),
+        PrinterDriver::Network(net_driver) => print_shift_report_inner(net_driver, payload),
         PrinterDriver::None => Ok(()),
     }
 }

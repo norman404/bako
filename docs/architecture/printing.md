@@ -24,7 +24,7 @@ Frontend code is named by module and role rather than by file path, so a file mo
 - `list_usb_printers` — discover connected USB printers when an admin is adding one.
 - `test_printer` — send a test page for a printer being configured.
 
-The actual "print this sale" or "print this kitchen ticket" calls do **not** live in `printer`. They live in the modules that produce something worth printing — ticket printing and kitchen-command printing in `checkout`, and the shift-report reprint flow in `shift-reports` — which read a `Printer` record's `type`/`address`/label settings and pass them straight through as the target for `print_ticket` / `print_command`.
+The actual "print this sale" or "print this kitchen ticket" calls do **not** live in `printer`. They live in the modules that produce something worth printing — ticket printing and kitchen-command printing in `checkout`, and the shift-report reprint flow in `shift-reports` — which read a `Printer` record's `type`/`address`/label settings and pass them straight through as the target for `print_ticket` / `print_command` / `print_shift_report`.
 
 ---
 
@@ -34,7 +34,8 @@ Verified against `src-tauri/src/commands.rs` (the shared Tauri command file — 
 
 | Command | Rust function | Called from (frontend) | Purpose |
 |---|---|---|---|
-| `print_ticket` | `print_ticket` | `checkout` — ticket printing; `shift-reports` — shift-report reprint | Print a sale receipt (ESC/POS only) |
+| `print_ticket` | `print_ticket` | `checkout` — ticket printing; `shift-reports` — order reprint | Print a sale receipt (ESC/POS only) |
+| `print_shift_report` | `print_shift_report` | `shift-reports` — shift-report reprint | Print the shift cut summary: two-column rows on 80 mm paper (ESC/POS only) |
 | `print_command` | `print_command` | `checkout` — kitchen-command printing | Print a kitchen/bar command (ESC/POS receipt printer or TSPL label printer, dispatched by `printerType`) |
 | `test_printer` | `test_printer` | `printer` — test page for a printer being configured | Send a test page to a configured printer |
 | `list_usb_printers` | `list_usb_printers` | `printer` — USB discovery | Detect connected USB printers for the "add printer" flow |
@@ -47,9 +48,9 @@ They all take/return plain serializable structs (`Result<T, String>` on the Rust
 
 At a high level, ignoring the line-by-line detail already in the Rust README:
 
-1. A frontend module (`checkout`, `shift-reports`) builds a payload from domain data plus a `Printer` record's `type`/`address`/label config, and calls `invoke("print_command", { input: payload })` (or `print_ticket`).
+1. A frontend module (`checkout`, `shift-reports`) builds a payload from domain data plus a `Printer` record's `type`/`address`/label config, and calls `invoke("print_command", { input: payload })` (or `print_ticket` / `print_shift_report`).
 2. The call crosses the Tauri IPC boundary into `commands.rs`, which builds a strongly-typed input struct and calls into `print::adapter::create_printer_driver(printer_type, printer_address)` to pick the right driver for the target.
-3. The engine builds the bytes for the job — ESC/POS via `print::ticket` for receipts, or TSPL/ZPL/EPL/CPCL via `print::label` for labels (see routes below).
+3. The engine builds the bytes for the job — ESC/POS via `print::ticket` for receipts and `print::shift_report` for the shift cut, or TSPL/ZPL/EPL/CPCL via `print::label` for labels (see routes below).
 4. The driver writes the bytes to the physical transport: the `escpos` crate's own USB/network transport for receipt printers, or `print::raw_usb` (raw `nusb` bulk OUT, XPrinter-specific handshake) for label printers on macOS/Linux.
 5. The `Result<(), String>` travels back across IPC and becomes a resolved/rejected `ResultAsync` for the calling module.
 

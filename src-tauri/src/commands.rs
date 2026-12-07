@@ -9,9 +9,10 @@ use tauri::{AppHandle, Manager, Runtime};
 
 use crate::print::usb_detection::detect_usb_printers;
 use crate::print::{
-    create_printer_driver, print_command_with_driver, print_ticket_with_driver,
-    test_printer_with_driver, CommandItem, CommandPayload, LabelConfig, TicketDiscount, TicketItem,
-    TicketPayload, TicketPayment,
+    create_printer_driver, print_command_with_driver, print_shift_report_with_driver,
+    print_ticket_with_driver, test_printer_with_driver, CommandItem, CommandPayload, LabelConfig,
+    ShiftReportPayload, ShiftReportSection, TicketDiscount, TicketItem, TicketPayload,
+    TicketPayment,
 };
 
 const DATABASE_BACKUP_DIRECTORY: &str = "backups";
@@ -60,6 +61,41 @@ pub fn print_ticket(input: PrintTicketInput) -> Result<(), String> {
 
     print_ticket_with_driver(driver, &payload).map_err(|e| {
         log::error!("print_ticket: failed to print: {}", e);
+        e.to_string()
+    })
+}
+
+#[derive(Debug, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct PrintShiftReportInput {
+    pub printer_type: String,
+    pub printer_address: String,
+    pub title: String,
+    pub sections: Vec<ShiftReportSection>,
+}
+
+#[tauri::command]
+pub fn print_shift_report(input: PrintShiftReportInput) -> Result<(), String> {
+    log::info!(
+        "print_shift_report: type={}, address={}, sections={}",
+        input.printer_type,
+        input.printer_address,
+        input.sections.len()
+    );
+
+    let driver =
+        create_printer_driver(&input.printer_type, &input.printer_address).map_err(|e| {
+            log::error!("print_shift_report: failed to create driver: {}", e);
+            e.to_string()
+        })?;
+
+    let payload = ShiftReportPayload {
+        title: input.title,
+        sections: input.sections,
+    };
+
+    print_shift_report_with_driver(driver, &payload).map_err(|e| {
+        log::error!("print_shift_report: failed to print: {}", e);
         e.to_string()
     })
 }

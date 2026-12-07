@@ -285,6 +285,7 @@ pub fn run() {
         })
         .invoke_handler(tauri::generate_handler![
             commands::print_ticket,
+            commands::print_shift_report,
             commands::print_command,
             commands::test_printer,
             commands::list_usb_printers,
