@@ -15,7 +15,7 @@ You'll need these installed before you can build and run Bako:
 | Tool | Version | Notes |
 | --- | --- | --- |
 | **Node.js** | `20+` | Use [nvm](https://github.com/nvm-sh/nvm) or [fnm](https://github.com/Schniz/fnm) to manage versions |
-| **Bun** | `1.3+` | `curl -fsSL https://bun.sh/install \| bash` — see [bun.sh](https://bun.sh) |
+| **Bun** | `1.5.0+` | `curl -fsSL https://bun.sh/install \| bash` — see [bun.sh](https://bun.sh) |
 | **Rust** | `stable` | Install via [rustup](https://rustup.rs/) — required by Tauri |
 | **Git** | any recent | |
 
@@ -70,12 +70,15 @@ Want just the web dev server (no Tauri shell)? `bun run dev` boots Vite alone �
 | --- | --- |
 | `bun run dev` | Vite dev server only (no Tauri/native APIs) |
 | `bun run tauri dev` | Full desktop app — **recommended for feature work** |
-| `bun run build` | Production build (`tsc` + `vite build`) |
-| `bun run test` | Focused TypeScript contract tests |
-| `bun run test:watch` | Focused TypeScript contract tests in watch mode |
+| `bun run build` | Type-check with Bun and build for production with Vite |
+| `bun run lint` | Lint with Bun |
+| `bun check` | Check TypeScript types without building |
+| `bun run format <paths>` | Format selected files with Bun |
+| `bun run test` | Run frontend tests with Vitest on Bun |
+| `bun run test:watch` | Run Vitest in watch mode on Bun |
 | `cargo test --manifest-path src-tauri/Cargo.toml` | Rust test suite |
 
-Bako uses **oxlint** as its linter, and there is no formatter configured yet — follow the style of the surrounding code. The commands a change has to pass before you open a PR are the canonical gate in [`BAKO.md`](./BAKO.md#verify-before-claiming-done).
+Pass the paths you want to format, or run `bun run format --check <paths>` to check them without writing. The commands a change has to pass before you open a PR are the canonical gate in [`BAKO.md`](./BAKO.md#verify-before-claiming-done).
 
 ---
 

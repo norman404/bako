@@ -6,7 +6,7 @@ A local-first desktop point-of-sale (POS) application for restaurants, cafeteria
 [![Release](https://img.shields.io/github/v/release/norman404/bako)](https://github.com/norman404/bako/releases)
 [![CI](https://img.shields.io/github/actions/workflow/status/norman404/bako/ci.yml?branch=main&label=CI)](https://github.com/norman404/bako/actions)
 ![Node](https://img.shields.io/badge/node-%3E%3D20-green)
-![Bun](https://img.shields.io/badge/Bun-%3E%3D1.3-black)
+![Bun](https://img.shields.io/badge/Bun-%3E%3D1.5.0-black)
 
 Bako is a single-screen desktop POS built with **Tauri 2 + React 19 + TypeScript**. The UI runs on Vite and persists data locally in **SQLite** through `@tauri-apps/plugin-sql` and **Drizzle ORM**. No application backend is required for the core local workflow.
 
@@ -46,7 +46,7 @@ The project is moving toward a flat, feature-oriented module architecture intern
 ## Prerequisites
 
 - **Node.js** 20+
-- **Bun** 1.3+
+- **Bun** 1.5.0+
 - **Rust** stable (install via [rustup](https://rustup.rs/))
 
 ### OS-specific requirements
@@ -96,12 +96,15 @@ bun run tauri dev
 | Command | Description |
 | --- | --- |
 | `bun run dev` | Start Vite dev server (web only) |
-| `bun run build` | Type-check and build for production (`tsc` + `vite build`) |
+| `bun run build` | Type-check with Bun and build for production with Vite |
 | `bun run preview` | Preview the production build locally |
 | `bun run tauri dev` | Run as a Tauri desktop app (development) |
 | `bun run tauri build` | Build the desktop app for production |
-| `bun run test` | Run focused TypeScript contract tests |
-| `bun run test:watch` | Watch focused TypeScript contract tests |
+| `bun run lint` | Lint with Bun |
+| `bun check` | Check TypeScript types without building |
+| `bun run format <paths>` | Format selected files with Bun |
+| `bun run test` | Run frontend tests with Vitest on Bun |
+| `bun run test:watch` | Run Vitest in watch mode on Bun |
 | `cargo test --manifest-path src-tauri/Cargo.toml` | Run Rust tests |
 
 ### Development philosophy

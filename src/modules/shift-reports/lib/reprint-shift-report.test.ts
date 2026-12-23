@@ -190,7 +190,7 @@ describe("buildShiftReportPrintPayload", () => {
     const payload = buildShiftReportPrintPayload(report, PRINTER, LABELS, LOCALE);
 
     // Assert
-    const cashSection = payload.sections.at(-1);
+    const cashSection = payload.sections[payload.sections.length - 1];
     expect(cashSection?.rows.map((row) => `${row.label} | ${row.value}`)).toEqual([
       "Efectivo inicial | $100.00",
       "Ventas en efectivo | +$500.00",
@@ -200,7 +200,7 @@ describe("buildShiftReportPrintPayload", () => {
       "Contado | $620.00",
       "Diferencia (Faltante) | -$10.00",
     ]);
-    expect(cashSection?.rows.at(-1)?.emphasis).toBe(true);
+    expect(cashSection?.rows[cashSection.rows.length - 1]?.emphasis).toBe(true);
   });
 
   // CASE: The cashier counted more cash than expected.
@@ -213,7 +213,8 @@ describe("buildShiftReportPrintPayload", () => {
     const payload = buildShiftReportPrintPayload(report, PRINTER, LABELS, LOCALE);
 
     // Assert
-    const differenceRow = payload.sections.at(-1)?.rows.at(-1);
+    const cashSection = payload.sections[payload.sections.length - 1];
+    const differenceRow = cashSection?.rows[cashSection.rows.length - 1];
     expect(differenceRow).toEqual({ label: "Diferencia (Sobrante)", value: "+$5.00", emphasis: true });
   });
 
@@ -229,7 +230,7 @@ describe("buildShiftReportPrintPayload", () => {
     // Assert
     const lines = sectionLines(payload);
     expect(lines[0]).toEqual(["Inicio | 01/08/2026 08:00"]);
-    expect(lines.at(-1)).toEqual([
+    expect(lines[lines.length - 1]).toEqual([
       "Efectivo inicial | $100.00",
       "Ventas en efectivo | +$500.00",
       "Esperado | $600.00",

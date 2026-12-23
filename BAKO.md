@@ -18,7 +18,7 @@ Bako is not intended to become a collection of framework layers. Architecture ex
 - SQLite + Drizzle ORM
 - TanStack Query
 - Zustand 5
-- Bun (>= 1.3)
+- Bun (>= 1.5.0)
 
 ## Quality bar
 
@@ -37,11 +37,13 @@ This is the canonical gate list; other documents link here instead of restating 
 **CI gate** — `.github/workflows/ci.yml` runs exactly these four, in this order:
 
 ```bash
-bun run lint        # oxlint
-bun run build       # tsc + vite build — there is no `typecheck` script
-bun run test        # Vitest frontend contract tests under src/
+bun run lint
+bun run build
+bun run test
 cargo test --manifest-path src-tauri/Cargo.toml
 ```
+
+Lint uses Bun's built-in linter. The frontend build runs `bun check` before bundling with Vite. Vitest runs under Bun.
 
 **Local gate** — CI does **not** run this. Run it yourself whenever a change reaches `src-tauri/src/print/`:
 
@@ -49,7 +51,7 @@ cargo test --manifest-path src-tauri/Cargo.toml
 cd src-tauri && cargo test --lib print::
 ```
 
-Before a release, `.pi/skills/bako-release/SKILL.md` enforces `bun run lint`, `bun run test`, and `cargo test --manifest-path src-tauri/Cargo.toml` as hard gates before any version file is touched.
+Before a release, `.pi/skills/bako-release/SKILL.md` enforces `bun run lint`, `bun check`, `bun run test`, and `cargo test --manifest-path src-tauri/Cargo.toml` as hard gates before any version file is touched.
 
 ## Conventions
 

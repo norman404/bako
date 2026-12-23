@@ -1,15 +1,16 @@
 ---
 name: bako-release
-description: Create a new Bako release by bumping the version, committing, tagging, and pushing. Runs lint and tests first. Trigger when the user asks for a new release, new build, version bump, or cut a release.
+description: Create a new Bako release by bumping the version, committing, tagging, and pushing. Runs lint, type checks, and tests first. Trigger when the user asks for a new release, new build, version bump, or cut a release.
 ---
 
 # Bako Release
 
-Create a new release for the Bako desktop POS. This is a **manual, gated workflow**: lint and tests must pass before any version files are touched.
+Create a new release for the Bako desktop POS. This is a **manual, gated workflow**: lint, type checks, and tests must pass before any version files are touched.
 
 ## Preconditions
 
 - You are inside the Bako repository root.
+- You are using the Bun version pinned in `package.json`.
 - The current branch is `main` (or the user explicitly asked for another branch).
 - The working tree is clean. If it is not, stop and ask the user what to do.
 
@@ -33,13 +34,13 @@ Bako uses a `YY.M.patch` scheme (e.g. `26.7.10`).
 - Bump **patch** by default unless the user explicitly asks for a different bump.
 - If the month/year changed, adjust accordingly with the user's confirmation.
 
-### 3. Run lint — HARD GATE
+### 3. Run lint and type checks — HARD GATE
 
 ```bash
-bun run lint
+bun run lint && bun check
 ```
 
-If lint fails, **STOP**. Report errors and do not continue. No version files may be modified until lint is green.
+If either command fails, **STOP**. Report errors and do not modify version files.
 
 ### 4. Run tests — HARD GATE
 
@@ -101,18 +102,17 @@ git push origin v<new-version>
 
 ### 10. Verify the release workflow
 
-Pushing the tag `v*` triggers `.github/workflows/release.yml`. Confirm:
+Pushing the tag `v*` triggers `.github/workflows/release.yml`. Check the run for this tag:
 
 ```bash
-git log --oneline -3
-git describe --tags --exact-match
+gh run list --workflow release.yml --branch "v<new-version>" --event push --limit 1 --json status,conclusion,url
 ```
 
-Report that the GitHub Actions release build has started.
+Report the observed status and run URL. If no run is returned, say the build has not been confirmed. After a successful run, verify that the release is published with `gh release view "v<new-version>" --json isDraft,publishedAt,url`.
 
 ## Safety Rules
 
-- **NEVER** bump the version if lint or tests fail.
+- **NEVER** bump the version if lint, type checks, or tests fail.
 - **NEVER** hand-edit `Cargo.lock`; use `cargo update -p bako`.
 - **NEVER** touch the Tauri signing pubkey or `TAURI_SIGNING_PRIVATE_KEY`; those are unrelated to version bumps.
 - **NEVER** create a lightweight tag; always use `git tag -a`.
@@ -121,15 +121,18 @@ Report that the GitHub Actions release build has started.
 ## Return Summary
 
 ```markdown
-## Release Created
+## Release Status
 
 **Version**: v<new-version>
 **Commit**: <hash>
 **Tag**: v<new-version>
+**GitHub Actions**: <observed status and run URL, or not confirmed>
+**Publication**: <published release URL, or not confirmed>
 
 ### Checks
 - [x] Working tree clean
 - [x] `bun run lint` passed
+- [x] `bun check` passed
 - [x] `bun run test` passed
 - [x] `cargo test --manifest-path src-tauri/Cargo.toml` passed
 
@@ -140,7 +143,4 @@ Report that the GitHub Actions release build has started.
 | `src-tauri/tauri.conf.json` | version bumped |
 | `src-tauri/Cargo.toml` | version bumped |
 | `src-tauri/Cargo.lock` | updated via `cargo update -p bako` |
-
-### Next Step
-GitHub Actions is building the release. Monitor `.github/workflows/release.yml`.
 ```
