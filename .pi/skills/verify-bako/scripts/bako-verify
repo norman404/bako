@@ -1,0 +1,180 @@
+#!/usr/bin/env python3
+import json
+import os
+from pathlib import Path
+import shutil
+import signal
+import socket
+import sqlite3
+import subprocess
+import sys
+import time
+import urllib.request
+from uuid import uuid4
+
+
+SCRIPT = Path(__file__).resolve()
+ROOT = SCRIPT.parents[4]
+HOME = Path.home()
+STATE = Path(os.environ.get("XDG_STATE_HOME") or HOME / ".local/state").expanduser().resolve() / "verify-bako"
+
+
+def fail(message):
+    raise SystemExit(message)
+
+
+def run(*args):
+    return subprocess.check_output(args, cwd=ROOT, text=True).strip()
+
+
+def identifier(directory):
+    return f"com.norman404.bako.verify-{directory.name}"
+
+
+def database(directory):
+    return HOME / "Library/Application Support" / identifier(directory) / "bako.db"
+
+
+def processes(group):
+    return [
+        (int(pid), command)
+        for line in run("ps", "-axww", "-o", "pid=,pgid=,stat=,command=").splitlines()
+        for pid, pgid, state, command in [line.split(maxsplit=3)]
+        if int(pgid) == group and not state.startswith("Z")
+    ]
+
+
+def owned_processes(directory, group):
+    if not isinstance(group, int) or group <= 1:
+        fail("Invalid verification process group.")
+    members = processes(group)
+    anchors = (str(directory / "scratch/tauri.json"), str(directory / "scratch/target/debug/bako"))
+    if members and not any(anchor in command for _, command in members for anchor in anchors):
+        fail("Process group no longer identifies this run; not touching it.")
+    return members
+
+
+def start():
+    if sys.platform != "darwin":
+        fail("verify-bako requires macOS with a graphical session and Accessibility permission.")
+    with socket.socket() as listener:
+        listener.bind(("127.0.0.1", 0))
+        port = listener.getsockname()[1]
+    directory = STATE / uuid4().hex[:12]
+    scratch = directory / "scratch"
+    scratch.mkdir(parents=True, mode=0o700)
+    config = scratch / "tauri.json"
+    config.write_text(json.dumps({
+        "identifier": identifier(directory),
+        "productName": "Bako Verification",
+        "build": {
+            "devUrl": f"http://127.0.0.1:{port}",
+            "beforeDevCommand": f"bun run dev --host 127.0.0.1 --port {port}",
+        },
+        "plugins": {"updater": {"endpoints": []}},
+    }))
+    print(directory, flush=True)
+    with (directory / "launch.log").open("w") as log:
+        subprocess.run(["swiftc", str(SCRIPT.with_name("bako-ax.swift")), "-o", str(scratch / "ax")], cwd=ROOT, check=True, stdout=log, stderr=log)
+        subprocess.run(["bun", "install", "--frozen-lockfile"], cwd=ROOT, check=True, stdout=log, stderr=log)
+        revision = run("git", "rev-parse", "HEAD")
+        process = subprocess.Popen(
+            ["bun", "run", "tauri", "dev", "--no-watch", "--config", str(config), "--", "--locked"],
+            cwd=ROOT, env={**os.environ, "CARGO_TARGET_DIR": str(scratch / "target")},
+            start_new_session=True, stdin=subprocess.DEVNULL, stdout=log, stderr=log,
+        )
+    (directory / "run.json").write_text(json.dumps({"group": process.pid, "port": port, "revision": revision}) + "\n")
+
+
+def app_pid(directory, state):
+    members = owned_processes(directory, state["group"])
+    executable = str(directory / "scratch/target/debug/bako")
+    candidates = [pid for pid, command in members if command == executable or command.startswith(executable + " ")]
+    if len(candidates) != 1:
+        fail("Native Bako process is not ready; see launch.log.")
+    opened = run("lsof", "-Fn", "-p", str(candidates[0])).splitlines()
+    if f"n{database(directory)}" not in opened:
+        fail("Native Bako has not opened the isolated database; see launch.log.")
+    return candidates[0]
+
+
+def ax(directory, pid, *args):
+    return run(str(directory / "scratch/ax"), str(pid), *args)
+
+
+def doctor(directory, state):
+    if run("git", "rev-parse", "HEAD") != state["revision"]:
+        fail("Checkout revision changed since launch. Start a new run.")
+    listener = subprocess.run(["lsof", "-t", "-nP", f'-iTCP:{state["port"]}', "-sTCP:LISTEN"], capture_output=True, text=True)
+    listener_pids = set(listener.stdout.splitlines())
+    member_pids = {str(pid) for pid, _ in owned_processes(directory, state["group"])}
+    if listener.returncode != 0 or not listener_pids or not listener_pids <= member_pids:
+        fail("Loopback port is not owned by this run yet; see launch.log.")
+    url = f'http://127.0.0.1:{state["port"]}/'
+    opener = urllib.request.build_opener(urllib.request.ProxyHandler({}))
+    with opener.open(url, timeout=3) as response:
+        if response.status != 200:
+            fail("Vite did not serve the app.")
+    pid = app_pid(directory, state)
+    snapshot = ax(directory, pid, "snapshot")
+    if "AXButton\tAbrir configuración\t" not in snapshot or "AXButton\tAgregar Taco al pastor\t" not in snapshot:
+        fail("Point of sale is not visible with its seeded catalog. Return to the POS or check launch.log.")
+    with sqlite3.connect(database(directory).as_uri() + "?mode=ro", uri=True) as conn:
+        applied = conn.execute("SELECT COUNT(*) FROM _sqlx_migrations WHERE success = 1").fetchone()[0]
+        print(f"ready revision={state['revision']} pid={pid} url={url} migrations={applied} db={database(directory)}")
+
+
+def stop(directory, state):
+    if state is not None:
+        group = state["group"]
+        if owned_processes(directory, group):
+            os.killpg(group, signal.SIGTERM)
+            for _ in range(50):
+                if not processes(group):
+                    break
+                time.sleep(0.2)
+            else:
+                fail("Verification processes did not exit; scratch and evidence preserved.")
+    for path in (directory / "scratch", database(directory).parent):
+        if path.exists():
+            shutil.rmtree(path)
+    print(f"stopped; evidence retained in {directory}")
+
+
+def main():
+    args = sys.argv[1:]
+    if args == ["start"]:
+        start()
+        return
+    if len(args) < 2 or args[0] not in {"doctor", "snapshot", "press", "screenshot", "db-path", "stop"}:
+        fail("Usage: bako-verify start | doctor RUN | snapshot RUN | press RUN ROLE NAME | screenshot RUN FILE | db-path RUN | stop RUN")
+    command, raw_directory, *extra = args
+    directory = Path(raw_directory).resolve()
+    if directory.parent != STATE or len(directory.name) != 12 or any(c not in "0123456789abcdef" for c in directory.name) or not directory.is_dir():
+        fail("Not a verify-bako run directory.")
+    state_path = directory / "run.json"
+    state = json.loads(state_path.read_text()) if state_path.exists() else None
+    if command == "stop" and not extra:
+        stop(directory, state)
+    elif command == "db-path" and not extra:
+        print(database(directory))
+    elif state is None:
+        fail("Run did not start; see launch.log and run stop.")
+    elif command == "doctor" and not extra:
+        doctor(directory, state)
+    elif command == "snapshot" and not extra:
+        print(ax(directory, app_pid(directory, state), "snapshot"))
+    elif command == "press" and len(extra) == 2:
+        print(ax(directory, app_pid(directory, state), "press", *extra))
+    elif command == "screenshot" and len(extra) == 1 and Path(extra[0]).name == extra[0] and extra[0].endswith(".png"):
+        window = ax(directory, app_pid(directory, state), "window-id")
+        subprocess.run(["screencapture", "-x", "-l", window, str(directory / extra[0])], check=True)
+    else:
+        fail("Invalid command arguments.")
+
+
+if __name__ == "__main__":
+    try:
+        main()
+    except subprocess.CalledProcessError as error:
+        fail(f"Command failed ({error.returncode}): {error.cmd[0]}. See launch.log for startup errors.")
