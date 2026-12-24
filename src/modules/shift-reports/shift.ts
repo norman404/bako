@@ -20,6 +20,7 @@ export interface CashMovementInput {
 }
 
 export interface UpdateCashMovementInput {
+  type?: CashMovementType;
   amount?: number;
   reason?: string;
 }
