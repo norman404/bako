@@ -26,7 +26,6 @@ interface ModuleNavigationEntry {
   group: NavigationGroup;
   order: number;
   labelKey: string;
-  descriptionKey?: string;
   icon: LucideIcon;
   Component: ComponentType;
   flagKey?: string;

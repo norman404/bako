@@ -12,20 +12,21 @@ function FormCard({ className, ...props }: ComponentProps<"div">) {
 }
 
 interface FormSectionProps {
+  as?: "h2" | "h3";
   title: string;
   action?: ReactNode;
   children: ReactNode;
 }
 
-function FormSection({ title, action, children }: FormSectionProps) {
+function FormSection({ as: Heading = "h3", title, action, children }: FormSectionProps) {
   const titleId = useId();
 
   return (
     <section aria-labelledby={titleId} className="grid min-w-0 gap-1">
       <header className="flex min-h-11 items-center justify-between gap-3">
-        <h3 id={titleId} className="text-base font-semibold">
+        <Heading id={titleId} className="text-base font-semibold">
           {title}
-        </h3>
+        </Heading>
         {action}
       </header>
       {children}
@@ -131,25 +132,49 @@ interface SwitchRowProps {
   label: string;
   hint?: string | null;
   checked: boolean;
+  disabled?: boolean;
   onCheckedChange: (checked: boolean) => void;
 }
 
-function SwitchRow({ id, label, hint = null, checked, onCheckedChange }: SwitchRowProps) {
+function SwitchRow({ id, label, hint = null, checked, disabled, onCheckedChange }: SwitchRowProps) {
   const hintId = `${id}-hint`;
 
   return (
     <div className="relative flex min-h-14 items-center justify-between gap-4 py-1.5">
       <div className="min-w-0 flex-1">
-        <Label htmlFor={id} className="block cursor-pointer py-1 text-base leading-snug text-text-muted">
+        <Label
+          htmlFor={id}
+          className={cn("block cursor-pointer pt-1 text-base leading-snug text-text-muted", !hint && "pb-1")}
+        >
           {label}
         </Label>
         {hint ? (
-          <p id={hintId} className="text-sm text-text-secondary">
+          <p id={hintId} className="text-xs text-text-secondary">
             {hint}
           </p>
         ) : null}
       </div>
-      <Switch id={id} checked={checked} aria-describedby={hint ? hintId : undefined} onCheckedChange={onCheckedChange} />
+      <Switch
+        id={id}
+        checked={checked}
+        disabled={disabled}
+        aria-describedby={hint ? hintId : undefined}
+        onCheckedChange={onCheckedChange}
+      />
+    </div>
+  );
+}
+
+interface ActionRowProps {
+  label: ReactNode;
+  children: ReactNode;
+}
+
+function ActionRow({ label, children }: ActionRowProps) {
+  return (
+    <div className="flex min-h-14 items-center justify-between gap-4 py-1.5">
+      <div className="min-w-0 text-base font-medium leading-snug text-text-muted">{label}</div>
+      {children}
     </div>
   );
 }
@@ -184,6 +209,7 @@ function CardNote({ className, ...props }: ComponentProps<"p">) {
 }
 
 export {
+  ActionRow,
   CardNote,
   CheckOption,
   fieldErrorId,

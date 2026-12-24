@@ -1,4 +1,4 @@
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { keepPreviousData, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 
 import {
   SETTINGS_RPC_OPERATION,
@@ -26,6 +26,7 @@ export function useSettingsWindowPrinters() {
   return useQuery({
     queryKey: [...SETTINGS_WINDOW_PRINTERS_QUERY_KEY, printerRevision],
     queryFn: () => requestSettingsOperation(SETTINGS_RPC_OPERATION.LIST_PRINTERS, {}),
+    placeholderData: keepPreviousData,
   });
 }
 

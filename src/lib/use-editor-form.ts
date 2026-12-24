@@ -46,15 +46,19 @@ export function useEditorForm<Form, Input>({
     }
   }
 
-  async function submit() {
+  function validate(): Input | null {
     const parsed = parse(form);
-    if (!parsed.success) {
-      flushSync(() => setWasChecked(true));
-      document.getElementById(`${idPrefix}-${Object.keys(parsed.errors)[0]}`)?.focus();
-      return;
-    }
-    await attempt(() => save(parsed.input));
+    if (parsed.success) return parsed.input;
+
+    flushSync(() => setWasChecked(true));
+    document.getElementById(`${idPrefix}-${Object.keys(parsed.errors)[0]}`)?.focus();
+    return null;
   }
 
-  return { form, patch, errorOf, saveError, attempt, submit };
+  async function submit() {
+    const input = validate();
+    if (input !== null) await attempt(() => save(input));
+  }
+
+  return { form, patch, errorOf, saveError, attempt, validate, submit };
 }

@@ -10,7 +10,7 @@ A bundle promotion charges a fixed price when the ticket holds all of its produc
 
 ## How to get to it (user POV)
 
-- Turn on **Promociones** in **Configuración → Características**.
+- Turn on **Promociones** in **Configuración → Funciones**.
 - Open **Administración → Promociones → Nueva** and choose **Paquete**.
 
 ## Driving it with macOS Accessibility

@@ -11,6 +11,7 @@ interface EditorPaneProps {
   isSubmitDisabled?: boolean;
   error: string | null;
   removeAction?: ReactNode;
+  secondaryAction?: ReactNode;
   onSubmit: () => Promise<void>;
   children: ReactNode;
 }
@@ -22,6 +23,7 @@ function EditorPane({
   isSubmitDisabled = false,
   error,
   removeAction,
+  secondaryAction,
   onSubmit,
   children,
 }: EditorPaneProps) {
@@ -46,9 +48,12 @@ function EditorPane({
         ) : null}
         <footer className="flex shrink-0 items-center gap-3 px-5 pb-4 pt-3 wide:px-6">
           {removeAction}
-          <Button type="submit" size="medium" className="ml-auto" disabled={isSaving || isSubmitDisabled}>
-            {submitLabel}
-          </Button>
+          <div className="ml-auto flex items-center gap-2.5">
+            {secondaryAction}
+            <Button type="submit" size="medium" disabled={isSaving || isSubmitDisabled}>
+              {submitLabel}
+            </Button>
+          </div>
         </footer>
       </form>
     </section>

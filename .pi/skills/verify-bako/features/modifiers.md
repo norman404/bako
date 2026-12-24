@@ -10,7 +10,7 @@ Modifier groups let the cashier choose variants and extras, and paid options rai
 
 ## How to get to it (user POV)
 
-- Turn on **Opciones de producto** in **Configuración → Características**.
+- Turn on **Opciones de producto** in **Configuración → Funciones**.
 - Maintain groups in **Administración → Modificadores**.
 - Choose a product with options in the POS.
 

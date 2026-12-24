@@ -27,13 +27,12 @@ Preconditions: fresh run, doctor passes, POS visible.
   ```bash
   bako press AXButton 'Descargar copia' --in "$CFG"
   bako press AXButton Cancel
-  bako wait 'Procesando base de datos' --gone
   bako press AXButton 'Descargar copia' --in "$CFG"
   bako press AXButton Cancel
   ```
 - **Look for updates:** Verification runs have no update endpoint, so Bako reports the failure and stays usable.
   ```bash
-  bako press AXButton 'Buscar actualizaciones ahora' --in "$CFG"
+  bako press AXButton 'Buscar actualizaciones' --in "$CFG"
   bako wait 'No pudimos buscar actualizaciones' --in "$CFG"
   bako close "$CFG"
   ```
