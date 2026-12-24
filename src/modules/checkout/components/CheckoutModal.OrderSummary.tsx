@@ -23,7 +23,7 @@ function CheckoutModalOrderSummary({
         <h3 id="checkout-order-summary-title" className="text-md font-semibold text-text">
           {t('orderSummary.title')}
         </h3>
-        <span className="font-mono-tabular text-xl font-semibold text-primary-strong">
+        <span className="text-xl font-semibold text-primary-strong">
           {formatPosCurrency(pricing.total)}
         </span>
       </div>
@@ -41,7 +41,7 @@ function CheckoutModalOrderSummary({
                 <p className="text-sm font-medium leading-tight text-text">
                   {item.product.name}
                 </p>
-                <p className="mt-1 font-mono-tabular text-2xs text-text-dim">
+                <p className="mt-1 text-2xs text-text-dim">
                   {item.quantity} × {formatPosCurrency(unitPrice)}
                 </p>
                 {line.promotionNames.length > 0 ? (
@@ -50,7 +50,7 @@ function CheckoutModalOrderSummary({
                   </p>
                 ) : null}
               </div>
-              <p className="font-mono-tabular text-xs tracking-tight text-text">
+              <p className="text-xs tracking-tight text-text">
                 {line.discountAmount > 0 ? (
                   <span className="mr-1.5 text-text-dim line-through">{formatPosCurrency(line.grossTotal)}</span>
                 ) : null}
@@ -65,11 +65,11 @@ function CheckoutModalOrderSummary({
         <dl className="mt-3 grid gap-1 border-t border-border-strong pt-2.5 text-xs">
           <div className="flex justify-between text-text-muted">
             <dt>{t('promotions:cart.subtotal')}</dt>
-            <dd className="font-mono-tabular">{formatPosCurrency(pricing.subtotal)}</dd>
+            <dd>{formatPosCurrency(pricing.subtotal)}</dd>
           </div>
           <div className="flex justify-between text-success">
             <dt>{t('promotions:cart.discounts')}</dt>
-            <dd className="font-mono-tabular">−{formatPosCurrency(pricing.discountTotal)}</dd>
+            <dd>−{formatPosCurrency(pricing.discountTotal)}</dd>
           </div>
         </dl>
       ) : null}

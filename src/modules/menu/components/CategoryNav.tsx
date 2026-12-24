@@ -73,7 +73,7 @@ function CategoryItem({ id, label, count, active, onSelect, color }: CategoryIte
       onClick={() => onSelect(id)}
       className={cn(
         "relative shrink-0 select-none rounded-card border px-5 py-3 text-left transition-all duration-200",
-        "hover:-translate-y-0.5",
+        "",
         active
           ? "font-bold"
           : "font-medium",
@@ -88,12 +88,12 @@ function CategoryItem({ id, label, count, active, onSelect, color }: CategoryIte
       style={dynamicStyles}
     >
       <span className="flex items-baseline gap-2">
-        <span className="whitespace-nowrap text-xs uppercase tracking-[0.14em]">
+        <span className="whitespace-nowrap text-xs">
           {label}
         </span>
         <span
           className={cn(
-            "font-mono-tabular text-2xs tracking-wider",
+            " text-2xs tracking-wider",
             active ? "opacity-100" : "opacity-60",
           )}
         >

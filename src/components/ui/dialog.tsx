@@ -12,9 +12,9 @@ type DialogLayout = (typeof DIALOG_LAYOUT)[keyof typeof DIALOG_LAYOUT];
 
 const dialogContentLayoutClasses: Record<DialogLayout, string> = {
   [DIALOG_LAYOUT.CENTERED]:
-    "fixed left-[50%] top-[50%] z-50 w-full max-w-lg translate-x-[-50%] translate-y-[-50%] modal-shell-solid rounded-modal overflow-hidden duration-200 data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0 data-[state=closed]:zoom-out-95 data-[state=open]:zoom-in-95",
+    "fixed left-[50%] top-[50%] z-50 max-h-[calc(100dvh-2.5rem)] w-[calc(100%-2.5rem)] max-w-lg translate-x-[-50%] translate-y-[-50%] modal-shell-solid rounded-modal overflow-hidden outline-none duration-200 data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0 data-[state=closed]:zoom-out-95 data-[state=open]:zoom-in-95",
   [DIALOG_LAYOUT.FULLSCREEN]:
-    "fixed inset-0 z-50 h-dvh w-screen max-w-none translate-x-0 translate-y-0",
+    "fixed inset-0 z-50 h-dvh w-screen max-w-none translate-x-0 translate-y-0 outline-none",
 };
 
 interface DialogContentProps extends ComponentProps<typeof DialogPrimitive.Content> {
@@ -35,7 +35,7 @@ function DialogOverlay({ className, ref, ...props }: ComponentProps<typeof Dialo
       ref={ref}
       data-slot="dialog-overlay"
       className={cn(
-        "fixed inset-0 z-50 bg-scrim/70 backdrop-blur-sm data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0",
+        "fixed inset-0 z-50 bg-scrim/78 data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0",
         className,
       )}
       {...props}
@@ -71,7 +71,7 @@ function DialogHeader({ className, ref, ...props }: ComponentProps<"div">) {
     <div
       ref={ref}
       data-slot="dialog-header"
-      className={cn("flex flex-col space-y-1.5 text-center sm:text-left", className)}
+      className={cn("flex flex-col gap-1.5", className)}
       {...props}
     />
   );
@@ -82,7 +82,7 @@ function DialogFooter({ className, ref, ...props }: ComponentProps<"div">) {
     <div
       ref={ref}
       data-slot="dialog-footer"
-      className={cn("flex flex-col-reverse sm:flex-row sm:justify-end sm:space-x-2", className)}
+      className={cn("flex justify-end gap-2.5", className)}
       {...props}
     />
   );
@@ -93,7 +93,7 @@ function DialogTitle({ className, ref, ...props }: ComponentProps<typeof DialogP
     <DialogPrimitive.Title
       ref={ref}
       data-slot="dialog-title"
-      className={cn("text-lg font-semibold leading-none tracking-tight", className)}
+      className={cn("text-lg font-semibold leading-tight tracking-[-0.008em]", className)}
       {...props}
     />
   );
@@ -104,7 +104,7 @@ function DialogDescription({ className, ref, ...props }: ComponentProps<typeof D
     <DialogPrimitive.Description
       ref={ref}
       data-slot="dialog-description"
-      className={cn("text-sm text-text-muted", className)}
+      className={cn("text-base text-text-muted", className)}
       {...props}
     />
   );

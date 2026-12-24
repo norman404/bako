@@ -29,7 +29,7 @@ function CheckoutPaymentMethodSelector({
       options={paymentOptions}
       activeValue={paymentMode}
       onSelect={(value) => onPaymentModeChange(value as CheckoutPaymentMode)}
-      className="mt-4 sm:grid-cols-3"
+      className="mt-4"
     />
   );
 }

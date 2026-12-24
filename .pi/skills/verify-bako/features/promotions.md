@@ -21,10 +21,10 @@ Preconditions: fresh run, doctor passes, POS visible.
   ```bash
   features on Promociones
   admin Promociones
-  bako fill NOMBRE '2x1 en Coca'
-  bako choose 'APLICA A' 'Coca Cola*'
-  bako press AXButton AGREGAR
-  bako press AXButton 'CREAR PROMOCIÓN'
+  bako fill Nombre '2x1 en Coca'
+  bako choose 'Aplica a' 'Coca Cola*'
+  bako press AXButton Agregar
+  bako press AXButton 'Crear promoción'
   bako wait 'Activa ahora'
   ```
 - **Sell:** Two units are charged as one.
@@ -38,9 +38,9 @@ Preconditions: fresh run, doctor passes, POS visible.
   ```bash
   admin Promociones
   bako press AXButton '2x1 en Coca*'
-  DAYS=(LUN MAR MIÉ JUE VIE SÁB DOM)
+  DAYS=(Lun Mar Mié Jue Vie Sáb Dom)
   bako toggle "${DAYS[$(date +%u)-1]}" off
-  bako press AXButton 'GUARDAR CAMBIOS'
+  bako press AXButton 'Guardar cambios'
   bako wait Programada
   bako press AXButton POS
   bako press AXButton 'Agregar Coca Cola'

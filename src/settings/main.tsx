@@ -1,9 +1,9 @@
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { getCurrentWebviewWindow } from "@tauri-apps/api/webviewWindow";
 import { createRoot } from "react-dom/client";
-import { Toaster } from "sonner";
 
 import { Button } from "@/components/ui/button";
+import { Toaster } from "@/components/ui/Toaster";
 import { I18nProvider, i18n, initI18n } from "@/i18n";
 import {
   initializeSettingsWindowClient,
@@ -44,7 +44,7 @@ async function bootstrap() {
     <I18nProvider>
       <QueryClientProvider client={queryClient}>
         <SettingsApp />
-        <Toaster theme="dark" richColors closeButton position="bottom-left" />
+        <Toaster />
       </QueryClientProvider>
     </I18nProvider>,
   );

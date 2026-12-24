@@ -22,10 +22,10 @@
     "updaterDesc": "Check for and install updates"
   },
   "sidebar": {
-    "general": "GENERAL",
-    "printing": "PRINTING",
-    "features": "FEATURES",
-    "system": "SYSTEM"
+    "general": "General",
+    "printing": "Printing",
+    "features": "Features",
+    "system": "System"
   },
   "system": {
     "title": "System",

@@ -263,7 +263,7 @@ function ModifierGroupSettingsPanel() {
   return (
     <div className="space-y-3">
       <header className="flex items-center justify-between gap-3 border-b border-border-strong pb-3">
-        <h2 className="font-display text-lg text-primary-strong">
+        <h2 className="heading">
           {t("modifierGroups.title")}
         </h2>
         <Button
@@ -293,7 +293,7 @@ function ModifierGroupSettingsPanel() {
                       onClick={() => handleMoveGroup(index, -1)}
                       disabled={isSaving || isFirst}
                       aria-label={t("modifierGroups.moveGroupUp")}
-                      className="h-5 w-5 rounded-sharp text-text-dim hover:bg-surface-sunken hover:text-text disabled:opacity-30 disabled:hover:bg-transparent"
+                      className="h-5 w-5 rounded-sm text-text-dim hover:bg-surface-sunken hover:text-text disabled:opacity-30 disabled:hover:bg-transparent"
                     >
                       <ArrowUp className="h-3 w-3" />
                     </Button>
@@ -303,7 +303,7 @@ function ModifierGroupSettingsPanel() {
                       onClick={() => handleMoveGroup(index, 1)}
                       disabled={isSaving || isLast}
                       aria-label={t("modifierGroups.moveGroupDown")}
-                      className="h-5 w-5 rounded-sharp text-text-dim hover:bg-surface-sunken hover:text-text disabled:opacity-30 disabled:hover:bg-transparent"
+                      className="h-5 w-5 rounded-sm text-text-dim hover:bg-surface-sunken hover:text-text disabled:opacity-30 disabled:hover:bg-transparent"
                     >
                       <ArrowDown className="h-3 w-3" />
                     </Button>
@@ -321,13 +321,13 @@ function ModifierGroupSettingsPanel() {
                     </p>
                   </Button>
                   <Button
-                    variant="danger"
+                    variant="danger-ghost"
                     size="small"
                     aria-label={t("modifierGroups.archiveButton", { name: group.name })}
                     onClick={() => handleArchive(group)}
                     disabled={isSaving || archiveMutation.isPending}
                     data-testid={`archive-group-${group.id}`}
-                    className="h-auto min-h-[60px] gap-1 px-2 text-2xs uppercase tracking-[0.12em]"
+                    className="h-auto min-h-[60px] gap-1 px-2 text-2xs"
                   >
                     <Archive className="h-3.5 w-3.5" />
                     {t("modifierGroups.archiveButtonShort", { defaultValue: "Archivar" })}
@@ -493,7 +493,7 @@ function ModifierGroupSettingsPanel() {
                   return (
                     <Label
                       key={cat.id}
-                      className="flex items-center gap-2 text-sm font-normal normal-case tracking-normal text-text"
+                      className="flex items-center gap-2 text-sm font-normal text-text"
                     >
                       <Checkbox
                         checked={isAssigned}
@@ -518,7 +518,7 @@ function ModifierGroupSettingsPanel() {
                   return (
                     <Label
                       key={prod.id}
-                      className="flex items-center gap-2 text-sm font-normal normal-case tracking-normal text-text"
+                      className="flex items-center gap-2 text-sm font-normal text-text"
                     >
                       <Checkbox
                         checked={isAssigned}

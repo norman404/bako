@@ -54,7 +54,7 @@ Read [the feature map](features/README.md) and follow the matching recipe, step 
 
 - A name must match exactly one control. `*` at either end matches the rest of a name: `'Coca Cola*'`, `'*Turno activo*'`.
 - `--in NAME` limits the search to one window, dialog or group. `--nth N` chooses among repeated names. `--timeout SECONDS` replaces the default of 8.
-- Names follow what the screen shows, including uppercase: `GUARDAR CAMBIOS`.
+- Names follow what the screen shows, including case: `Guardar cambios`.
 
 ## Evidence
 

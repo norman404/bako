@@ -55,12 +55,12 @@ function getCashInput(orderDetail: OrderDetail): string {
 function ModalHeader({ title, onClose }: ModalHeaderProps) {
   return (
     <header className="flex items-center justify-between border-b border-border-strong px-5 py-3">
-      <span className="font-display text-xl text-primary-strong">{title}</span>
+      <span className="heading">{title}</span>
       <Button
         variant="ghost"
         size="icon"
         onClick={onClose}
-        className="h-8 w-8 rounded-card text-text-muted hover:bg-surface-sunken hover:text-text"
+        className="h-8 w-8 text-text-muted hover:bg-surface-sunken hover:text-text"
         aria-label="Close"
       >
         <X className="h-4 w-4" />
@@ -86,7 +86,7 @@ function VoidedOrderNotice({
     <>
       <ModalHeader title={title} onClose={onClose} />
       <div className="p-5">
-        <p className="mb-3 inline-flex items-center rounded-card border border-danger/40 bg-danger/10 px-2 py-1 text-2xs font-semibold uppercase tracking-wider text-danger">
+        <p className="mb-3 inline-flex items-center rounded-card border border-danger/40 bg-danger/10 px-2 py-1 text-2xs font-semibold text-danger">
           {voidedLabel}
         </p>
         <div className="grid gap-2">
@@ -96,14 +96,14 @@ function VoidedOrderNotice({
                 {item.productName}
                 <span className="ml-1 text-text-muted">× {item.quantity}</span>
               </span>
-              <span className="font-mono-tabular text-text-muted">
+              <span className="text-text-muted">
                 {formatPosCurrency(item.unitPrice * item.quantity - item.discountAmount)}
               </span>
             </div>
           ))}
         </div>
         <div className="mt-4 flex items-center justify-end border-t border-border pt-3">
-          <span className="font-mono-tabular text-lg font-semibold text-text">
+          <span className="text-lg font-semibold text-text">
             {formatPosCurrency(orderDetail.total)}
           </span>
         </div>
@@ -212,7 +212,7 @@ function EditOrderForm({ orderDetail, onClose, title }: EditOrderFormProps) {
             >
               <div className="min-w-0 flex-1">
                 <p className="truncate text-sm font-medium text-text">{item.productName}</p>
-                <p className="font-mono-tabular text-2xs text-text-muted">
+                <p className="text-2xs text-text-muted">
                   {formatPosCurrency(item.unitPrice * item.quantity - (pricing.discountByItemId.get(item.id) ?? 0))}
                   {(pricing.discountByItemId.get(item.id) ?? 0) > 0 ? (
                     <span className="ml-1.5 text-success">
@@ -258,7 +258,6 @@ function EditOrderForm({ orderDetail, onClose, title }: EditOrderFormProps) {
             ]}
             activeValue={paymentMode}
             onSelect={(value) => handlePaymentModeChange(value as CheckoutPaymentMode)}
-            className="sm:grid-cols-3"
           />
 
           {paymentMode !== CHECKOUT_PAYMENT_MODE.CARD ? (
@@ -275,12 +274,12 @@ function EditOrderForm({ orderDetail, onClose, title }: EditOrderFormProps) {
                   setCashAmountInput(sanitizePaymentAmountInput(event.currentTarget.value))
                 }
                 inputMode="decimal"
-                className="h-11 font-mono-tabular text-lg"
+                className="h-11 text-lg"
               />
               {paymentMode === CHECKOUT_PAYMENT_MODE.MIXED ? (
                 <p className="flex items-center justify-between text-xs text-text-muted">
                   <span>{t("cardRemainingLabel")}</span>
-                  <span className="font-mono-tabular font-semibold text-primary-strong">
+                  <span className="font-semibold text-primary-strong">
                     {breakdown.cardAmount === null
                       ? "—"
                       : formatPosCurrency(breakdown.cardAmount)}
@@ -293,7 +292,7 @@ function EditOrderForm({ orderDetail, onClose, title }: EditOrderFormProps) {
           {paymentMode === CHECKOUT_PAYMENT_MODE.CARD ? (
             <p className="mt-3 flex items-center justify-between text-xs text-text-muted">
               <span>{t("cardTotal")}</span>
-              <span className="font-mono-tabular font-semibold text-text">
+              <span className="font-semibold text-text">
                 {formatPosCurrency(total)}
               </span>
             </p>
@@ -302,7 +301,7 @@ function EditOrderForm({ orderDetail, onClose, title }: EditOrderFormProps) {
           {paymentMode === CHECKOUT_PAYMENT_MODE.CASH ? (
             <p className="mt-3 flex items-center justify-between text-xs text-text-muted">
               <span>{t("changeLabel")}</span>
-              <span className="font-mono-tabular font-semibold text-primary-strong">
+              <span className="font-semibold text-primary-strong">
                 {breakdown.changeAmount === null
                   ? "—"
                   : formatPosCurrency(breakdown.changeAmount)}
@@ -319,7 +318,7 @@ function EditOrderForm({ orderDetail, onClose, title }: EditOrderFormProps) {
       </div>
 
       <footer className="flex items-center justify-between border-t border-border-strong px-5 py-3">
-        <span data-testid="edit-order-total" className="font-mono-tabular text-lg font-semibold text-text">
+        <span data-testid="edit-order-total" className="text-lg font-semibold text-text">
           {formatPosCurrency(total)}
         </span>
         <div className="flex items-center gap-2">

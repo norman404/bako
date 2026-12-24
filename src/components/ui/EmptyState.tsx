@@ -9,7 +9,7 @@ interface EmptyStateProps {
 function EmptyState({ children, className }: EmptyStateProps) {
   return (
     <div className={cn(
-      "rounded-card border border-dashed border-border-strong px-4 py-8 text-center text-xs text-text-muted",
+      "px-4 py-8 text-center text-base text-text-dim",
       className
     )}>
       {children}

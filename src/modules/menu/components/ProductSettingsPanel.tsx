@@ -171,7 +171,7 @@ function getListButtonClass(isActive: boolean): string {
   return [
     "w-full cursor-pointer rounded-card px-3.5 py-3 text-left transition-colors duration-150",
     isActive
-      ? "bg-primary/15 text-primary-strong shadow-inset-subtle-sm"
+      ? "bg-primary/15 text-primary-strong"
       : "text-text hover:bg-surface-sunken/70",
   ].join(" ");
 }
@@ -316,7 +316,7 @@ function ProductSettingsPanel() {
                           <p className="truncate text-sm font-medium">{product.name}</p>
                           <p className="mt-1 line-clamp-1 text-2xs text-text-dim">{product.description}</p>
                         </div>
-                        <span className="font-mono-tabular text-2xs text-primary-strong">{formatPosCurrency(product.price)}</span>
+                        <span className="text-2xs text-primary-strong">{formatPosCurrency(product.price)}</span>
                       </div>
                       <span className="rounded-full border border-border bg-surface-sunken px-2 py-0.5 text-2xs font-semibold text-text-dim">
                         {product.prepTimeMinutes} min
@@ -333,7 +333,7 @@ function ProductSettingsPanel() {
                       }
                       void handleArchive(product);
                     }}
-                    className="h-auto min-h-[68px] w-8 rounded-card text-text-dim hover:bg-surface-sunken hover:text-danger"
+                    className="h-auto min-h-[68px] w-8 text-text-dim hover:bg-surface-sunken hover:text-danger"
                     aria-label={`Archivar ${product.name}`}
                     disabled={isArchivePending}
                   >
@@ -351,7 +351,7 @@ function ProductSettingsPanel() {
 
         <section className="min-h-0 xl:pl-1">
           {mode === PRODUCT_FORM_MODE.CREATE ? (
-            <h3 className="mb-3 text-2xs font-semibold uppercase tracking-[0.14em] text-text-dim">
+            <h3 className="mb-3 text-2xs font-semibold text-text-dim">
               Nuevo producto
             </h3>
           ) : null}
@@ -384,7 +384,7 @@ function ProductSettingsPanel() {
                           />
                           <Label
                             htmlFor={`menu-${menu.id}`}
-                            className="cursor-pointer text-xs font-normal normal-case tracking-normal text-text"
+                            className="cursor-pointer text-xs font-normal text-text"
                           >
                             {menu.name}
                           </Label>
@@ -466,7 +466,7 @@ function ProductSettingsPanel() {
                       }));
                     }}
                     inputMode="decimal"
-                    className={`font-mono-tabular ${formError?.field === "price" ? "border-danger" : ""}`}
+                    className={` ${formError?.field === "price" ? "border-danger" : ""}`}
                     placeholder="55.50"
                   />
                 </FormField>
@@ -480,7 +480,7 @@ function ProductSettingsPanel() {
                       setFormState((previous) => ({ ...previous, costPrice: value.replace(/[^\d,.-]/g, "") }));
                     }}
                     inputMode="decimal"
-                    className={`font-mono-tabular ${formError?.field === "costPrice" ? "border-danger" : ""}`}
+                    className={` ${formError?.field === "costPrice" ? "border-danger" : ""}`}
                     placeholder="30.00"
                   />
                 </FormField>
@@ -497,7 +497,7 @@ function ProductSettingsPanel() {
                       }));
                     }}
                     inputMode="numeric"
-                    className={`font-mono-tabular ${formError?.field === "prepTime" ? "border-danger" : ""}`}
+                    className={` ${formError?.field === "prepTime" ? "border-danger" : ""}`}
                     placeholder="5"
                   />
                 </FormField>
@@ -537,7 +537,7 @@ function ProductSettingsPanel() {
               />
               <Label
                 htmlFor="product-popular"
-                className="cursor-pointer font-normal normal-case tracking-normal text-text"
+                className="cursor-pointer font-normal text-text"
               >
                 Popular
               </Label>

@@ -22,7 +22,7 @@ Preconditions: fresh run, doctor passes, POS visible.
   features on 'Sistema de turnos'
   open_shift 500
   bako press AXButton 'Movimientos de caja'
-  bako press AXCheckBox ENTRADA
+  bako press AXCheckBox Entrada
   bako fill Monto 200
   bako fill Motivo Cambio
   bako press AXButton Agregar --in 'Movimientos de caja'
@@ -32,7 +32,7 @@ Preconditions: fresh run, doctor passes, POS visible.
   ```
 - **Add and edit:** The query returns `expense|7000|Hielo`.
   ```bash
-  bako press AXCheckBox SALIDA
+  bako press AXCheckBox Salida
   bako fill Monto 80
   bako fill Motivo Hielo
   bako press AXButton Agregar --in 'Movimientos de caja'

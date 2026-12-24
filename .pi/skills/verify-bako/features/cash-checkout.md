@@ -28,7 +28,7 @@ Preconditions: fresh run, doctor passes, empty ticket, no orders and no printers
   bako wait 'Aumentar Taco al pastor'
   bako wait '$45.00'
   ```
-- **Review:** The dialog shows $45.00 of total and cash received, $0.00 of change and `COBRAR $45.00`.
+- **Review:** The dialog shows $45.00 of total and cash received, $0.00 of change and `Cobrar $45.00`.
   ```bash
   bako press AXButton Pagar
   bako snapshot --in 'Confirmar cobro'
@@ -36,7 +36,7 @@ Preconditions: fresh run, doctor passes, empty ticket, no orders and no printers
   ```
 - **Collect:** The sale is saved and the ticket is empty.
   ```bash
-  bako press AXButton 'COBRAR $45.00'
+  bako press AXButton 'Cobrar $45.00'
   bako wait 'Pedido #1 guardado'
   bako wait 'Aumentar Taco al pastor' --gone
   ```

@@ -1,5 +1,4 @@
 import type { LucideIcon } from "lucide-react";
-import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 
 interface SegmentedOption {
@@ -13,59 +12,35 @@ interface SegmentedControlProps {
   activeValue: string;
   onSelect: (value: string) => void;
   className?: string;
-  compact?: boolean;
   ariaLabel?: string;
 }
 
-function SegmentedControl({ options, activeValue, onSelect, className, compact = false, ariaLabel }: SegmentedControlProps) {
+function SegmentedControl({ options, activeValue, onSelect, className, ariaLabel }: SegmentedControlProps) {
   return (
     <div
       role="group"
       aria-label={ariaLabel}
-      className={cn(
-        "grid rounded-card border border-border p-1",
-        compact ? "auto-cols-fr grid-flow-col gap-1 bg-surface-sunken" : "gap-1.5 sm:grid-cols-2",
-        className,
-      )}
+      className={cn("grid auto-cols-[minmax(max-content,1fr)] grid-flow-col gap-0.5 rounded-xl bg-pane p-[3px]", className)}
     >
       {options.map((option) => {
         const isActive = option.value === activeValue;
         const Icon = option.icon;
         return (
-          <Button
+          <button
             key={option.value}
-            variant="ghost"
+            type="button"
             onClick={() => onSelect(option.value)}
             aria-pressed={isActive}
             className={cn(
-              "rounded-card border transition-[border-color,background-color,color] duration-200",
-              compact ? "min-h-11 min-w-0 items-center justify-center px-2 py-2" : "px-3 py-2.5 text-left",
+              "flex h-11 cursor-pointer whitespace-nowrap items-center justify-center gap-2 rounded-lg border px-2 text-base transition-colors duration-150",
               isActive
-                ? "segmented-option-active"
-                : "segmented-option-inactive border-transparent text-text-muted hover:border-border-strong hover:text-text",
-              compact && isActive && "hover:border-primary-strong hover:bg-primary-strong hover:text-on-primary",
+                ? "border-input bg-border-strong font-semibold text-text"
+                : "border-transparent font-medium text-text-secondary hover:bg-hover hover:text-text",
             )}
           >
-            <span className={cn("flex min-w-0 items-center", compact ? "justify-center gap-2" : "gap-2.5")}>
-              {Icon ? (
-                compact ? <Icon className="h-4 w-4" aria-hidden="true" /> : (
-                  <span
-                    className={cn(
-                      "flex h-8 w-8 shrink-0 items-center justify-center rounded-card border transition-colors duration-200",
-                      isActive
-                        ? "border-on-primary/40 bg-on-primary/15 text-on-primary"
-                        : "border-border bg-surface text-text-dim",
-                    )}
-                  >
-                    <Icon className="h-4 w-4" aria-hidden="true" />
-                  </span>
-                )
-              ) : null}
-              <span className={compact ? "text-sm font-semibold leading-4" : "text-2xs font-semibold uppercase tracking-[0.16em] text-current"}>
-                {option.label}
-              </span>
-            </span>
-          </Button>
+            {Icon ? <Icon className="h-4 w-4 shrink-0" aria-hidden="true" /> : null}
+            {option.label}
+          </button>
         );
       })}
     </div>

@@ -30,7 +30,7 @@ function CheckoutModalFooterActions({
         size="medium"
         onClick={onClose}
         disabled={isSubmitting}
-        className="h-12 text-2xs uppercase tracking-[0.16em]"
+        className="h-12 text-2xs"
       >
         {t('footer.cancel')}
       </Button>
@@ -41,11 +41,11 @@ function CheckoutModalFooterActions({
         onClick={() => void onConfirm()}
         disabled={isDisabled}
         aria-disabled={isDisabled}
-        className="h-12 justify-between gap-3 px-4 text-xs uppercase tracking-[0.16em]"
+        className="h-12 justify-between gap-3 px-4 text-xs"
       >
         {isSubmitting ? <LoaderCircle className="h-4 w-4 animate-spin" /> : null}
         <span>{isSubmitting ? t('footer.saving') : t('footer.pay')}</span>
-        <span className="font-mono-tabular text-md font-bold tracking-tight normal-case">
+        <span className="text-md font-bold tracking-tight">
           {formatPosCurrency(totals.total)}
         </span>
       </Button>

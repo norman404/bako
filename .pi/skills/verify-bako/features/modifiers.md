@@ -22,14 +22,14 @@ Preconditions: fresh run, doctor passes, POS visible.
   ```bash
   features on 'Opciones de producto'
   admin 'Grupos de modificadores'
-  bako fill NOMBRE Salsa
-  bako press AXCheckBox REQUERIDO
+  bako fill Nombre Salsa
+  bako press AXCheckBox Requerido
   bako press AXButton 'Agregar opción'
   bako fill 'Nombre de la opción' Roja
   bako press AXButton 'Agregar opción'
   bako fill 'Nombre de la opción' 'Queso extra' --nth 2
   bako fill 'Precio adicional' 15 --nth 2
-  bako press AXButton 'CREAR GRUPO'
+  bako press AXButton 'Crear grupo'
   bako query 'SELECT g.name,g.required,o.name,o.price_delta FROM modifier_groups g JOIN modifier_options o ON o.group_id=g.id ORDER BY o.sort_order'
   ```
 - **Assign:** The assignment saves at once and the query returns `taco-asada`.

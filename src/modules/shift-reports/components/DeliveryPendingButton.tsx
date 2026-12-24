@@ -66,16 +66,16 @@ function ConfirmDeliveryForm({ order, onConfirmed }: ConfirmDeliveryFormProps) {
           <div className="rounded-card border border-border bg-surface-sunken p-3">
             {order.deliveryReference ? <p className="text-sm leading-5">
               <span className="mr-2 text-text-dim">{t("delivery.referenceShort")}</span>
-              <span className="font-mono-tabular break-all">{order.deliveryReference}</span>
+              <span className="break-all">{order.deliveryReference}</span>
             </p> : null}
             {order.orderName ? <p className="mt-1 break-words text-sm leading-5 text-text-muted">{order.orderName}</p> : null}
             <p className="mt-1 text-xs text-text-dim">{order.itemCount} {t("shift:itemCount")}</p>
           </div>
           {isPlatform ? null : (
             <div className="grid gap-2">
-              <Label htmlFor={amountId} className="text-sm normal-case tracking-normal">{t("delivery.finalAmount")}</Label>
+              <Label htmlFor={amountId} className="text-sm">{t("delivery.finalAmount")}</Label>
               <div className="relative">
-                <span className="pointer-events-none absolute inset-y-0 left-4 flex items-center font-mono-tabular text-lg text-text-dim" aria-hidden="true">$</span>
+                <span className="pointer-events-none absolute inset-y-0 left-4 flex items-center text-lg text-text-dim" aria-hidden="true">$</span>
                 <Input
                   id={amountId}
                   value={amountInput}
@@ -83,7 +83,7 @@ function ConfirmDeliveryForm({ order, onConfirmed }: ConfirmDeliveryFormProps) {
                   autoComplete="off"
                   autoFocus
                   placeholder="0.00"
-                  className="h-14 pl-9 font-mono-tabular text-xl"
+                  className="h-14 pl-9 text-xl"
                   aria-invalid={invalidAmount}
                   aria-describedby={`${amountId}-hint${invalidAmount ? ` ${amountId}-error` : ""}`}
                   onChange={(event) => { setAmountInput(event.currentTarget.value); setError(null); }}
@@ -96,7 +96,6 @@ function ConfirmDeliveryForm({ order, onConfirmed }: ConfirmDeliveryFormProps) {
           <div className="grid gap-2">
             <span className="text-sm font-semibold">{t("delivery.collection")}</span>
             <SegmentedControl
-              compact
               ariaLabel={t("delivery.collection")}
               options={[
                 { value: DELIVERY_PAYMENT_METHOD.CASH, label: t("delivery.cash") },
@@ -170,14 +169,14 @@ export function DeliveryPendingButton() {
       <Button
         variant="ghost"
         size="small"
-        className="h-7 gap-2 rounded-card px-2 text-xs normal-case tracking-normal text-text-muted"
+        className="h-7 gap-2 rounded-card px-2 text-xs text-text-muted"
         aria-label={isError ? t("delivery.loadFailed") : t("delivery.pendingButton", { count: pending.length })}
         onClick={() => setOpen(true)}
       >
         <Bike className="h-3.5 w-3.5" aria-hidden="true" />
         {t("delivery.toolbar")}
         {isError ? <AlertCircle className="h-3.5 w-3.5 text-warning" aria-hidden="true" /> : (
-          <span className="font-mono-tabular inline-flex h-5 min-w-5 items-center justify-center rounded-sm bg-primary/10 px-1 text-2xs text-primary-strong">
+          <span className="inline-flex h-5 min-w-5 items-center justify-center rounded-sm bg-primary/10 px-1 text-2xs text-primary-strong">
             {isLoading ? "…" : pending.length}
           </span>
         )}
@@ -190,7 +189,7 @@ export function DeliveryPendingButton() {
                 <ArrowLeft className="h-4 w-4" />
               </Button> : null}
               <div className="min-w-0">
-                <DialogTitle className="font-display text-xl leading-tight text-primary-strong">{t(selectedOrder ? "delivery.confirm" : "delivery.pendingTitle")}</DialogTitle>
+                <DialogTitle className="heading">{t(selectedOrder ? "delivery.confirm" : "delivery.pendingTitle")}</DialogTitle>
                 <DialogDescription className="mt-2 text-xs leading-5 text-text-dim">
                   {selectedOrder ? `${t(`channels.${selectedOrder.channel}`)} · #${selectedOrder.ticketNumber}` : t("delivery.pendingHint")}
                 </DialogDescription>
@@ -223,14 +222,14 @@ export function DeliveryPendingButton() {
                     <div className="flex items-center justify-between gap-3">
                       <div className="flex min-w-0 flex-wrap items-center gap-2">
                         <span className="rounded-sm bg-primary/10 px-2 py-1 text-xs font-semibold text-primary-strong">{t(`channels.${order.channel}`)}</span>
-                        <span className="font-mono-tabular text-sm font-semibold">#{order.ticketNumber}</span>
+                        <span className="text-sm font-semibold">#{order.ticketNumber}</span>
                       </div>
                       <span className="shrink-0 rounded-sm bg-warning/10 px-2 py-1 text-2xs font-medium text-warning">{t("delivery.pending")}</span>
                     </div>
                     {order.deliveryReference ? (
                       <p className="mt-3 flex flex-wrap gap-x-2 text-sm leading-5">
                         <span className="text-text-dim">{t("delivery.referenceShort")}</span>
-                        <span className="font-mono-tabular min-w-0 break-all">{order.deliveryReference}</span>
+                        <span className="min-w-0 break-all">{order.deliveryReference}</span>
                       </p>
                     ) : null}
                     {order.orderName ? <p className="mt-1 break-words text-sm leading-5 text-text-muted">{order.orderName}</p> : null}
@@ -255,7 +254,7 @@ export function DeliveryPendingButton() {
                       <Button
                         variant="outline"
                         size="icon"
-                        className="h-11 w-11 rounded-card"
+                        className="h-11 w-11"
                         disabled={printingId !== null}
                         title={t("delivery.labels")}
                         aria-label={`${t("delivery.labels")} · #${order.ticketNumber}`}
@@ -266,7 +265,7 @@ export function DeliveryPendingButton() {
                       <Button
                         variant="ghost"
                         size="icon"
-                        className="h-11 w-11 rounded-card text-text-dim hover:bg-danger/10 hover:text-danger"
+                        className="h-11 w-11 text-text-dim hover:bg-danger/10 hover:text-danger"
                         title={t("delivery.cancelOrder")}
                         aria-label={`${t("delivery.cancelOrder")} · #${order.ticketNumber}`}
                         onClick={() => setVoidOrder(order)}

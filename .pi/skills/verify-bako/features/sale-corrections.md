@@ -29,7 +29,7 @@ Preconditions: fresh run, doctor passes, POS visible.
   bako press AXButton '#1*'
   bako press AXButton Editar --in 'Acciones del pedido'
   bako fill 'Cantidad Taco al pastor' 3
-  bako fill 'EFECTIVO RECIBIDO' 200
+  bako fill 'Efectivo recibido' 200
   bako wait '$65.00' --in 'Editar pedido #1'
   bako press AXButton 'Guardar cambios'
   bako wait 'Editar pedido #1' --gone

@@ -49,7 +49,7 @@ export function VoidOrderConfirm({ orderId, ticketNumber, open, onClose }: VoidO
               <AlertTriangle className="h-5 w-5 text-danger" />
             </div>
 
-            <h3 className="mt-4 font-display text-xl text-primary-strong">
+            <h3 className="mt-4 heading">
               {t("confirmVoidOrder")}
             </h3>
             <p className="mt-2 max-w-[16rem] text-sm leading-relaxed text-text-muted">

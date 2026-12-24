@@ -23,10 +23,10 @@ const FONT_SIZES = [
 ] as const;
 
 /** `--radius-*`. Los t-shirt sizes (`sm`/`md`/`lg`/`xl`) ya los cubre el default. */
-const RADII = ["sharp", "card", "modal"] as const;
+const RADII = ["control", "card", "modal"] as const;
 
 /** `--shadow-*`. Sin declararlos caían en `shadow-color` en vez de `shadow`. */
-const SHADOWS = ["card", "raised", "modal"] as const;
+const SHADOWS = ["raised", "modal"] as const;
 
 // Los colores custom NO se declaran: el grupo `color` del default ya acepta
 // cualquier nombre, así que `bg-surface` vs `bg-surface-raised` y los alias

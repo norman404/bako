@@ -198,14 +198,14 @@ function ModifierOptionChip({
       className={cn(
         "group/chip flex w-full items-center gap-3 rounded-card border px-3.5 py-2.5 text-left text-sm transition-[border-color,background-color,color,box-shadow] duration-200",
         selected
-          ? "border-primary bg-primary/15 text-text shadow-primary"
+          ? "border-primary bg-primary/15 text-text"
           : "border-border bg-surface-raised text-text hover:border-border-strong hover:bg-surface-sunken",
       )}
     >
       <span
         aria-hidden="true"
         className={cn(
-          "flex h-5 w-5 shrink-0 items-center justify-center rounded-sharp border transition-colors duration-200",
+          "flex h-5 w-5 shrink-0 items-center justify-center rounded-sm border transition-colors duration-200",
           selected
             ? "border-primary bg-primary text-on-primary"
             : "border-border-strong bg-surface text-transparent group-hover/chip:text-text-dim",
@@ -224,7 +224,7 @@ function ModifierOptionChip({
         <span
           data-testid="option-surcharge"
           className={cn(
-            "font-mono-tabular text-xs",
+            " text-xs",
             option.priceDelta > 0 ? "text-text-muted" : "text-success",
           )}
         >
@@ -246,7 +246,7 @@ function OptionQuantityStepper({ option, quantity, max, onChange }: OptionQuanti
   const { t } = useTranslation("menu");
   return (
     <div
-      className="inline-flex shrink-0 items-center rounded-sharp border border-border-strong"
+      className="inline-flex shrink-0 items-center rounded-sm border border-border-strong"
       data-testid={`modifier-quantity-${option.id}`}
     >
       <Button
@@ -258,7 +258,7 @@ function OptionQuantityStepper({ option, quantity, max, onChange }: OptionQuanti
       >
         <Minus className="h-3.5 w-3.5" />
       </Button>
-      <span className="font-mono-tabular min-w-8 text-center text-sm font-semibold text-primary-strong">{quantity}</span>
+      <span className="min-w-8 text-center text-sm font-semibold text-primary-strong">{quantity}</span>
       <Button
         variant="ghost"
         size="icon"
@@ -313,7 +313,7 @@ function ModifierGroupSection({
         {group.required ? (
           <span
             data-testid="group-required-badge"
-            className="inline-flex items-center gap-1 rounded-sharp border border-warning/30 bg-warning/10 px-1.5 py-0.5 text-2xs font-semibold uppercase tracking-[0.12em] text-warning"
+            className="inline-flex items-center gap-1 rounded-sm border border-warning/30 bg-warning/10 px-1.5 py-0.5 text-2xs font-semibold text-warning"
           >
             <span aria-hidden="true" className="h-1.5 w-1.5 rounded-full bg-warning" />
             <span>{t("customizationDialog.requiredLabel")}</span>
@@ -321,7 +321,7 @@ function ModifierGroupSection({
         ) : (
           <span
             data-testid="group-optional-badge"
-            className="inline-flex items-center rounded-sharp border border-border bg-surface-sunken px-1.5 py-0.5 text-2xs font-medium uppercase tracking-[0.12em] text-text-dim"
+            className="inline-flex items-center rounded-sm border border-border bg-surface-sunken px-1.5 py-0.5 text-2xs font-medium text-text-dim"
           >
             {t("customizationDialog.optionalLabel")}
           </span>
@@ -369,7 +369,7 @@ function ModifierGroupSection({
           value={state.text.textValue}
           onChange={(e) => onTextChange(e.target.value)}
           placeholder={t("customizationDialog.commentsPlaceholder")}
-          className="min-h-[64px] font-mono-tabular text-sm"
+          className="min-h-[64px] text-sm"
         />
       ) : null}
     </section>
@@ -426,7 +426,7 @@ function SelectionSummary({ product, groups, states }: SelectionSummaryProps) {
         <span className="eyebrow">{t("customizationDialog.summaryTotal")}</span>
         <span
           data-testid="summary-total"
-          className="font-mono-tabular text-md font-semibold text-text"
+          className="text-md font-semibold text-text"
         >
           {formatPosCurrency(total)}
         </span>
@@ -567,16 +567,16 @@ function ProductCustomizationDialog({
               {product.image}
             </div>
             <div className="min-w-0 flex-1">
-              <DialogTitle className="font-display text-xl leading-tight text-text">
+              <DialogTitle className="heading">
                 {product.name}
               </DialogTitle>
-              <p className="mt-0.5 text-2xs uppercase tracking-[0.16em] text-text-dim">
+              <p className="mt-0.5 text-2xs text-text-dim">
                 {t("customizationDialog.title")}
               </p>
             </div>
             <div
               data-testid="product-base-price"
-              className="font-mono-tabular text-md font-semibold text-text-muted"
+              className="text-md font-semibold text-text-muted"
             >
               {formatPosCurrency(product.price)}
             </div>
@@ -619,7 +619,7 @@ function ProductCustomizationDialog({
               <p className="eyebrow">{t("customizationDialog.summaryTotal")}</p>
               <p
                 data-testid="footer-total"
-                className="font-mono-tabular text-display font-bold leading-none tracking-tight text-text"
+                className="text-display font-bold leading-none tracking-tight text-text"
               >
                 {formatPosCurrency(runningPrice)}
               </p>

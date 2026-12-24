@@ -30,14 +30,14 @@ export function ShiftReportModal({ shiftId, open, onClose }: ShiftReportModalPro
         <div className="flex min-h-0 flex-1 flex-col">
           {/* Header */}
           <header className="flex items-center justify-between border-b border-border-strong px-5 py-3">
-            <span className="font-display text-xl text-primary-strong">
+            <span className="heading">
               {t("reportTitle")}
             </span>
             <Button
               variant="ghost"
               size="icon"
               onClick={onClose}
-              className="h-8 w-8 rounded-card text-text-muted hover:bg-surface-sunken hover:text-text"
+              className="h-8 w-8 text-text-muted hover:bg-surface-sunken hover:text-text"
               aria-label="Close"
             >
               <X className="h-4 w-4" />

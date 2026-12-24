@@ -49,7 +49,7 @@ Preconditions: fresh run, doctor passes, POS visible, empty ticket.
   bako press AXButton 'Agregar Taco al pastor'
   open_ticket
   bako press AXButton 'Vaciar comanda'
-  bako wait 'AÚN NO HAY PRODUCTOS'
+  bako wait 'Aún no hay productos'
   bako query 'SELECT count(*) FROM orders'
   ```
 

@@ -189,7 +189,7 @@ export function PromotionSettingsPanel() {
     <div className="grid min-h-full grid-rows-[auto_1fr] gap-3">
       <header className="flex items-center justify-between gap-3 border-b border-border-strong pb-3">
         <div>
-          <h2 className="font-display text-lg text-primary-strong">{t("title")}</h2>
+          <h2 className="heading">{t("title")}</h2>
           <p className="text-2xs text-text-muted">{t("description")}</p>
         </div>
         <Button variant="secondary" size="small" onClick={beginCreate}>
@@ -234,7 +234,7 @@ export function PromotionSettingsPanel() {
                     variant="ghost"
                     size="icon"
                     onClick={() => setArchiveTarget(promotion)}
-                    className="h-auto w-8 rounded-card text-text-dim hover:bg-surface-sunken hover:text-danger"
+                    className="h-auto w-8 text-text-dim hover:bg-surface-sunken hover:text-danger"
                     aria-label={t("archiveButton")}
                   >
                     <Trash2 className="h-4 w-4" />
@@ -265,7 +265,6 @@ export function PromotionSettingsPanel() {
             </FormField>
 
             <SegmentedControl
-              compact
               ariaLabel={t("typeLabel")}
               activeValue={formState.type}
               onSelect={(value) => setFormState((previous) => ({ ...previous, type: value as PromotionType }))}

@@ -69,7 +69,7 @@ function Cart({
           <div className="flex items-center justify-between gap-3">
             <div>
               <p className="eyebrow">{t("cart.eyebrow")}</p>
-              <h2 className="font-display mt-1 text-xl leading-tight text-primary-strong">
+              <h2 className="heading mt-1">
                 <span className="text-text-muted">{t("cart.headerLa")}</span>{" "}
                 {t("cart.headerCuenta")}
               </h2>
@@ -79,7 +79,7 @@ function Cart({
                 variant="ghost"
                 size="icon"
                 onClick={onClearCart}
-                className="h-11 w-11 rounded-card text-text-dim hover:text-danger"
+                className="h-11 w-11 text-text-dim hover:text-danger"
                 aria-label={t("cart.clearAriaLabel")}
                 title={t("cart.clearAriaLabel")}
               >
@@ -90,7 +90,6 @@ function Cart({
           <div className="mt-4 grid gap-2">
             <span className="text-sm font-medium text-text-muted">{t("delivery.origin")}</span>
             <SegmentedControl
-              compact
               ariaLabel={t("delivery.origin")}
               options={Object.values(ORDER_CHANNEL).map((value) => ({ value, label: t(`channels.${value}`) }))}
               activeValue={channel}
@@ -100,7 +99,7 @@ function Cart({
           <div className={isDelivery ? "mt-4 grid grid-cols-2 gap-3" : "mt-4 grid gap-2"}>
             {isDelivery ? (
               <div className="grid min-w-0 gap-2">
-                <Label htmlFor={referenceInputId} className="text-sm normal-case tracking-normal text-text-muted">
+                <Label htmlFor={referenceInputId} className="text-sm text-text-muted">
                   {t("delivery.referenceShort")}
                 </Label>
                 <Input
@@ -116,7 +115,7 @@ function Cart({
               </div>
             ) : null}
             <div className="grid min-w-0 gap-2">
-              <Label htmlFor={orderNameInputId} className="text-sm normal-case tracking-normal text-text-muted">
+              <Label htmlFor={orderNameInputId} className="text-sm text-text-muted">
                 {t("cart.orderNameLabel")}
               </Label>
               <Input
@@ -136,7 +135,7 @@ function Cart({
           {isEmpty ? (
             <div className="flex h-full min-h-44 flex-col items-center justify-center text-center">
               <ShoppingBasket className="h-14 w-14 text-text-dim" aria-hidden="true" />
-              <p className="mt-5 text-xs font-medium uppercase tracking-[0.18em] text-text-muted">
+              <p className="mt-5 text-xs font-medium text-text-muted">
                 {t('cart.emptyTitle')}
               </p>
               <p className="mt-2 eyebrow">{t('cart.emptyHint')}</p>
@@ -155,7 +154,7 @@ function Cart({
                       <h4 className="text-md font-bold leading-tight tracking-[-0.01em] text-text">
                         {item.product.name}
                       </h4>
-                      <p className="mt-1 font-mono-tabular text-2xs text-text-dim">
+                      <p className="mt-1 text-2xs text-text-dim">
                         × {formatPosCurrency(unitPrice)}
                       </p>
                       {hasModifiers && (
@@ -169,18 +168,18 @@ function Cart({
                           {item.composite.components.map((component) => (
                             <li key={component.product.id} className="text-2xs text-text-muted">
                               {component.product.name}
-                              <span className="font-mono-tabular text-text-dim"> ×{component.quantity * item.quantity}</span>
+                              <span className="text-text-dim"> ×{component.quantity * item.quantity}</span>
                             </li>
                           ))}
                         </ul>
                       ) : null}
                       {line.promotionNames.length > 0 ? (
-                        <p className="mt-1.5 inline-flex items-center gap-1 rounded-sharp bg-success/10 px-1.5 py-0.5 text-2xs font-semibold text-success">
+                        <p className="mt-1.5 inline-flex items-center gap-1 rounded-sm bg-success/10 px-1.5 py-0.5 text-2xs font-semibold text-success">
                           {line.promotionNames.join(" · ")} −{formatPosCurrency(line.discountAmount)}
                         </p>
                       ) : null}
                     </div>
-                    <span className="font-mono-tabular text-right text-md tracking-tight text-text">
+                    <span className="text-right text-md tracking-tight text-text">
                       {line.discountAmount > 0 ? (
                         <span className="block text-2xs text-text-dim line-through">
                           {formatPosCurrency(line.grossTotal)}
@@ -191,7 +190,7 @@ function Cart({
                   </div>
 
                   <div className="mt-3 flex items-center justify-between">
-                    <div className="inline-flex items-center rounded-sharp border border-border-strong">
+                    <div className="inline-flex items-center rounded-sm border border-border-strong">
                       <Button
                         variant="ghost"
                         size="icon"
@@ -201,7 +200,7 @@ function Cart({
                       >
                         <Minus className="h-4 w-4" />
                       </Button>
-                      <span className="font-mono-tabular flex h-11 min-w-11 items-center justify-center border-x border-border-strong bg-primary/10 px-2 text-center text-sm font-semibold text-primary-strong">
+                      <span className="flex h-11 min-w-11 items-center justify-center border-x border-border-strong bg-primary/10 px-2 text-center text-sm font-semibold text-primary-strong">
                         {item.quantity}
                       </span>
                       <Button
@@ -235,17 +234,17 @@ function Cart({
           <footer className="shrink-0 border-t border-border bg-surface-raised px-5 py-4">
             <div className="flex items-center justify-between gap-3 text-xs text-text-dim">
               <span>{t("cart.productsLabel")}</span>
-              <span className="font-mono-tabular">{String(totalItems).padStart(2, "0")}</span>
+              <span>{String(totalItems).padStart(2, "0")}</span>
             </div>
             {pricing.discountTotal > 0 ? (
               <>
                 <div className="mt-1 flex items-center justify-between gap-3 text-xs text-text-dim">
                   <span>{t("promotions:cart.subtotal")}</span>
-                  <span className="font-mono-tabular">{formatPosCurrency(pricing.subtotal)}</span>
+                  <span>{formatPosCurrency(pricing.subtotal)}</span>
                 </div>
                 <div className="mt-1 flex items-center justify-between gap-3 text-xs font-semibold text-success">
                   <span>{t("promotions:cart.discounts")}</span>
-                  <span className="font-mono-tabular">−{formatPosCurrency(pricing.discountTotal)}</span>
+                  <span>−{formatPosCurrency(pricing.discountTotal)}</span>
                 </div>
               </>
             ) : null}
@@ -253,7 +252,7 @@ function Cart({
               <span className="min-w-0 text-sm text-text-muted">
                 {isDelivery ? t("delivery.catalogReference") : t("cart.totalLabel")}
               </span>
-              <span className={isDelivery ? "font-mono-tabular shrink-0 text-lg font-semibold text-text-muted" : "font-mono-tabular shrink-0 text-display font-bold leading-tight text-text"}>
+              <span className={isDelivery ? " shrink-0 text-lg font-semibold text-text-muted" : " shrink-0 text-display font-bold leading-tight text-text"}>
                 {formatPosCurrency(totals.total)}
               </span>
             </div>
@@ -304,7 +303,7 @@ function ModifierList({ modifiers, quantity }: ModifierListProps) {
           className="flex flex-wrap items-center gap-1"
         >
           {groupName !== "_" ? (
-            <span className="text-2xs font-semibold uppercase tracking-[0.12em] text-text-dim">
+            <span className="text-2xs font-semibold text-text-dim">
               {groupName}:
             </span>
           ) : null}
@@ -318,11 +317,11 @@ function ModifierList({ modifiers, quantity }: ModifierListProps) {
               <span
                 key={`${modifier.groupId}-${index}`}
                 data-testid="modifier-chip"
-                className="inline-flex items-center gap-1 rounded-sharp bg-primary/10 px-1.5 py-0.5 text-2xs font-medium text-primary"
+                className="inline-flex items-center gap-1 rounded-sm bg-primary/10 px-1.5 py-0.5 text-2xs font-medium text-primary"
               >
                 {value}
                 {quantity > 1 ? (
-                  <span className="font-mono-tabular text-text-dim">×{quantity}</span>
+                  <span className="text-text-dim">×{quantity}</span>
                 ) : null}
               </span>
             );

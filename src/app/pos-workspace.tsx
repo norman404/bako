@@ -368,7 +368,7 @@ export function PosWorkspace({ onOpenAdmin, onOpenSettings }: PosWorkspaceProps)
           data-tauri-drag-region
         >
           {/* Title — absolute center */}
-          <span className="pointer-events-none absolute left-1/2 hidden -translate-x-1/2 font-display text-base text-text xl:block">
+          <span className="pointer-events-none absolute left-1/2 hidden -translate-x-1/2 text-base font-semibold text-text xl:block">
             {t('header.title')}
           </span>
 
@@ -401,7 +401,7 @@ export function PosWorkspace({ onOpenAdmin, onOpenSettings }: PosWorkspaceProps)
               variant="ghost"
               size="icon"
               onClick={onOpenSettings}
-              className="h-7 w-7 rounded-card text-text-muted hover:bg-surface-sunken hover:text-text"
+              className="h-7 w-7 text-text-muted hover:bg-surface-sunken hover:text-text"
               aria-label={t("headerActions.settingsAriaLabel")}
             >
               <Settings className="h-3.5 w-3.5" />
@@ -411,12 +411,12 @@ export function PosWorkspace({ onOpenAdmin, onOpenSettings }: PosWorkspaceProps)
               variant="ghost"
               size="icon"
               onClick={toggleMobileCart}
-              className="relative h-7 w-7 rounded-card border border-border text-text-muted hover:border-border-strong hover:bg-surface-sunken hover:text-text lg:hidden"
+              className="relative h-7 w-7 border border-border text-text-muted hover:border-border-strong hover:bg-surface-sunken hover:text-text lg:hidden"
               aria-label={t('headerActions.cartAriaLabel')}
             >
               <Menu className="h-3.5 w-3.5" />
               {cartTotals.itemsCount > 0 ? (
-                <span className="font-mono-tabular absolute -right-1 -top-1 flex h-4 min-w-4 items-center justify-center rounded-sharp bg-primary px-0.5 text-2xs font-bold text-on-primary">
+                <span className="absolute -right-1 -top-1 flex h-4 min-w-4 items-center justify-center rounded-sm bg-primary px-0.5 text-2xs font-bold text-on-primary">
                   {cartTotals.itemsCount}
                 </span>
               ) : null}
@@ -470,7 +470,7 @@ export function PosWorkspace({ onOpenAdmin, onOpenSettings }: PosWorkspaceProps)
                 {Array.from({ length: 8 }).map((_, i) => (
                   <div
                     key={i}
-                    className="animate-pulse rounded-card border border-border bg-surface-raised shadow-card"
+                    className="animate-pulse rounded-card border border-border bg-surface-raised"
                     style={{ minHeight: "140px" }}
                   />
                 ))}
@@ -478,7 +478,7 @@ export function PosWorkspace({ onOpenAdmin, onOpenSettings }: PosWorkspaceProps)
             ) : visibleProducts.length === 0 ? (
               <section className="relative flex min-h-[50vh] flex-col items-center justify-center py-12 text-center">
                 <SearchX className="h-12 w-12 text-text-dim" aria-hidden="true" />
-                <p className="mt-6 text-sm font-medium uppercase tracking-[0.18em] text-text-muted">
+                <p className="mt-6 text-sm font-medium text-text-muted">
                   {emptyStateTitle}
                 </p>
                 <p className="mt-2 eyebrow">{emptyStateHint}</p>
@@ -520,10 +520,10 @@ export function PosWorkspace({ onOpenAdmin, onOpenSettings }: PosWorkspaceProps)
           <Button
             variant="ghost"
             onClick={openMobileCart}
-            className="group relative flex h-16 w-full items-center justify-between overflow-hidden rounded-sharp border border-primary/30 bg-surface-raised px-4 text-text shadow-card hover:border-primary/60"
+            className="group relative flex h-16 w-full items-center justify-between overflow-hidden rounded-sm border border-primary/30 bg-surface-raised px-4 text-text hover:border-primary/60"
           >
             <span className="flex items-center gap-3">
-              <span className="font-mono-tabular flex h-9 w-9 items-center justify-center rounded-sharp bg-primary text-xs font-bold text-on-primary">
+              <span className="flex h-9 w-9 items-center justify-center rounded-sm bg-primary text-xs font-bold text-on-primary">
                 {String(cartTotals.itemsCount).padStart(2, "0")}
               </span>
               <span className="flex flex-col items-start leading-none">
@@ -531,7 +531,7 @@ export function PosWorkspace({ onOpenAdmin, onOpenSettings }: PosWorkspaceProps)
                 <span className="mt-1.5 text-base font-bold text-text">{t('cart.yourAccount')}</span>
               </span>
             </span>
-            <span className="font-mono-tabular text-lg font-medium tracking-tight text-primary-strong">
+            <span className="text-lg font-medium tracking-tight text-primary-strong">
               {formatPosCurrency(cartTotals.total)}
             </span>
           </Button>
@@ -551,7 +551,7 @@ export function PosWorkspace({ onOpenAdmin, onOpenSettings }: PosWorkspaceProps)
               variant="ghost"
               size="icon"
               onClick={closeMobileCart}
-              className="absolute -top-10 right-0 z-10 rounded-sharp border border-border-strong bg-surface-raised text-text"
+              className="absolute -top-10 right-0 z-10 rounded-sm border border-border-strong bg-surface-raised text-text"
               aria-label={t('cart.closeButton')}
             >
               <X className="h-4 w-4" />

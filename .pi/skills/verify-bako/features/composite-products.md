@@ -21,16 +21,16 @@ Preconditions: fresh run, doctor passes, POS visible.
   ```bash
   features on Promociones
   admin Productos
-  bako press AXButton NUEVO
-  bako fill NOMBRE 'Combo dulce'
-  bako fill PRECIO 80
+  bako press AXButton Nuevo
+  bako fill Nombre 'Combo dulce'
+  bako fill Precio 80
   bako press AXCheckBox 'Producto compuesto (paquete)'
-  bako choose 'PRODUCTOS INCLUIDOS' 'Churros con cajeta*'
-  bako press AXButton AGREGAR
-  bako choose 'PRODUCTOS INCLUIDOS' 'Flan napolitano*'
-  bako press AXButton AGREGAR
+  bako choose 'Productos incluidos' 'Churros con cajeta*'
+  bako press AXButton Agregar
+  bako choose 'Productos incluidos' 'Flan napolitano*'
+  bako press AXButton Agregar
   bako wait '$15.00'
-  bako press AXButton 'GUARDAR PRODUCTO'
+  bako press AXButton 'Guardar producto'
   bako wait 'Archivar Combo dulce'
   bako query 'SELECT component_product_id,quantity FROM product_components ORDER BY 1'
   ```

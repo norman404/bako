@@ -71,7 +71,7 @@ export function CompositeProductFields({
           checked={value.isComposite}
           onCheckedChange={(checked) => onChange({ ...value, isComposite: checked === true })}
         />
-        <Label htmlFor="product-composite" className="cursor-pointer font-normal normal-case tracking-normal text-text">
+        <Label htmlFor="product-composite" className="cursor-pointer font-normal text-text">
           {t("composite.toggle")}
         </Label>
       </div>
@@ -137,7 +137,7 @@ export function CompositeProductFields({
               ))}
 
               {value.components.length > 0 ? (
-                <p className="font-mono-tabular text-2xs text-text-muted">
+                <p className="text-2xs text-text-muted">
                   {t("composite.separately", { amount: formatPosCurrency(listTotal) })}
                   {savings !== null && savings > 0 ? (
                     <span className="ml-2 text-success">{t("composite.savings", { amount: formatPosCurrency(savings) })}</span>
@@ -158,7 +158,7 @@ export function CompositeProductFields({
             />
             <Label
               htmlFor="product-composite-schedule"
-              className="cursor-pointer font-normal normal-case tracking-normal text-text"
+              className="cursor-pointer font-normal text-text"
             >
               {t("composite.scheduleToggle")}
             </Label>

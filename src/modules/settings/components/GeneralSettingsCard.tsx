@@ -69,7 +69,7 @@ export function GeneralSettingsCard() {
 
   return (
     <>
-      <div className="rounded-card border border-border bg-surface-raised p-4 shadow-card">
+      <div className="rounded-card border border-border bg-surface-raised p-4">
         <Label htmlFor="settings-locale">{t("system.localeLabel")}</Label>
         <Select
           value={snapshot.locale}
@@ -93,7 +93,7 @@ export function GeneralSettingsCard() {
         <p className="mt-2.5 text-xs leading-relaxed text-text-dim">{t("system.localeHelp")}</p>
       </div>
 
-      <div className="rounded-card border border-border bg-surface-raised p-4 shadow-card">
+      <div className="rounded-card border border-border bg-surface-raised p-4">
         <Label htmlFor="settings-currency">{t("system.currencyLabel")}</Label>
         <Select
           value={snapshot.currency}
@@ -117,7 +117,7 @@ export function GeneralSettingsCard() {
         <p className="mt-2.5 text-xs leading-relaxed text-text-dim">{t("system.currencyHelp")}</p>
       </div>
 
-      <div className="rounded-card border border-border bg-surface-raised p-4 shadow-card">
+      <div className="rounded-card border border-border bg-surface-raised p-4">
         <Label htmlFor="settings-shift-list-order">{t("system.listOrderLabel")}</Label>
         <Select
           value={snapshot.shiftListOrder}

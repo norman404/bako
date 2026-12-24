@@ -44,7 +44,7 @@ export function ShiftButton() {
         variant="ghost"
         size="icon"
         disabled
-        className="h-7 w-7 rounded-card text-text-muted"
+        className="h-7 w-7 text-text-muted"
         aria-label="Shift"
       >
         <Clock className="h-3.5 w-3.5" />
@@ -59,7 +59,7 @@ export function ShiftButton() {
         size="icon"
         onClick={handleClick}
         className={[
-          "relative h-7 w-7 rounded-card text-text-muted transition-all duration-200",
+          "relative h-7 w-7 text-text-muted transition-all duration-200",
           "hover:bg-surface-sunken hover:text-text",
           hasActiveShift
             ? "border border-primary text-primary-strong hover:border-primary-strong hover:bg-primary/10"

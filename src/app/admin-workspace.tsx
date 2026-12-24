@@ -37,7 +37,7 @@ export function AdminWorkspace({ registry, onOpenPos, onOpenSettings }: AdminWor
           className={`relative flex h-11 items-center pr-3 sm:pr-4 ${IS_MAC ? "pl-20" : "pl-4"}`}
           data-tauri-drag-region
         >
-          <span className="pointer-events-none absolute left-1/2 -translate-x-1/2 font-display text-base text-text">
+          <span className="pointer-events-none absolute left-1/2 -translate-x-1/2 text-base font-semibold text-text">
             {t("header.title")}
           </span>
 
@@ -55,7 +55,7 @@ export function AdminWorkspace({ registry, onOpenPos, onOpenSettings }: AdminWor
               variant="ghost"
               size="icon"
               onClick={onOpenSettings}
-              className="h-7 w-7 rounded-card text-text-muted hover:bg-surface-sunken hover:text-text"
+              className="h-7 w-7 text-text-muted hover:bg-surface-sunken hover:text-text"
               aria-label={t("header.settingsAriaLabel")}
             >
               <Settings className="h-3.5 w-3.5" />
@@ -78,7 +78,7 @@ export function AdminWorkspace({ registry, onOpenPos, onOpenSettings }: AdminWor
 
             return (
               <div key={group.id} className={groupIndex > 0 ? "mt-3" : ""}>
-                <h2 className="px-4 pb-1 pt-2 text-2xs font-medium uppercase tracking-wider text-text-dim">
+                <h2 className="px-4 pb-1 pt-2 text-2xs font-medium text-text-dim">
                   {t(group.labelKey)}
                 </h2>
                 {groupEntries.map((entry) => {

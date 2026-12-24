@@ -228,7 +228,7 @@ export function ShiftControlPanel() {
     return (
       <div className="grid min-h-full grid-rows-[auto_1fr] gap-3">
         <header className="flex flex-col gap-1 border-b border-border-strong pb-3">
-          <h2 className="font-display text-lg text-primary-strong">{t("historyTitle")}</h2>
+          <h2 className="heading">{t("historyTitle")}</h2>
         </header>
         <div className="mt-2.5 space-y-3">
           {Array.from({ length: 3 }).map((_, i) => (
@@ -248,7 +248,7 @@ export function ShiftControlPanel() {
     return (
       <div className="grid min-h-full grid-rows-[auto_1fr] gap-3">
         <header className="flex flex-col gap-1 border-b border-border-strong pb-3">
-          <h2 className="font-display text-lg text-primary-strong">{t("historyTitle")}</h2>
+          <h2 className="heading">{t("historyTitle")}</h2>
         </header>
         <section className="flex flex-col items-center justify-center py-16 text-center">
           <div className="flex h-14 w-14 items-center justify-center rounded-full border border-border bg-surface-sunken">
@@ -264,7 +264,7 @@ export function ShiftControlPanel() {
   return (
     <div className="grid min-h-full grid-rows-[auto_1fr] gap-3">
       <header className="flex flex-col gap-1 border-b border-border-strong pb-3">
-        <h2 className="font-display text-lg text-primary-strong">{t("historyTitle")}</h2>
+        <h2 className="heading">{t("historyTitle")}</h2>
         <p className="text-xs text-text-muted">
           {t("totalShifts", { count: history.length })}
         </p>
@@ -279,7 +279,7 @@ export function ShiftControlPanel() {
             return (
               <div
                 key={shift.shiftId}
-                className="rounded-card border border-border bg-surface-raised shadow-card overflow-hidden transition-colors hover:border-border-strong"
+                className="rounded-card border border-border bg-surface-raised overflow-hidden transition-colors hover:border-border-strong"
               >
                 <Button
                   variant="ghost"
@@ -317,7 +317,7 @@ export function ShiftControlPanel() {
                   </div>
                   <div className="flex items-center gap-3">
                     <div className="text-right">
-                      <span className="font-mono-tabular text-md font-semibold text-primary-strong">
+                      <span className="text-md font-semibold text-primary-strong">
                         {formatPosCurrency(shift.totalSales)}
                       </span>
                       <p className="text-2xs text-text-muted">

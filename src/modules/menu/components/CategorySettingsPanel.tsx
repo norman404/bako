@@ -181,7 +181,7 @@ function CategorySettingsPanel() {
   return (
     <div className="grid min-h-full grid-rows-[auto_1fr] gap-3">
       <header className="flex items-center justify-between gap-3 border-b border-border-strong pb-3">
-        <h2 className="font-display text-lg text-primary-strong">Categorías</h2>
+        <h2 className="heading">Categorías</h2>
 
         <Button
           variant="secondary"
@@ -219,7 +219,7 @@ function CategorySettingsPanel() {
                       }
                       handleArchive(category);
                     }}
-                    className="h-auto min-h-[60px] w-8 rounded-card text-text-dim hover:bg-surface-sunken hover:text-danger"
+                    className="h-auto min-h-[60px] w-8 text-text-dim hover:bg-surface-sunken hover:text-danger"
                     aria-label={`Archivar ${category.name}`}
                     disabled={isArchivePending}
                   >

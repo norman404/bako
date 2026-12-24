@@ -35,13 +35,13 @@ function CheckoutModalPaymentPanel({
   const { t } = useTranslation("checkout");
 
   return (
-    <section className="rounded-card border border-primary/40 bg-surface-sunken px-3 py-3 shadow-card sm:px-4 sm:py-4">
+    <section className="rounded-card border border-primary/40 bg-surface-sunken px-3 py-3 sm:px-4 sm:py-4">
       <div className="flex items-start justify-between gap-3 border-b border-border-strong pb-3">
         <div>
           <p className="eyebrow text-primary">{t("payment.eyebrow")}</p>
           <h3 className="mt-1 text-lg font-semibold text-text">{t("payment.title")}</h3>
         </div>
-        <span className="font-mono-tabular text-2xl font-bold tracking-tight text-primary-strong">
+        <span className="text-2xl font-bold tracking-tight text-primary-strong">
           {formatPosCurrency(totals.total)}
         </span>
       </div>

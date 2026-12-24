@@ -36,7 +36,7 @@ function CheckoutPaymentAmountBlock({
             <CreditCard className="h-4 w-4 text-primary" />
             {t("payment.cardApplied")}
           </span>
-          <span className="font-mono-tabular text-base font-semibold text-text">
+          <span className="text-base font-semibold text-text">
             {formatPosCurrency(total)}
           </span>
         </div>
@@ -58,7 +58,7 @@ function CheckoutPaymentAmountBlock({
             id="cash-amount"
             value={cashAmountInput}
             onInput={(event) => onCashInputChange(event.currentTarget.value)}
-            className="h-14 pl-10 font-mono-tabular text-xl font-semibold"
+            className="h-14 pl-10 text-xl font-semibold"
             placeholder={isMixed ? formatPosCurrency(Math.floor(total / 2)) : formatPosCurrency(total)}
             inputMode="decimal"
           />
@@ -70,11 +70,11 @@ function CheckoutPaymentAmountBlock({
 
       {isMixed ? (
         <div className="flex items-center justify-between gap-3 rounded-card border border-primary/30 bg-primary/5 px-3 py-3">
-          <span className="flex items-center gap-2 text-2xs font-semibold uppercase tracking-[0.14em] text-text-muted">
+          <span className="flex items-center gap-2 text-2xs font-semibold text-text-muted">
             <CreditCard className="h-4 w-4 text-primary" />
             {t("payment.cardRemaining")}
           </span>
-          <span className="font-mono-tabular text-lg font-bold text-primary-strong">
+          <span className="text-lg font-bold text-primary-strong">
             {cardAmount === null ? t("payment.summary.dash") : formatPosCurrency(cardAmount)}
           </span>
         </div>
@@ -83,7 +83,7 @@ function CheckoutPaymentAmountBlock({
       {paymentMode === CHECKOUT_PAYMENT_MODE.CASH && cashAppliedAmount !== null ? (
         <div className="flex items-center justify-between gap-3 rounded-card border border-border bg-surface-raised px-3 py-2.5 text-2xs text-text-muted">
           <span>{t("payment.appliedLabel")}</span>
-          <span className="font-mono-tabular text-sm text-text">
+          <span className="text-sm text-text">
             {formatPosCurrency(cashAppliedAmount)}
           </span>
         </div>

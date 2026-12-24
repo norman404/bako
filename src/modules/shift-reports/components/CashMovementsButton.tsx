@@ -19,7 +19,7 @@ export function CashMovementsButton() {
         variant="ghost"
         size="icon"
         onClick={() => setOpen(true)}
-        className="relative h-7 w-7 rounded-card text-text-muted hover:bg-surface-sunken hover:text-text"
+        className="relative h-7 w-7 text-text-muted hover:bg-surface-sunken hover:text-text"
         aria-label={t("cashMovements")}
         title={t("cashMovements")}
       >

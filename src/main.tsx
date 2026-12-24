@@ -1,8 +1,9 @@
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { createRoot } from "react-dom/client";
-import { toast, Toaster } from "sonner";
+import { toast } from "sonner";
 
 import { App } from "./app/App";
+import { Toaster } from "@/components/ui/Toaster";
 import { initDatabase } from "@/db/client";
 import { consumeDatabaseRestoreFailure, useSettingsStore } from "@/modules/settings";
 import { useFeatureFlagsStore } from "@/modules/feature-flags";
@@ -25,7 +26,7 @@ async function bootstrap() {
     <div className="flex h-screen w-screen items-center justify-center bg-surface text-primary select-none">
       <div className="flex flex-col items-center gap-4">
         <div className="h-8 w-8 animate-spin rounded-full border-2 border-primary border-t-transparent" />
-        <p className="text-2xs font-light tracking-[0.2em] uppercase text-text-muted">
+        <p className="text-2xs font-light text-text-muted">
           {i18n.t('app:splash.loading')}
         </p>
       </div>
@@ -54,7 +55,7 @@ async function bootstrap() {
       <I18nProvider>
         <QueryClientProvider client={queryClient}>
           <App />
-          <Toaster theme="dark" richColors closeButton position="bottom-left" />
+          <Toaster />
         </QueryClientProvider>
       </I18nProvider>
     );

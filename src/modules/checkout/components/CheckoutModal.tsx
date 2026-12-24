@@ -75,7 +75,7 @@ function CheckoutModal({
           <header className="shrink-0 flex items-center justify-between border-b border-border px-4 py-3 sm:px-5">
             <div>
               <p className="eyebrow text-primary">{t("modal.eyebrow")}</p>
-              <h2 className="font-display mt-1 text-xl text-primary-strong">
+              <h2 className="heading mt-1">
                 {t("modal.title")}
               </h2>
             </div>

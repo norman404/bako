@@ -6,9 +6,9 @@
   },
   "sidebar": {
     "ariaLabel": "Administration navigation",
-    "operations": "OPERATIONS",
-    "catalog": "CATALOG",
-    "people": "PEOPLE"
+    "operations": "Operations",
+    "catalog": "Catalog",
+    "people": "People"
   },
   "navigation": {
     "dashboard": "Overview",

@@ -8,11 +8,10 @@ function Textarea({ className, ref, ...props }: ComponentProps<"textarea">) {
       ref={ref}
       data-slot="textarea"
       className={cn(
-        "min-h-[88px] w-full resize-none rounded-card border border-border bg-surface-raised px-3 py-3",
-        "text-sm text-text outline-none",
+        "min-h-[88px] w-full resize-none rounded-control border border-input bg-pane px-3 py-2.5",
+        "text-base text-text",
         "placeholder:text-text-dim",
-        "transition-colors duration-200",
-        "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-surface",
+        "transition-colors duration-150 hover:border-text-dim",
         "disabled:cursor-not-allowed disabled:opacity-50",
         className,
       )}

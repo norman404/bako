@@ -31,25 +31,25 @@ features() {
 }
 
 add_printer() {
-  bako press AXButton NUEVA --in "$CFG" &&
-    bako fill NOMBRE "$1" --in "$CFG" &&
+  bako press AXButton Nueva --in "$CFG" &&
+    bako fill Nombre "$1" --in "$CFG" &&
     bako choose ROL "$2" --in "$CFG" &&
-    bako fill DIRECCIÓN "$3" --in "$CFG" || return
+    bako fill Dirección "$3" --in "$CFG" || return
   if [ "$2" = Ticket ]; then
-    bako toggle PREDETERMINADA on --in "$CFG" || return
+    bako toggle Predeterminada on --in "$CFG" || return
   fi
-  bako press AXButton 'CREAR IMPRESORA' --in "$CFG" && bako wait "$1 $3" --in "$CFG"
+  bako press AXButton 'Crear impresora' --in "$CFG" && bako wait "$1 $3" --in "$CFG"
 }
 
 admin() {
-  bako press AXButton ADMINISTRACIÓN && bako press AXRadioButton "$1"
+  bako press AXButton Administración && bako press AXRadioButton "$1"
 }
 
 assign_comanda() {
   admin Categorías &&
     bako press AXButton "$1*" &&
-    bako choose 'IMPRESORA DE COMANDA' "$2*" &&
-    bako press AXButton 'GUARDAR CAMBIOS' &&
+    bako choose 'Impresora de comanda' "$2*" &&
+    bako press AXButton 'Guardar cambios' &&
     bako press AXButton POS
 }
 
@@ -73,7 +73,7 @@ open_payment() {
 }
 
 collect() {
-  bako press AXButton "COBRAR \$$1" && bako wait "Pedido #$2 guardado"
+  bako press AXButton "Cobrar \$$1" && bako wait "Pedido #$2 guardado"
 }
 
 charge() {

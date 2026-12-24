@@ -31,10 +31,10 @@ Preconditions: fresh run, doctor passes, POS visible.
 - **Test and set the header:** The loopback printer receives the test page and Bako confirms the header.
   ```bash
   bako press AXButton 'Caja*' --in "$CFG"
-  bako press AXButton PROBAR --in "$CFG"
+  bako press AXButton Probar --in "$CFG"
   bako printed 'Printer connection OK'
-  bako fill 'TEXTO DE LA COMANDA' 'COCINA CENTRAL' --in "$CFG"
-  bako press AXButton GUARDAR --in "$CFG"
+  bako fill 'Texto de la comanda' 'COCINA CENTRAL' --in "$CFG"
+  bako press AXButton Guardar --in "$CFG"
   bako wait 'Encabezado de comanda guardado'
   bako close "$CFG"
   ```

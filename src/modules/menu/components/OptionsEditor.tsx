@@ -155,7 +155,7 @@ function OptionsEditor({ options, onChange, groupKind, disabled = false }: Optio
                     onClick={() => handleMove(index, -1)}
                     disabled={disabled || isFirst}
                     aria-label={t("modifierGroups.moveUp")}
-                    className="h-5 w-5 rounded-sharp text-text-dim hover:bg-surface-sunken hover:text-text disabled:opacity-30 disabled:hover:bg-transparent"
+                    className="h-5 w-5 rounded-sm text-text-dim hover:bg-surface-sunken hover:text-text disabled:opacity-30 disabled:hover:bg-transparent"
                   >
                     <ArrowUp className="h-3 w-3" />
                   </Button>
@@ -165,7 +165,7 @@ function OptionsEditor({ options, onChange, groupKind, disabled = false }: Optio
                     onClick={() => handleMove(index, 1)}
                     disabled={disabled || isLast}
                     aria-label={t("modifierGroups.moveDown")}
-                    className="h-5 w-5 rounded-sharp text-text-dim hover:bg-surface-sunken hover:text-text disabled:opacity-30 disabled:hover:bg-transparent"
+                    className="h-5 w-5 rounded-sm text-text-dim hover:bg-surface-sunken hover:text-text disabled:opacity-30 disabled:hover:bg-transparent"
                   >
                     <ArrowDown className="h-3 w-3" />
                   </Button>
@@ -192,11 +192,11 @@ function OptionsEditor({ options, onChange, groupKind, disabled = false }: Optio
                     onBlur={() => handlePriceBlur(index)}
                     placeholder="0.00"
                     disabled={disabled}
-                    className="h-8 font-mono-tabular text-right"
+                    className="h-8 text-right"
                   />
                 </div>
 
-                <Label className="flex h-8 items-center gap-1.5 rounded-sharp px-2 font-normal normal-case tracking-[0.12em] text-text-muted">
+                <Label className="flex h-8 items-center gap-1.5 rounded-sm px-2 font-normal text-text-muted">
                   <Checkbox
                     aria-label={t("modifierGroups.optionDefaultLabel")}
                     checked={option.isDefault}
@@ -215,7 +215,7 @@ function OptionsEditor({ options, onChange, groupKind, disabled = false }: Optio
                   onClick={() => handleRemove(index)}
                   disabled={disabled}
                   aria-label={t("modifierGroups.removeOption", { defaultValue: "Eliminar opción" })}
-                  className="h-7 w-7 rounded-sharp text-text-dim hover:bg-surface-sunken hover:text-danger disabled:opacity-30 disabled:hover:bg-transparent"
+                  className="h-7 w-7 text-text-dim hover:bg-surface-sunken hover:text-danger disabled:opacity-30 disabled:hover:bg-transparent"
                 >
                   <Trash2 className="h-3.5 w-3.5" />
                 </Button>

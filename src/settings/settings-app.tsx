@@ -71,7 +71,7 @@ export function SettingsApp() {
                   onClick={() => setSelectedEntryId(entry.id)}
                   onKeyDown={(event) => handleTabKeyDown(event, index)}
                   className={[
-                    "h-8 shrink-0 gap-2 rounded-card px-3 text-2xs normal-case tracking-normal",
+                    "h-8 shrink-0 gap-2 rounded-card px-3 text-2xs",
                     isActive
                       ? "bg-primary/20 text-primary-strong hover:bg-primary/25 hover:text-primary-strong"
                       : "text-text-dim hover:bg-surface-raised hover:text-text",
@@ -95,7 +95,7 @@ export function SettingsApp() {
               aria-labelledby={`settings-tab-${activeEntry.id}`}
             >
               <div className="mb-5 border-b border-border-strong pb-3">
-                <h1 className="font-display text-lg text-primary-strong">{t(activeEntry.labelKey)}</h1>
+                <h1 className="heading">{t(activeEntry.labelKey)}</h1>
                 {activeEntry.descriptionKey ? (
                   <p className="mt-1 text-xs leading-relaxed text-text-muted">
                     {t(activeEntry.descriptionKey)}
@@ -109,7 +109,7 @@ export function SettingsApp() {
       </main>
 
       <footer className="flex h-7 shrink-0 items-center border-t border-border bg-surface px-6">
-        <span className="font-mono-tabular text-2xs text-text-dim">Bako {APP_VERSION}</span>
+        <span className="text-2xs text-text-dim">Bako {APP_VERSION}</span>
       </footer>
     </div>
   );

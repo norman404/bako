@@ -22,9 +22,9 @@ Preconditions: fresh run, doctor passes, POS visible.
   ```bash
   features on 'Múltiples menús'
   admin Menús
-  bako press AXButton 'CREAR MENÚ'
-  bako fill NOMBRE Noche
-  bako press AXButton 'CREAR MENÚ' --nth 2
+  bako press AXButton 'Crear menú'
+  bako fill Nombre Noche
+  bako press AXButton 'Crear menú' --nth 2
   bako query 'SELECT name,is_default FROM menus ORDER BY 1'
   ```
 - **Assign:** The query returns `Default Menu` and `Noche`.
@@ -32,19 +32,19 @@ Preconditions: fresh run, doctor passes, POS visible.
   bako press AXRadioButton Productos
   bako press AXButton 'Coca Cola*'
   bako toggle Noche on
-  bako press AXButton 'GUARDAR CAMBIOS'
+  bako press AXButton 'Guardar cambios'
   bako query "SELECT m.name FROM product_menus pm JOIN menus m ON m.id=pm.menu_id WHERE pm.product_id='coca-cola' ORDER BY 1"
   ```
 - **Filter:** Only the assigned product remains, then the default menu returns.
   ```bash
   bako press AXButton POS
-  bako press AXButton 'NOCHE*'
+  bako press AXButton 'Noche*'
   bako wait 'Agregar Taco al pastor' --gone
   bako wait 'Agregar Coca Cola'
-  bako press AXButton 'DEFAULT MENU*'
+  bako press AXButton 'Default Menu*'
   bako wait 'Agregar Taco al pastor'
   ```
 
 ## Gotchas
 
-- `CREAR MENÚ` names both the button that opens the form and the one that submits it. The second is the submit.
+- `Crear menú` names both the button that opens the form and the one that submits it. The second is the submit.

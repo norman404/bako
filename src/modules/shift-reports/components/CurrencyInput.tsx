@@ -36,7 +36,7 @@ export function CurrencyInput({
 
   return (
     <div className="relative">
-      <span className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 font-mono-tabular text-lg text-text-dim">
+      <span className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-lg text-text-dim">
         $
       </span>
       <Input
@@ -53,7 +53,7 @@ export function CurrencyInput({
         placeholder={placeholder}
         disabled={disabled}
         aria-label={ariaLabel}
-        className={`h-12 pl-8 font-mono-tabular text-lg text-text placeholder:text-text-dim ${className}`}
+        className={`h-12 pl-8 text-lg text-text placeholder:text-text-dim ${className}`}
       />
     </div>
   );

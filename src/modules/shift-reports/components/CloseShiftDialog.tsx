@@ -35,7 +35,7 @@ function BreakdownRow({ label, value, sign }: BreakdownRowProps) {
   return (
     <div className="flex items-center justify-between text-sm">
       <span className="text-text-muted">{label}</span>
-      <span className="font-mono-tabular text-text">{display}</span>
+      <span className="text-text">{display}</span>
     </div>
   );
 }
@@ -106,13 +106,13 @@ export function CloseShiftDialog({ open, onOpenChange, shiftId, onClosed }: Clos
         <DialogDescription className="sr-only">{t("closeShift")}</DialogDescription>
 
         <header className="flex items-center justify-between border-b border-border-strong px-5 py-3">
-          <span className="font-display text-xl text-primary-strong">{t("closeShift")}</span>
+          <span className="heading">{t("closeShift")}</span>
           <Button
             variant="ghost"
             size="icon"
             onClick={() => onOpenChange(false)}
             disabled={isPending}
-            className="h-8 w-8 rounded-card text-text-muted hover:bg-surface-sunken hover:text-text"
+            className="h-8 w-8 text-text-muted hover:bg-surface-sunken hover:text-text"
             aria-label="Close"
           >
             <X className="h-4 w-4" />
@@ -130,7 +130,7 @@ export function CloseShiftDialog({ open, onOpenChange, shiftId, onClosed }: Clos
             <BreakdownRow label={t("cashSummaryExpense")} value={cashMovementsOut} sign="-" />
             <div className="mt-1 flex items-center justify-between border-t border-border pt-1.5 text-sm font-semibold">
               <span className="text-text">{t("cashSummaryExpected")}</span>
-              <span className="font-mono-tabular text-primary-strong">{formatPosCurrency(expectedCash)}</span>
+              <span className="text-primary-strong">{formatPosCurrency(expectedCash)}</span>
             </div>
           </div>
 
@@ -161,7 +161,7 @@ export function CloseShiftDialog({ open, onOpenChange, shiftId, onClosed }: Clos
               <span className="text-sm font-medium">
                 {t("cashDifference")} {differenceLabel}
               </span>
-              <span className="font-mono-tabular text-lg font-bold">
+              <span className="text-lg font-bold">
                 {differenceDisplay}
               </span>
             </div>

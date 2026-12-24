@@ -25,15 +25,15 @@ Preconditions: fresh run, doctor passes, POS visible.
   ```
 - **Open and cancel:** The native dialog closes, no copy is reported, and the button works again.
   ```bash
-  bako press AXButton 'DESCARGAR COPIA' --in "$CFG"
+  bako press AXButton 'Descargar copia' --in "$CFG"
   bako press AXButton Cancel
   bako wait 'Procesando base de datos' --gone
-  bako press AXButton 'DESCARGAR COPIA' --in "$CFG"
+  bako press AXButton 'Descargar copia' --in "$CFG"
   bako press AXButton Cancel
   ```
 - **Look for updates:** Verification runs have no update endpoint, so Bako reports the failure and stays usable.
   ```bash
-  bako press AXButton 'BUSCAR ACTUALIZACIONES AHORA' --in "$CFG"
+  bako press AXButton 'Buscar actualizaciones ahora' --in "$CFG"
   bako wait 'No pudimos buscar actualizaciones' --in "$CFG"
   bako close "$CFG"
   ```

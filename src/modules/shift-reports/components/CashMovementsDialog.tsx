@@ -124,7 +124,7 @@ export function CashMovementsDialog({
         </DialogDescription>
 
         <header className="flex items-center justify-between border-b border-border-strong px-5 py-3">
-          <span className="flex items-center gap-2 font-display text-xl text-primary-strong">
+          <span className="flex items-center gap-2 heading">
             <Banknote className="h-4 w-4" />
             {t("cashMovementsTitle")}
           </span>
@@ -132,7 +132,7 @@ export function CashMovementsDialog({
             variant="ghost"
             size="icon"
             onClick={() => onOpenChange(false)}
-            className="h-8 w-8 rounded-card text-text-muted hover:bg-surface-sunken hover:text-text"
+            className="h-8 w-8 text-text-muted hover:bg-surface-sunken hover:text-text"
             aria-label={t("cancel")}
           >
             <X className="h-4 w-4" />
@@ -229,7 +229,7 @@ export function CashMovementsDialog({
                       <p className="truncate text-sm font-medium text-text">
                         {movement.reason}
                       </p>
-                      <p className="font-mono-tabular text-sm text-text-muted">
+                      <p className="text-sm text-text-muted">
                         {formatPosCurrency(movement.amount)}
                       </p>
                     </div>
@@ -264,7 +264,7 @@ export function CashMovementsDialog({
               <span className="eyebrow">{t("cashMovementsNet")}</span>
               <span
                 className={[
-                  "font-mono-tabular text-sm font-semibold",
+                  " text-sm font-semibold",
                   net >= 0 ? "text-text" : "text-danger",
                 ].join(" ")}
               >
@@ -273,13 +273,13 @@ export function CashMovementsDialog({
             </div>
             <div className="grid gap-0.5">
               <span className="eyebrow">{t("cashMovementsIn")}</span>
-              <span className="font-mono-tabular text-sm font-semibold text-success">
+              <span className="text-sm font-semibold text-success">
                 {formatPosCurrency(totalIn)}
               </span>
             </div>
             <div className="grid gap-0.5">
               <span className="eyebrow">{t("cashMovementsOut")}</span>
-              <span className="font-mono-tabular text-sm font-semibold text-danger">
+              <span className="text-sm font-semibold text-danger">
                 {formatPosCurrency(totalOut)}
               </span>
             </div>

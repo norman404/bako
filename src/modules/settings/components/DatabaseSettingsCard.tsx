@@ -83,7 +83,7 @@ export function DatabaseSettingsCard() {
     : t("database.description");
 
   return (
-    <div className="rounded-card border border-border bg-surface-raised p-4 shadow-card">
+    <div className="rounded-card border border-border bg-surface-raised p-4">
       <div className="flex items-start gap-3">
         <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-card border border-primary/20 bg-primary/10 text-primary">
           <Database className="h-4 w-4" aria-hidden="true" />
@@ -97,7 +97,7 @@ export function DatabaseSettingsCard() {
       <div className="mt-3 rounded-card border border-border bg-surface-sunken/50 p-3">
         <div className="flex items-start justify-between gap-3">
           <div className="min-w-0">
-            <p className="text-2xs font-medium uppercase tracking-[0.12em] text-text-dim">
+            <p className="text-2xs font-medium text-text-dim">
               {t("database.locationLabel")}
             </p>
             {isInfoLoading ? (
@@ -135,7 +135,7 @@ export function DatabaseSettingsCard() {
           {t("database.exportButton")}
         </Button>
         <Button
-          variant="danger"
+          variant="danger-ghost"
           size="small"
           onClick={() => void handleChooseRestoreSource()}
           disabled={isBusy}

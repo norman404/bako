@@ -45,7 +45,7 @@ export function ScheduleEditor({ value, onChange, idPrefix }: ScheduleEditorProp
                   aria-pressed={isSelected}
                   onClick={() => updateWindow(index, { days: toggleDay(window.days, day) })}
                   className={cn(
-                    "h-7 min-w-9 border px-2 text-2xs font-semibold uppercase",
+                    "h-7 min-w-9 border px-2 text-2xs font-semibold",
                     isSelected ? "border-primary-strong bg-primary/15 text-primary-strong" : "border-border text-text-muted",
                   )}
                 >
@@ -62,7 +62,7 @@ export function ScheduleEditor({ value, onChange, idPrefix }: ScheduleEditorProp
               aria-label={t("schedule.startLabel")}
               value={window.start}
               onInput={(event) => updateWindow(index, { start: event.currentTarget.value })}
-              className="w-32"
+              className="w-36"
             />
             <span className="text-xs text-text-muted">{t("schedule.until")}</span>
             <Input
@@ -71,7 +71,7 @@ export function ScheduleEditor({ value, onChange, idPrefix }: ScheduleEditorProp
               aria-label={t("schedule.endLabel")}
               value={window.end}
               onInput={(event) => updateWindow(index, { end: event.currentTarget.value })}
-              className="w-32"
+              className="w-36"
             />
             {value.windows.length > 1 ? (
               <Button
@@ -105,7 +105,7 @@ export function ScheduleEditor({ value, onChange, idPrefix }: ScheduleEditorProp
       <p className="text-2xs text-text-dim">{t("schedule.midnightHint")}</p>
 
       <div className="grid gap-2 sm:grid-cols-2">
-        <label className="grid gap-1 text-2xs uppercase tracking-[0.12em] text-text-muted" htmlFor={`${idPrefix}-from`}>
+        <label className="grid gap-1 text-2xs text-text-muted" htmlFor={`${idPrefix}-from`}>
           {t("schedule.validFrom")}
           <Input
             id={`${idPrefix}-from`}
@@ -114,7 +114,7 @@ export function ScheduleEditor({ value, onChange, idPrefix }: ScheduleEditorProp
             onInput={(event) => onChange({ ...value, validFrom: event.currentTarget.value })}
           />
         </label>
-        <label className="grid gap-1 text-2xs uppercase tracking-[0.12em] text-text-muted" htmlFor={`${idPrefix}-until`}>
+        <label className="grid gap-1 text-2xs text-text-muted" htmlFor={`${idPrefix}-until`}>
           {t("schedule.validUntil")}
           <Input
             id={`${idPrefix}-until`}

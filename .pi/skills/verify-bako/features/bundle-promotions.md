@@ -21,14 +21,14 @@ Preconditions: fresh run, doctor passes, POS visible.
   ```bash
   features on Promociones
   admin Promociones
-  bako fill NOMBRE 'Papas y horchata'
+  bako fill Nombre 'Papas y horchata'
   bako press AXCheckBox 'Paquete a precio fijo'
-  bako fill 'PRECIO DEL PAQUETE' 50
-  bako choose 'PRODUCTOS DEL PAQUETE' 'Papas fritas*'
-  bako press AXButton AGREGAR
-  bako choose 'PRODUCTOS DEL PAQUETE' 'Agua de horchata*'
-  bako press AXButton AGREGAR
-  bako press AXButton 'CREAR PROMOCIÓN'
+  bako fill 'Precio del paquete' 50
+  bako choose 'Productos del paquete' 'Papas fritas*'
+  bako press AXButton Agregar
+  bako choose 'Productos del paquete' 'Agua de horchata*'
+  bako press AXButton Agregar
+  bako press AXButton 'Crear promoción'
   bako wait 'Activa ahora'
   ```
 - **Sell:** One product costs $35.00; completing the pair, worth $65.00, charges $50.00.
@@ -36,8 +36,8 @@ Preconditions: fresh run, doctor passes, POS visible.
   bako press AXButton POS
   bako press AXButton 'Agregar Papas fritas'
   open_payment
-  bako wait 'COBRAR $35.00'
-  bako press AXButton CANCELAR
+  bako wait 'Cobrar $35.00'
+  bako press AXButton Cancelar
   bako press AXButton 'Agregar Agua de horchata'
   charge 50.00 1
   ```

@@ -76,7 +76,7 @@ function ColorInput({ id, value, onChange, label, placeholder }: ColorInputProps
             </div>
 
             <div className="mt-3 pt-2 border-t border-border">
-              <p className="text-2xs text-text-dim uppercase tracking-wider mb-1.5">
+              <p className="text-2xs text-text-dim mb-1.5">
                 Código personalizado
               </p>
               <Input

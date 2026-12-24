@@ -73,7 +73,7 @@ export function FeatureFlagsPanel() {
   return (
     <div>
       <div className="mb-4 flex items-end justify-end gap-6">
-        <span className="shrink-0 rounded-card border border-border-strong px-2.5 py-0.5 text-2xs font-semibold uppercase tracking-[0.16em] text-text">
+        <span className="shrink-0 rounded-card border border-border-strong px-2.5 py-0.5 text-2xs font-semibold text-text">
           {t("featureFlags.activeCount", { count: summary.enabled, total: summary.total })}
         </span>
       </div>
@@ -84,7 +84,7 @@ export function FeatureFlagsPanel() {
             {column.modules.map((module) => (
               <article
                 key={module.id}
-                className="rounded-card border border-border bg-surface-raised p-4 shadow-card"
+                className="rounded-card border border-border bg-surface-raised p-4"
               >
                 <div className="grid gap-0.5 pb-3">
                   <h3 className="text-sm font-semibold text-text">
@@ -103,7 +103,7 @@ export function FeatureFlagsPanel() {
                     <div className="grid gap-0.5">
                       <Label
                         htmlFor={`flag-${flag}`}
-                        className="cursor-pointer text-sm normal-case tracking-normal text-text"
+                        className="cursor-pointer text-sm text-text"
                       >
                         {t(`featureFlags.flags.${flag}.label`)}
                       </Label>

@@ -20,11 +20,11 @@ The operator opens a separate workspace for sales statistics and returns to the 
 
 Preconditions: fresh run, doctor passes, POS visible.
 
-- **Open without sales:** The dashboard opens on **Semana**, and `ACTUALIZAR` shows no sales, not an error.
+- **Open without sales:** The dashboard opens on **Semana**, and `Actualizar` shows no sales, not an error.
   ```bash
-  bako press AXButton ADMINISTRACIÓN
+  bako press AXButton Administración
   bako wait 'Estadísticas de ventas'
-  bako press AXButton ACTUALIZAR
+  bako press AXButton Actualizar
   bako wait 'No hay ventas en este periodo.'
   bako press AXButton POS
   ```
@@ -34,12 +34,12 @@ Preconditions: fresh run, doctor passes, POS visible.
   charge 45.00 1
   bako press AXButton 'Agregar Taco de asada'
   open_payment
-  bako press AXCheckBox TARJETA
+  bako press AXCheckBox Tarjeta
   collect 50.00 2
   ```
 - **Read the statistics:** Sales add up to $95.00, split by payment method and by product.
   ```bash
-  bako press AXButton ADMINISTRACIÓN
+  bako press AXButton Administración
   bako press AXCheckBox Hoy
   bako wait '$95.00' --in Resumen
   bako wait '$45.00 · 47%' --in Resumen

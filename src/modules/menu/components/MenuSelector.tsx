@@ -29,20 +29,20 @@ function MenuSelector({ menus, selectedMenuId, onSelect }: MenuSelectorProps) {
           onClick={() => onSelect(menu.id)}
           className={cn(
             "relative shrink-0 select-none rounded-card border px-5 py-3 text-left transition-all duration-200",
-            "hover:-translate-y-0.5",
+            "",
             selectedMenuId === menu.id
               ? "border-primary bg-surface-sunken font-bold text-text"
               : "border-border bg-surface-raised font-medium text-text-muted hover:border-border-strong hover:text-text",
           )}
         >
           <span className="flex items-baseline gap-2">
-            <span className="whitespace-nowrap text-xs uppercase tracking-[0.14em]">
+            <span className="whitespace-nowrap text-xs">
               {menu.name}
             </span>
             {menu.isDefault && (
               <span
                 className={cn(
-                  "font-mono-tabular text-2xs tracking-wider",
+                  " text-2xs tracking-wider",
                   selectedMenuId === menu.id ? "opacity-100" : "opacity-60"
                 )}
               >

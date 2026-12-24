@@ -95,7 +95,7 @@ function CommandReprintForm({ orderDetail, onClose, onPrint }: CommandReprintFor
     <>
       <header className="flex items-center justify-between border-b border-border-strong px-5 py-3">
         <div>
-          <h2 className="font-display text-xl text-primary-strong">
+          <h2 className="heading">
             {t("commandSelectionTitle", { ticketNumber: orderDetail.ticketNumber })}
           </h2>
           <p className="mt-0.5 text-sm text-text-muted">{t("commandSelectionDescription")}</p>

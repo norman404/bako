@@ -22,10 +22,10 @@
     "updaterDesc": "Buscar e instalar actualizaciones"
   },
   "sidebar": {
-    "general": "GENERAL",
-    "printing": "IMPRESIÓN",
-    "features": "FUNCIONALIDADES",
-    "system": "SISTEMA"
+    "general": "General",
+    "printing": "Impresión",
+    "features": "Funcionalidades",
+    "system": "Sistema"
   },
   "system": {
     "title": "Sistema",

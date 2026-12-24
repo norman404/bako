@@ -69,7 +69,7 @@ export function UpdateSettingsPanel() {
   }
 
   return (
-    <div className="rounded-card border border-border bg-surface-raised p-4 shadow-card">
+    <div className="rounded-card border border-border bg-surface-raised p-4">
       <div className="flex items-start gap-3">
         <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-card border border-primary/20 bg-primary/10 text-primary">
           <Download className="h-4 w-4" aria-hidden="true" />
@@ -84,7 +84,7 @@ export function UpdateSettingsPanel() {
         <span className="text-sm font-medium text-text">
           {t("panel.currentVersionLabel")}
         </span>
-        <span className="font-mono-tabular text-xs text-text-muted">{APP_VERSION}</span>
+        <span className="text-xs text-text-muted">{APP_VERSION}</span>
       </div>
 
       <div className="flex items-center justify-between gap-4 border-t border-border py-3">

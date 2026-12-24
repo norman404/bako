@@ -53,7 +53,7 @@ export function OpenShiftDialog({ open, onOpenChange }: OpenShiftDialogProps) {
         </DialogDescription>
 
         <header className="flex items-center justify-between border-b border-border-strong px-5 py-3">
-          <span className="flex items-center gap-2 font-display text-xl text-primary-strong">
+          <span className="flex items-center gap-2 heading">
             <Clock className="h-4 w-4" />
             {t("openShift")}
           </span>
@@ -62,7 +62,7 @@ export function OpenShiftDialog({ open, onOpenChange }: OpenShiftDialogProps) {
             size="icon"
             onClick={() => onOpenChange(false)}
             disabled={isPending}
-            className="h-8 w-8 rounded-card text-text-muted hover:bg-surface-sunken hover:text-text"
+            className="h-8 w-8 text-text-muted hover:bg-surface-sunken hover:text-text"
             aria-label="Close"
           >
             <X className="h-4 w-4" />

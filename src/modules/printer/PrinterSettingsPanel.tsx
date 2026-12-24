@@ -361,7 +361,7 @@ export function PrinterSettingsPanel() {
       <ComandaHeaderTextCard />
 
       <header className="flex items-center justify-between gap-3 border-b border-border-strong pb-3">
-        <h2 className="font-display text-lg text-primary-strong">{t("settings:printer.title")}</h2>
+        <h2 className="heading">{t("settings:printer.title")}</h2>
 
         <Button variant="secondary" size="small" onClick={beginCreate}>
           <Plus className="h-3.5 w-3.5" />
@@ -388,7 +388,7 @@ export function PrinterSettingsPanel() {
                       <PrinterIcon className="h-4 w-4 text-text-dim" />
                       <div className="flex flex-col">
                         <p className="text-xs font-medium">{printer.name}</p>
-                        <p className="font-mono-tabular mt-1 line-clamp-1 text-2xs text-text-dim">
+                        <p className="mt-1 line-clamp-1 text-2xs text-text-dim">
                           {printer.address}
                         </p>
                       </div>
@@ -397,7 +397,7 @@ export function PrinterSettingsPanel() {
                       className={`ml-auto flex items-center gap-1 rounded-full px-1.5 py-0.5 ${status.bg}`}
                     >
                       <StatusIcon className={`h-3 w-3 ${status.color}`} />
-                      <span className={`text-2xs font-medium uppercase ${status.color}`}>{status.label}</span>
+                      <span className={`text-2xs font-medium ${status.color}`}>{status.label}</span>
                     </div>
                   </Button>
 
@@ -408,7 +408,7 @@ export function PrinterSettingsPanel() {
                       if (isArchivePending) return;
                       handleArchive(printer);
                     }}
-                    className="h-auto min-h-[60px] w-8 rounded-card text-text-dim hover:bg-surface-sunken hover:text-danger"
+                    className="h-auto min-h-[60px] w-8 text-text-dim hover:bg-surface-sunken hover:text-danger"
                     aria-label={t("settings:printer.archiveAriaLabel", { name: printer.name })}
                     disabled={isArchivePending}
                   >
@@ -527,9 +527,9 @@ export function PrinterSettingsPanel() {
                       ? t("settings:printer.addressPlaceholderNetwork")
                       : t("settings:printer.addressPlaceholderUsb")
                   }
-                  className="pr-20 font-mono-tabular text-sm"
+                  className="pr-20 text-sm"
                 />
-                <span className="absolute right-3 top-1/2 -translate-y-1/2 text-2xs font-medium uppercase tracking-wider text-text-muted">
+                <span className="absolute right-3 top-1/2 -translate-y-1/2 text-2xs font-medium text-text-muted">
                   {formState.type === "network" ? "IP:PORT" : "VID:PID"}
                 </span>
               </div>

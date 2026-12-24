@@ -32,7 +32,7 @@ function ProductGrid({ products, categories, activeCategoryId, onAddToCart, prod
     return (
       <section className="relative flex min-h-[50vh] flex-col items-center justify-center py-12">
         <SearchX className="h-12 w-12 text-text-dim" aria-hidden="true" />
-        <p className="mt-6 text-sm font-medium uppercase tracking-[0.18em] text-text-muted">
+        <p className="mt-6 text-sm font-medium text-text-muted">
           {t('productGrid.emptyTitle')}
         </p>
         <p className="mt-2 eyebrow">{t('productGrid.emptyHint')}</p>
@@ -58,7 +58,7 @@ function ProductGrid({ products, categories, activeCategoryId, onAddToCart, prod
               variant="ghost"
               onClick={() => onAddToCart(product)}
               aria-label={t('productGrid.addAriaLabel', { productName: product.name })}
-              className="group relative flex flex-col items-stretch gap-2 rounded-card border border-border bg-surface-raised p-4 text-left shadow-card transition-all duration-200 hover:-translate-y-0.5 hover:border-border-strong hover:shadow-raised active:translate-y-0 active:bg-surface-sunken"
+              className="group relative flex flex-col items-stretch gap-2 rounded-card border border-border bg-surface-raised p-4 text-left transition-all duration-200 hover:border-border-strong active:bg-surface-sunken"
               style={color ? { borderLeftColor: color, borderLeftWidth: '3px' } : undefined}
             >
               {hasModifiers && (
@@ -70,7 +70,7 @@ function ProductGrid({ products, categories, activeCategoryId, onAddToCart, prod
                 >
                   <SlidersHorizontal className="h-3 w-3" aria-hidden="true" />
                   {groups.length > 1 ? (
-                    <span className="font-mono-tabular">{groups.length}</span>
+                    <span>{groups.length}</span>
                   ) : null}
                 </span>
               )}
@@ -79,12 +79,12 @@ function ProductGrid({ products, categories, activeCategoryId, onAddToCart, prod
                 {product.name}
               </h3>
 
-              <span className="font-mono-tabular text-md font-semibold tracking-tight text-text transition-colors duration-200 group-hover:text-primary-strong">
+              <span className="text-md font-semibold tracking-tight text-text transition-colors duration-200 group-hover:text-primary-strong">
                 {formatPosCurrency(product.price)}
               </span>
 
               {isComposite ? (
-                <span className="text-2xs font-semibold uppercase tracking-[0.12em] text-primary">
+                <span className="text-2xs font-semibold text-primary">
                   {compositeOutsideSchedule ? t('composite.outsideSchedule') : t('composite.badge')}
                 </span>
               ) : null}

@@ -97,7 +97,7 @@ function ErrorToast({ updater }: { updater: UseUpdaterResult; error: string }) {
       <Button
         variant="ghost"
         onClick={updater.checkForUpdates}
-        className="mt-3 inline-flex items-center justify-center rounded-sharp bg-surface-sunken px-3 py-1.5 text-xs font-medium text-text hover:bg-border"
+        className="mt-3 inline-flex items-center justify-center rounded-sm bg-surface-sunken px-3 py-1.5 text-xs font-medium text-text hover:bg-border"
       >
         {t("toast.tryAgain")}
       </Button>
@@ -156,7 +156,7 @@ export function UpdateToast({ updater }: UpdateToastProps) {
         <Button
           variant="ghost"
           onClick={updater.reset}
-          className="shrink-0 rounded-sharp p-1 text-text-muted hover:bg-surface-sunken hover:text-text"
+          className="shrink-0 rounded-sm p-1 text-text-muted hover:bg-surface-sunken hover:text-text"
           aria-label={t("toast.dismiss")}
         >
           <X className="h-4 w-4" />

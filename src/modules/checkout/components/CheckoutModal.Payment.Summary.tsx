@@ -28,13 +28,13 @@ function PaymentSummaryRow({
   emphasized = false,
 }: PaymentSummaryRowProps) {
   return (
-    <div className="flex items-center justify-between gap-3 text-2xs font-medium uppercase tracking-[0.14em] text-text-muted">
+    <div className="flex items-center justify-between gap-3 text-2xs font-medium text-text-muted">
       <span className="flex items-center gap-2">
         <Icon className="h-3.5 w-3.5 text-primary" />
         {label}
       </span>
       <span
-        className={`font-mono-tabular text-sm tracking-tight normal-case ${
+        className={` text-sm tracking-tight ${
           emphasized ? "font-bold text-primary-strong" : "text-text"
         }`}
       >
@@ -60,9 +60,9 @@ function CheckoutPaymentSummary({
   return (
     <>
       <div className="mt-4 grid gap-3 rounded-card border border-border bg-surface-raised px-3 py-3">
-        <div className="flex items-center justify-between gap-3 border-b border-border pb-2.5 text-2xs font-semibold uppercase tracking-[0.14em] text-text-muted">
+        <div className="flex items-center justify-between gap-3 border-b border-border pb-2.5 text-2xs font-semibold text-text-muted">
           <span>{t("payment.summary.total")}</span>
-          <span className="font-mono-tabular text-base tracking-tight text-text">
+          <span className="text-base tracking-tight text-text">
             {formatPosCurrency(total)}
           </span>
         </div>
@@ -84,9 +84,9 @@ function CheckoutPaymentSummary({
         ) : null}
 
         {isCash ? (
-          <div className="flex items-center justify-between gap-3 border-t border-border pt-2.5 text-2xs font-semibold uppercase tracking-[0.14em] text-text-muted">
+          <div className="flex items-center justify-between gap-3 border-t border-border pt-2.5 text-2xs font-semibold text-text-muted">
             <span>{t("payment.summary.change")}</span>
-            <span className="font-mono-tabular text-xl tracking-tight text-primary-strong">
+            <span className="text-xl tracking-tight text-primary-strong">
               {changeAmount === null ? "—" : formatPosCurrency(changeAmount)}
             </span>
           </div>

@@ -133,7 +133,7 @@ export function DashboardPanel() {
   return (
     <div className="scrollbar-thin mx-auto h-full w-full max-w-5xl overflow-y-auto p-6 lg:p-8">
       <header className="flex flex-wrap items-center justify-between gap-4">
-        <h1 className="font-display text-2xl text-text">{t("dashboard.title")}</h1>
+        <h1 className="heading">{t("dashboard.title")}</h1>
         <Button variant="outline" size="small" onClick={() => { void refetch(); }} disabled={isFetching}>
           <RefreshCw className={isFetching ? "h-3.5 w-3.5 animate-spin" : "h-3.5 w-3.5"} />
           {t("dashboard.refresh")}
@@ -141,7 +141,7 @@ export function DashboardPanel() {
       </header>
 
       <section className="mt-5">
-        <SegmentedControl compact options={periodOptions} activeValue={period} onSelect={(value) => setPeriod(value as Period)} ariaLabel={t("dashboard.period.ariaLabel")} className="w-full max-w-xl" />
+        <SegmentedControl options={periodOptions} activeValue={period} onSelect={(value) => setPeriod(value as Period)} ariaLabel={t("dashboard.period.ariaLabel")} className="w-full max-w-xl" />
         {period === "custom" ? (
           <div className="mt-3 flex flex-wrap items-end gap-3">
             <div>
@@ -163,19 +163,19 @@ export function DashboardPanel() {
         </div>
       ) : (
         <>
-          <section className="mt-6 rounded-card border border-border bg-surface-raised p-6 shadow-card">
+          <section className="mt-6 rounded-card border border-border bg-surface-raised p-6">
             <p className="eyebrow">{t("dashboard.sales")}</p>
-            <p className="font-mono-tabular mt-2 text-4xl font-semibold tracking-tight text-text">{formatPosCurrency(data.sales)}</p>
+            <p className="mt-2 text-4xl font-semibold tracking-tight text-text">{formatPosCurrency(data.sales)}</p>
           </section>
 
-          <section className="mt-6 rounded-card border border-border bg-surface-raised p-5 shadow-card">
+          <section className="mt-6 rounded-card border border-border bg-surface-raised p-5">
             <header className="flex flex-wrap items-center justify-between gap-3">
               <div className="flex items-center gap-2">
                 <BarChart3 className="h-4 w-4 text-primary" />
                 <h2 className="text-sm font-semibold text-text">{t("dashboard.chart.title")}</h2>
               </div>
               {singleDay ? null : (
-                <SegmentedControl compact options={granularityOptions} activeValue={granularity} onSelect={(value) => setGranularity(value as Granularity)} ariaLabel={t("dashboard.chart.granularityAriaLabel")} className="w-60" />
+                <SegmentedControl options={granularityOptions} activeValue={granularity} onSelect={(value) => setGranularity(value as Granularity)} ariaLabel={t("dashboard.chart.granularityAriaLabel")} className="w-60" />
               )}
             </header>
             <div className="mt-5">
@@ -190,7 +190,7 @@ export function DashboardPanel() {
           </section>
 
           <div className="mt-6 grid gap-6 lg:grid-cols-2">
-            <section className="rounded-card border border-border bg-surface-raised p-5 shadow-card">
+            <section className="rounded-card border border-border bg-surface-raised p-5">
               <h2 className="text-sm font-semibold text-text">{t("dashboard.products.title")}</h2>
               {data.products.length === 0 ? (
                 <p className="py-12 text-center text-sm text-text-muted">{t("dashboard.products.empty")}</p>
@@ -198,11 +198,11 @@ export function DashboardPanel() {
                 <div className="mt-5 space-y-4">
                   {data.products.slice(0, 5).map((product, index) => (
                     <div key={product.productId} className="flex items-center gap-3">
-                      <span className="font-mono-tabular w-5 text-xs text-text-dim">{index + 1}</span>
+                      <span className="w-5 text-xs text-text-dim">{index + 1}</span>
                       <div className="min-w-0 flex-1">
                         <div className="flex justify-between gap-3 text-xs">
                           <span className="truncate text-text">{product.productName}</span>
-                          <span className="font-mono-tabular shrink-0 text-text-muted">{formatPosCurrency(product.sales)}</span>
+                          <span className="shrink-0 text-text-muted">{formatPosCurrency(product.sales)}</span>
                         </div>
                         <div className="mt-1.5 flex items-center gap-2">
                           <div className="h-1.5 flex-1 rounded-full bg-surface-sunken">
@@ -217,7 +217,7 @@ export function DashboardPanel() {
               )}
             </section>
 
-            <section className="rounded-card border border-border bg-surface-raised p-5 shadow-card">
+            <section className="rounded-card border border-border bg-surface-raised p-5">
               <h2 className="text-sm font-semibold text-text">{t("dashboard.payments.title")}</h2>
               {data.payments.length === 0 ? (
                 <p className="py-12 text-center text-sm text-text-muted">{t("dashboard.payments.empty")}</p>
@@ -227,7 +227,7 @@ export function DashboardPanel() {
                     <div key={payment.method}>
                       <div className="flex justify-between text-xs">
                         <span className="capitalize text-text">{t(`dashboard.payments.${payment.method}`, { defaultValue: payment.method })}</span>
-                        <span className="font-mono-tabular text-text-muted">{formatPosCurrency(payment.amount)} · {(payment.percentage * 100).toFixed(0)}%</span>
+                        <span className="text-text-muted">{formatPosCurrency(payment.amount)} · {(payment.percentage * 100).toFixed(0)}%</span>
                       </div>
                       <div className="mt-1.5 h-2 rounded-full bg-surface-sunken">
                         <div className="h-full rounded-full bg-primary" style={{ width: `${payment.percentage * 100}%` }} />

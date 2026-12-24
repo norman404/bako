@@ -19,11 +19,11 @@ Preconditions: fresh run, doctor passes, POS visible.
 - **Create:** The new product joins the list at $55.00.
   ```bash
   admin Productos
-  bako press AXButton NUEVO
-  bako fill NOMBRE 'Taco de pescado'
-  bako fill PRECIO 55
-  bako fill COSTO 20
-  bako press AXButton 'GUARDAR PRODUCTO'
+  bako press AXButton Nuevo
+  bako fill Nombre 'Taco de pescado'
+  bako fill Precio 55
+  bako fill Costo 20
+  bako press AXButton 'Guardar producto'
   bako wait 'Archivar Taco de pescado'
   ```
 - **Search and edit:** Only the match remains in the list, now at $60.00.
@@ -31,8 +31,8 @@ Preconditions: fresh run, doctor passes, POS visible.
   bako fill 'Buscar producto' pescado
   bako wait 'Archivar Taco al pastor' --gone
   bako press AXButton 'Taco de pescado*'
-  bako fill PRECIO 60
-  bako press AXButton 'GUARDAR CAMBIOS'
+  bako fill Precio 60
+  bako press AXButton 'Guardar cambios'
   bako wait '$60.00'
   ```
 - **Sell:** The POS offers the product at its edited price.

@@ -156,7 +156,7 @@ function MenuSettingsPanel() {
   return (
     <div className="grid min-h-full grid-rows-[auto_1fr] gap-3">
       <header className="flex items-center justify-between gap-3 border-b border-border-strong pb-3">
-        <h2 className="font-display text-lg text-primary-strong">{t('menus.title')}</h2>
+        <h2 className="heading">{t('menus.title')}</h2>
 
         <Button
           variant="secondary"
@@ -200,7 +200,7 @@ function MenuSettingsPanel() {
                       }
                       handleDelete(menu);
                     }}
-                    className="h-auto min-h-[60px] w-8 rounded-card text-text-dim hover:bg-surface-sunken hover:text-danger"
+                    className="h-auto min-h-[60px] w-8 text-text-dim hover:bg-surface-sunken hover:text-danger"
                     aria-label={t('menus.deleteButton')}
                     disabled={isDeletePending || menu.isDefault}
                   >
@@ -247,7 +247,7 @@ function MenuSettingsPanel() {
                 />
                 <Label
                   htmlFor="menu-default"
-                  className="cursor-pointer text-xs font-normal normal-case tracking-normal text-text-dim"
+                  className="cursor-pointer text-xs font-normal text-text-dim"
                 >
                   {t('menus.defaultDescription')}
                 </Label>

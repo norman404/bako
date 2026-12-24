@@ -11,7 +11,7 @@ interface FormFieldProps {
 
 function FormField({ label, htmlFor, children, className }: FormFieldProps) {
   return (
-    <div className={cn("grid gap-1", className)}>
+    <div className={cn("grid content-start gap-1.5", className)}>
       <Label htmlFor={htmlFor}>{label}</Label>
       {children}
     </div>
