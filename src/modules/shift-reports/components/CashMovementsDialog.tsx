@@ -81,9 +81,10 @@ function CashMovementsPanel({ shiftId, onClose }: CashMovementsPanelProps) {
 
   async function handleSubmit() {
     if (amount === null || !isAmountValid || !isReasonValid || isSaving) return;
+    const input = { type: draft.type, amount, reason };
     try {
-      if (draft.id) await updateMovement.mutateAsync({ id: draft.id, shiftId, input: { amount, reason } });
-      else await addMovement.mutateAsync({ shiftId, input: { type: draft.type, amount, reason } });
+      if (draft.id) await updateMovement.mutateAsync({ id: draft.id, shiftId, input });
+      else await addMovement.mutateAsync({ shiftId, input });
       toast.success(t("cashMovementSaved"));
       setDraft(EMPTY_DRAFT);
     } catch (error) {
