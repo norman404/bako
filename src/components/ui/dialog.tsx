@@ -12,7 +12,7 @@ type DialogLayout = (typeof DIALOG_LAYOUT)[keyof typeof DIALOG_LAYOUT];
 
 const dialogContentLayoutClasses: Record<DialogLayout, string> = {
   [DIALOG_LAYOUT.CENTERED]:
-    "fixed left-[50%] top-[50%] z-50 max-h-[calc(100dvh-2.5rem)] w-[calc(100%-2.5rem)] max-w-lg translate-x-[-50%] translate-y-[-50%] modal-shell-solid rounded-modal overflow-hidden outline-none duration-200 data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0 data-[state=closed]:zoom-out-95 data-[state=open]:zoom-in-95",
+    "fixed left-[50%] top-[50%] z-50 max-h-[calc(100dvh-2.5rem)] w-[calc(100%-2.5rem)] max-w-lg translate-x-[-50%] translate-y-[-50%] modal-shell-solid rounded-modal bg-tile overflow-hidden outline-none duration-200 data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0 data-[state=closed]:zoom-out-95 data-[state=open]:zoom-in-95",
   [DIALOG_LAYOUT.FULLSCREEN]:
     "fixed inset-0 z-50 h-dvh w-screen max-w-none translate-x-0 translate-y-0 outline-none",
 };

@@ -13,7 +13,6 @@ export const GENERAL_SECTION: ModuleNavigationEntry = {
   group: NAVIGATION_GROUP.GENERAL,
   order: 10,
   labelKey: "settings:sections.general",
-  descriptionKey: "settings:sections.generalDesc",
   icon: Globe,
   Component: GeneralSettingsPanel,
 };

@@ -19,6 +19,7 @@ export function ShiftButton() {
 
   const [showOpenDialog, setShowOpenDialog] = useState(false);
   const [showCloseDialog, setShowCloseDialog] = useState(false);
+  const [closingShiftId, setClosingShiftId] = useState<string | null>(null);
   const [showReport, setShowReport] = useState(false);
   const [closedShiftId, setClosedShiftId] = useState<string | null>(null);
 
@@ -27,6 +28,7 @@ export function ShiftButton() {
   const handleClick = () => {
     if (hasActiveShift && activeShift) {
       queryClient.invalidateQueries({ queryKey: SHIFT_QUERY_KEYS.report(activeShift.id) });
+      setClosingShiftId(activeShift.id);
       setShowCloseDialog(true);
     } else {
       setShowOpenDialog(true);
@@ -56,7 +58,7 @@ export function ShiftButton() {
       <CloseShiftDialog
         open={showCloseDialog}
         onOpenChange={setShowCloseDialog}
-        shiftId={activeShift?.id ?? null}
+        shiftId={closingShiftId}
         onClosed={handleClosed}
       />
 

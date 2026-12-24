@@ -1,360 +1,179 @@
-import { ColorInput } from "@/components/ColorInput";
-import { Plus, Trash2 } from "lucide-react";
-import type { FormEvent } from "react";
-import { useState } from "react";
+import { Archive, LayoutGrid } from "lucide-react";
 import { useTranslation } from "react-i18next";
 
-import type { Category } from "../category";
-import type { CategoryCreateInput } from "../ports";
-import {
-  useArchiveCategory,
-  useCreateCategory,
-  useUpdateCategory,
-} from "../use-categories";
-import { useCategories } from "../use-categories";
-import { useMenus } from "../use-menus";
+import { ColorInput } from "@/components/ColorInput";
+import { fieldErrorId, FormCard, FormRow, TextRow } from "@/components/ui/EditorFields";
+import { EditorPane } from "@/components/ui/EditorPane";
+import { DetailPlaceholder, ListDetail, ListPane, ListRow } from "@/components/ui/ListDetail";
+import { NewButton } from "@/components/ui/NewButton";
+import { RemoveAction } from "@/components/ui/RemoveAction";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { Textarea } from "@/components/ui/textarea";
+import { useEditorForm } from "@/lib/use-editor-form";
+import { useEditorSelection } from "@/lib/use-editor-selection";
 import { useFeatureFlagsStore } from "@/modules/feature-flags";
 import { usePrinters } from "@/modules/printer";
+
+import type { Category } from "../category";
+import { categoryToForm, EMPTY_CATEGORY_FORM, parseCategoryForm } from "../lib/category-form";
 import { translateMenuError } from "../lib/translate-menu-error";
-import { Button } from "@/components/ui/button";
-import { ConfirmDialog } from "@/components/ui/ConfirmDialog";
-import { Input } from "@/components/ui/input";
-import { Textarea } from "@/components/ui/textarea";
-import { FormError } from "@/components/ui/FormError";
-import { FormField } from "@/components/ui/FormField";
-import { EmptyState } from "@/components/ui/EmptyState";
-import {
-  Select,
-  SelectTrigger,
-  SelectContent,
-  SelectItem,
-  SelectValue,
-} from "@/components/ui/select";
+import { useArchiveCategory, useCategories, useCreateCategory, useUpdateCategory } from "../use-categories";
+import { useMenus } from "../use-menus";
+import { CategoryMark } from "./CategoryMark";
 
-const CATEGORY_FORM_MODE = {
-  CREATE: "create",
-  EDIT: "edit",
-} as const;
-
-type CategoryFormMode = (typeof CATEGORY_FORM_MODE)[keyof typeof CATEGORY_FORM_MODE];
-
-interface CategoryFormState {
-  name: string;
-  description: string;
-  color: string;
-  menuId: string;
-  printerId: string;
-}
-
-function buildEmptyFormState(): CategoryFormState {
-  return {
-    name: "",
-    description: "",
-    color: "",
-    menuId: "",
-    printerId: "",
-  };
-}
-
-function buildFormStateFromCategory(category: Category): CategoryFormState {
-  return {
-    name: category.name,
-    description: category.description,
-    color: category.color ?? "",
-    menuId: category.menuId ?? "",
-    printerId: category.printerId ?? "",
-  };
-}
-
-function toCategoryPayload(formState: CategoryFormState): CategoryCreateInput | null {
-  const name = formState.name.trim();
-  const description = formState.description.trim();
-
-  if (name.length === 0 || description.length === 0) {
-    return null;
-  }
-
-  return {
-    name,
-    description,
-    color: formState.color.trim() || null,
-    menuId: formState.menuId.trim() || null,
-    printerId: formState.printerId.trim() || null,
-  };
-}
-
-function getListButtonClass(isActive: boolean): string {
-  return [
-    "w-full cursor-pointer rounded-none border-l-[3px] px-3 py-2 text-left transition-[border-color,background-color] duration-150",
-    isActive
-      ? "border-primary-strong bg-primary/15 text-primary-strong"
-      : "border-transparent text-text hover:bg-surface-sunken/60",
-  ].join(" ");
-}
-
-function CategorySettingsPanel() {
-  const { flags } = useFeatureFlagsStore();
-  const multipleMenusEnabled = flags.multiple_menus_enabled ?? false;
-  const comandasEnabled = flags.comandas_enabled ?? false;
-  const { t } = useTranslation(["settings", "errors"]);
-  const { data: categories = [] } = useCategories();
-  const { data: menus = [] } = useMenus();
-  const { data: printers = [] } = usePrinters();
-
-  const createCategoryMutation = useCreateCategory();
-  const updateCategoryMutation = useUpdateCategory();
-  const archiveCategoryMutation = useArchiveCategory();
-
-  const initialCategory = categories[0] ?? null;
-  const [mode, setMode] = useState<CategoryFormMode>(
-    initialCategory ? CATEGORY_FORM_MODE.EDIT : CATEGORY_FORM_MODE.CREATE,
-  );
-  const [selectedCategoryId, setSelectedCategoryId] = useState<string | null>(initialCategory?.id ?? null);
-  const [formState, setFormState] = useState<CategoryFormState>(() =>
-    initialCategory ? buildFormStateFromCategory(initialCategory) : buildEmptyFormState(),
-  );
-  const [formError, setFormError] = useState<string | null>(null);
-  const [archiveTarget, setArchiveTarget] = useState<Category | null>(null);
-
-  const isSaving = createCategoryMutation.isPending || updateCategoryMutation.isPending;
-  const isArchivePending = archiveCategoryMutation.isPending;
-
-  const beginCreate = () => {
-    setMode(CATEGORY_FORM_MODE.CREATE);
-    setSelectedCategoryId(null);
-    setFormError(null);
-    setFormState(buildEmptyFormState());
-  };
-
-  const beginEdit = (category: Category) => {
-    setMode(CATEGORY_FORM_MODE.EDIT);
-    setSelectedCategoryId(category.id);
-    setFormError(null);
-    setFormState(buildFormStateFromCategory(category));
-  };
-
-  const handleArchive = (category: Category) => {
-    setArchiveTarget(category);
-  };
-
-  const handleConfirmArchive = async () => {
-    if (!archiveTarget) return;
-    try {
-      await archiveCategoryMutation.mutateAsync(archiveTarget.id);
-      if (selectedCategoryId === archiveTarget.id) {
-        beginCreate();
-      }
-      setArchiveTarget(null);
-    } catch (error) {
-      setFormError(translateMenuError(error, t));
-      setArchiveTarget(null);
-    }
-  };
-
-  const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
-    event.preventDefault();
-
-    const payload = toCategoryPayload(formState);
-    if (!payload) {
-      setFormError("Completá nombre y descripción.");
-      return;
-    }
-
-    if (mode === CATEGORY_FORM_MODE.EDIT && !selectedCategoryId) {
-      setFormError("Seleccioná una categoría.");
-      return;
-    }
-
-    try {
-      if (mode === CATEGORY_FORM_MODE.CREATE) {
-        await createCategoryMutation.mutateAsync(payload);
-      } else if (selectedCategoryId) {
-        await updateCategoryMutation.mutateAsync({ id: selectedCategoryId, input: payload });
-      }
-
-      beginCreate();
-    } catch (error) {
-      setFormError(translateMenuError(error, t));
-    }
-  };
+export function CategorySettingsPanel() {
+  const { t } = useTranslation("catalog");
+  const categoriesQuery = useCategories();
+  const categories = categoriesQuery.data ?? [];
+  const { selected, editorKey, open } = useEditorSelection(categories, categories[0]);
 
   return (
-    <div className="grid min-h-full grid-rows-[auto_1fr] gap-3">
-      <header className="flex items-center justify-between gap-3 border-b border-border-strong pb-3">
-        <h2 className="heading">Categorías</h2>
-
-        <Button
-          variant="secondary"
-          size="small"
-          onClick={beginCreate}
-        >
-          <Plus className="h-3.5 w-3.5" />
-          Nueva
-        </Button>
-      </header>
-
-      <div className="grid min-h-0 gap-3 xl:grid-cols-[minmax(0,0.86fr)_minmax(300px,1.14fr)]">
-        <section className="min-h-0 overflow-hidden xl:border-r xl:border-border xl:pr-3">
-          <div className="scrollbar-thin h-full space-y-1 overflow-y-auto pr-1">
-            {categories.map((category) => {
-              const isActive = selectedCategoryId === category.id && mode === CATEGORY_FORM_MODE.EDIT;
-
-              return (
-                <div key={category.id} className="flex items-stretch gap-1">
-                  <Button
-                    variant="ghost"
-                    onClick={() => beginEdit(category)}
-                    className={getListButtonClass(isActive)}
-                  >
-                    <p className="text-xs font-medium">{category.name}</p>
-                    <p className="mt-1 line-clamp-1 text-2xs text-text-dim">{category.description}</p>
-                  </Button>
-
-                  <Button
-                    variant="ghost"
-                    size="icon"
-                    onClick={() => {
-                      if (isArchivePending) {
-                        return;
-                      }
-                      handleArchive(category);
-                    }}
-                    className="h-auto min-h-[60px] w-8 text-text-dim hover:bg-surface-sunken hover:text-danger"
-                    aria-label={`Archivar ${category.name}`}
-                    disabled={isArchivePending}
-                  >
-                    <Trash2 className="h-4 w-4" />
-                  </Button>
-                </div>
-              );
-            })}
-
-            {categories.length === 0 ? (
-              <EmptyState>Sin categorías.</EmptyState>
-            ) : null}
-          </div>
-        </section>
-
-        <section className="min-h-0 xl:pl-1">
-          <div className="border-b border-border pb-2.5">
-            <h3 className="text-md font-semibold text-text">
-              {mode === CATEGORY_FORM_MODE.CREATE ? "Nueva categoría" : "Editar categoría"}
-            </h3>
-          </div>
-
-          <form className="mt-3.5 grid gap-2.5" onSubmit={(event) => void handleSubmit(event)}>
-            {multipleMenusEnabled && (
-              <FormField label="Menú" htmlFor="category-menu">
-                <Select
-                  value={formState.menuId}
-                  onValueChange={(value) =>
-                    setFormState((previous) => ({ ...previous, menuId: value }))
-                  }
-                >
-                  <SelectTrigger id="category-menu">
-                    <SelectValue placeholder="Seleccionar menú" />
-                  </SelectTrigger>
-                  <SelectContent>
-                    {menus.map((menu) => (
-                      <SelectItem key={menu.id} value={menu.id}>
-                        {menu.name}
-                      </SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
-              </FormField>
-            )}
-
-            <FormField label="Nombre" htmlFor="category-name">
-              <Input
-                id="category-name"
-                value={formState.name}
-                onInput={(event) => {
-                  const value = event.currentTarget.value;
-                  setFormState((previous) => ({ ...previous, name: value }));
-                }}
-                placeholder="Bebidas calientes"
-              />
-            </FormField>
-
-            <FormField label="Descripción" htmlFor="category-description">
-              <Textarea
-                id="category-description"
-                value={formState.description}
-                onInput={(event) => {
-                  const value = event.currentTarget.value;
-                  setFormState((previous) => ({ ...previous, description: value }));
-                }}
-                className="min-h-[80px]"
-                placeholder="Espacios del menú para bebidas, comidas y postres"
-              />
-            </FormField>
-
-            <ColorInput
-              id="category-color"
-              value={formState.color}
-              onChange={(value) =>
-                setFormState((previous) => ({ ...previous, color: value }))
-              }
-              label="Color (hex opcional)"
-              placeholder="#C8E6C9"
-            />
-
-            {comandasEnabled && (
-              <FormField label="Impresora de comanda" htmlFor="category-printer">
-                <Select
-                  value={formState.printerId}
-                  onValueChange={(value) =>
-                    setFormState((previous) => ({ ...previous, printerId: value }))
-                  }
-                >
-                  <SelectTrigger id="category-printer">
-                    <SelectValue placeholder="Sin impresora asignada" />
-                  </SelectTrigger>
-                  <SelectContent>
-                    <SelectItem value="">Sin impresora asignada</SelectItem>
-                    {printers.map((printer) => (
-                      <SelectItem key={printer.id} value={printer.id}>
-                        {printer.name}
-                      </SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
-              </FormField>
-            )}
-
-            <FormError message={formError} />
-
-            <div className="flex items-center justify-end border-t border-border pt-2.5">
-              <Button
-                type="submit"
-                variant="default"
-                size="small"
-                disabled={isSaving}
-              >
-                {mode === CATEGORY_FORM_MODE.CREATE ? "Crear categoría" : "Guardar cambios"}
-              </Button>
-            </div>
-          </form>
-        </section>
-      </div>
-
-      <ConfirmDialog
-        open={archiveTarget !== null}
-        onOpenChange={(open) => { if (!open) setArchiveTarget(null); }}
-        title="Archivar categoría"
-        description={
-          archiveTarget
-            ? `¿Archivar ${archiveTarget.name}? Solo se puede hacer si no tiene productos activos.`
-            : ""
-        }
-        confirmLabel="Archivar"
-        confirmVariant="danger"
-        isLoading={isArchivePending}
-        onConfirm={() => void handleConfirmArchive()}
-      />
-    </div>
+    <ListDetail>
+      <ListPane
+        title={t("categories.title")}
+        action={<NewButton text={t("categories.new")} label={t("categories.newTitle")} onClick={() => open(null)} />}
+        query={categoriesQuery}
+        empty={categories.length > 0 ? null : { icon: LayoutGrid, message: t("categories.empty") }}
+      >
+        {categories.map((category) => (
+          <ListRow
+            key={category.id}
+            isSelected={category.id === selected?.id}
+            leading={<CategoryMark name={category.name} color={category.color} />}
+            title={category.name}
+            detail={category.description}
+            onSelect={() => open(category.id)}
+          />
+        ))}
+      </ListPane>
+      {categoriesQuery.data ? (
+        <CategoryEditor key={editorKey} category={selected} onDone={() => open(null)} />
+      ) : (
+        <DetailPlaceholder />
+      )}
+    </ListDetail>
   );
 }
 
-export { CATEGORY_FORM_MODE, CategorySettingsPanel };
+interface CategoryEditorProps {
+  category: Category | null;
+  onDone: () => void;
+}
+
+function CategoryEditor({ category, onDone }: CategoryEditorProps) {
+  const { t } = useTranslation(["catalog", "errors"]);
+  const multipleMenusEnabled = useFeatureFlagsStore((state) => state.flags.multiple_menus_enabled ?? false);
+  const comandasEnabled = useFeatureFlagsStore((state) => state.flags.comandas_enabled ?? false);
+  const { data: menus = [] } = useMenus();
+  const { data: printers = [] } = usePrinters();
+  const createCategory = useCreateCategory();
+  const updateCategory = useUpdateCategory();
+  const archiveCategory = useArchiveCategory();
+
+  const { form, patch, errorOf, saveError, attempt, submit } = useEditorForm({
+    idPrefix: "category",
+    initialForm: category ? categoryToForm(category) : EMPTY_CATEGORY_FORM,
+    parse: parseCategoryForm,
+    save: async (input) => {
+      if (category) await updateCategory.mutateAsync({ id: category.id, input });
+      else await createCategory.mutateAsync(input);
+      onDone();
+    },
+    describeError: (error) => translateMenuError(error, t),
+  });
+  const descriptionError = errorOf("description");
+
+  return (
+    <EditorPane
+      title={category?.name ?? t("categories.newTitle")}
+      submitLabel={t(category ? "saveChanges" : "categories.create")}
+      isSaving={createCategory.isPending || updateCategory.isPending}
+      error={saveError}
+      onSubmit={submit}
+      removeAction={
+        category ? (
+          <RemoveAction
+            icon={Archive}
+            label={t("archive")}
+            title={t("archiveTitle", { name: category.name })}
+            description={t("categories.archiveDescription")}
+            isPending={archiveCategory.isPending}
+            onConfirm={() =>
+              attempt(async () => {
+                await archiveCategory.mutateAsync(category.id);
+                onDone();
+              })
+            }
+          />
+        ) : null
+      }
+    >
+      <FormCard>
+        <TextRow
+          id="category-name"
+          label={t("name")}
+          value={form.name}
+          error={errorOf("name")}
+          onValueChange={(name) => patch({ name })}
+        />
+        <FormRow id="category-description" label={t("description")} error={descriptionError}>
+          <Textarea
+            id="category-description"
+            rows={2}
+            value={form.description}
+            onChange={(event) => patch({ description: event.currentTarget.value })}
+            aria-invalid={descriptionError ? true : undefined}
+            aria-describedby={descriptionError ? fieldErrorId("category-description") : undefined}
+            className="min-h-16 aria-invalid:border-danger"
+          />
+        </FormRow>
+        <FormRow id="category-color" label={t("categories.color")}>
+          <ColorInput
+            id="category-color"
+            value={form.color}
+            placeholder={t("optional")}
+            onChange={(color) => patch({ color })}
+          />
+        </FormRow>
+      </FormCard>
+
+      {multipleMenusEnabled || comandasEnabled ? (
+        <FormCard>
+          {multipleMenusEnabled ? (
+            <FormRow id="category-menu" label={t("categories.menu")}>
+              <Select value={form.menuId} onValueChange={(menuId) => patch({ menuId })}>
+                <SelectTrigger id="category-menu">
+                  <SelectValue placeholder={t("categories.menuPlaceholder")} />
+                </SelectTrigger>
+                <SelectContent>
+                  {menus.map((menu) => (
+                    <SelectItem key={menu.id} value={menu.id}>
+                      {menu.name}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            </FormRow>
+          ) : null}
+          {comandasEnabled ? (
+            <FormRow id="category-printer" label={t("categories.printer")}>
+              <Select value={form.printerId} onValueChange={(printerId) => patch({ printerId })}>
+                <SelectTrigger id="category-printer">
+                  <SelectValue placeholder={t("categories.noPrinter")} />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="">{t("categories.noPrinter")}</SelectItem>
+                  {printers.map((printer) => (
+                    <SelectItem key={printer.id} value={printer.id}>
+                      {printer.name}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            </FormRow>
+          ) : null}
+        </FormCard>
+      ) : null}
+    </EditorPane>
+  );
+}

@@ -1,6 +1,7 @@
 export { DatabaseSettingsCard } from "./components/DatabaseSettingsCard";
 export { FeatureFlagsPanel } from "./components/FeatureFlagsPanel";
 export { GeneralSettingsPanel } from "./components/general-settings-panel";
+export { SettingsPane } from "./components/SettingsPane";
 export {
   disposeSettingsWindowClient,
   initializeSettingsWindowClient,
@@ -14,7 +15,6 @@ export {
   type SettingsPrinterDto,
   type SettingsPrinterInput,
   type SettingsPrinterTestInput,
-  type SettingsUpdateInfoDto,
   type SettingsUsbPrinterDto,
 } from "./settings-window-protocol";
 export { useSettingsWindowStore } from "./settings-window-store";

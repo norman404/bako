@@ -113,6 +113,10 @@
     }
   }
 
+  :root:has([data-settings-section="printers"]) {
+    --toaster-bottom: 92px;
+  }
+
   html {
     background-color: var(--color-surface);
   }
@@ -218,8 +222,6 @@
   }
 
   .modal-shell-solid {
-    /* Un pelo más claro que surface para despegar el modal del fondo oscuro */
-    background: var(--color-tile);
     box-shadow: var(--shadow-modal);
     border: 1px solid var(--color-border-strong);
   }

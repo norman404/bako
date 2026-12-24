@@ -1,9 +1,12 @@
-import { Dialog, DialogContent } from "@/components/ui/dialog";
+import { useTranslation } from "react-i18next";
+
+import { Dialog } from "@/components/ui/dialog";
+import { DialogActions } from "@/components/ui/DialogActions";
 import { FormError } from "@/components/ui/FormError";
+import { SplitDialogContent, SplitDialogMain } from "@/components/ui/SplitDialog";
 import type { CartItem, CartPricing } from "@/modules/order";
-import { CheckoutModalFooter } from "./CheckoutModal.Footer";
 import { CheckoutModalOrderSummary } from "./CheckoutModal.OrderSummary";
-import { CheckoutModalPayment } from "./CheckoutModal.Payment";
+import { PaymentFields } from "./PaymentFields";
 import type { CreateOrderInput } from "../use-checkout";
 import { useCheckoutForm } from "../use-checkout-form";
 
@@ -24,13 +27,12 @@ function CheckoutModal({
   onClose,
   onConfirmCheckout,
 }: CheckoutModalProps) {
+  const { t } = useTranslation("checkout");
   const {
     paymentMode,
     cashAmountInput,
     formError,
-    cashAppliedAmount,
-    cardAmount,
-    changeAmount,
+    breakdown,
     paymentValidationMessage,
     isDisabled,
     handleCloseRequest,
@@ -53,37 +55,36 @@ function CheckoutModal({
         if (!isOpen && !isSubmitting) handleCloseRequest();
       }}
     >
-      <DialogContent
-        aria-describedby={undefined}
-        className="grid max-w-[780px] grid-cols-[252px_minmax(0,1fr)] grid-rows-[minmax(0,1fr)] wide:grid-cols-[300px_minmax(0,1fr)]"
+      <SplitDialogContent
         onInteractOutside={(event) => {
           if (isSubmitting) event.preventDefault();
         }}
       >
         <CheckoutModalOrderSummary items={items} pricing={pricing} />
-        <section className="scrollbar-thin flex min-h-0 min-w-0 flex-col gap-4 overflow-y-auto p-5 wide:gap-5 wide:p-6">
+        <SplitDialogMain>
           <fieldset disabled={isSubmitting} className="min-w-0 transition-opacity duration-150 disabled:opacity-50">
-            <CheckoutModalPayment
+            <PaymentFields
               total={pricing.total}
               paymentMode={paymentMode}
               cashAmountInput={cashAmountInput}
-              cashAppliedAmount={cashAppliedAmount}
-              cardAmount={cardAmount}
-              changeAmount={changeAmount}
+              breakdown={breakdown}
               isPaymentValid={paymentValidationMessage === null}
+              cardTitle={t("payment.terminal")}
               onPaymentModeChange={handlePaymentModeChange}
               onCashInputChange={handleCashInputChange}
             />
           </fieldset>
           <FormError message={formError} />
-          <CheckoutModalFooter
-            isDisabled={isDisabled}
-            isSubmitting={isSubmitting}
-            onClose={handleCloseRequest}
-            onConfirm={handleConfirm}
+          <DialogActions
+            cancelLabel={t("footer.cancel")}
+            confirmLabel={t(isSubmitting ? "footer.saving" : "footer.pay")}
+            isBusy={isSubmitting}
+            isConfirmDisabled={isDisabled}
+            onCancel={handleCloseRequest}
+            onConfirm={() => void handleConfirm()}
           />
-        </section>
-      </DialogContent>
+        </SplitDialogMain>
+      </SplitDialogContent>
     </Dialog>
   );
 }

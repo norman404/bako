@@ -1,4 +1,5 @@
 // Components
+export { CategoryMark } from "./components/CategoryMark";
 export { CATEGORY_NAV_LAYOUT, CategoryNav } from "./components/CategoryNav";
 export { MenuSelector } from "./components/MenuSelector";
 export { ProductCustomizationDialog } from "./components/ProductCustomizationDialog";

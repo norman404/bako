@@ -17,13 +17,13 @@ await_ready() {
 }
 
 settings() {
-  bako press AXButton Configuración && bako press AXRadioButton "$1" --in "$CFG"
+  bako press AXButton Configuración && bako press AXButton "$1" --in "$CFG"
 }
 
 features() {
   local wanted=$1 name
   shift
-  settings Características || return
+  settings Funciones || return
   for name in "$@"; do
     bako toggle "$name" "$wanted" --in "$CFG" || return
   done
@@ -31,26 +31,26 @@ features() {
 }
 
 add_printer() {
-  bako press AXButton Nueva --in "$CFG" &&
+  bako press AXButton 'Nueva impresora' --in "$CFG" &&
     bako fill Nombre "$1" --in "$CFG" &&
-    bako choose Rol "$2" --in "$CFG" &&
-    bako fill Dirección "$3" --in "$CFG" || return
+    bako toggle "$2" on --in "$CFG" &&
+    bako fill 'Dirección IP' "$3" --in "$CFG" || return
   if [ "$2" = Ticket ]; then
-    bako toggle Predeterminada on --in "$CFG" || return
+    bako toggle 'Predeterminada para tickets de venta' on --in "$CFG" || return
   fi
   bako press AXButton 'Crear impresora' --in "$CFG" && bako wait "$1 $3" --in "$CFG"
 }
 
 admin() {
-  bako press AXButton Administración && bako press AXRadioButton "$1"
+  bako press AXButton Administración && bako press AXButton "$1"
 }
 
 assign_comanda() {
   admin Categorías &&
     bako press AXButton "$1*" &&
-    bako choose 'Impresora de comanda' "$2*" &&
+    bako choose Impresora "$2*" &&
     bako press AXButton 'Guardar cambios' &&
-    bako press AXButton POS
+    bako press AXButton Caja
 }
 
 open_shift() {

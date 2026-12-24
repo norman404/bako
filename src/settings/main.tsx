@@ -2,7 +2,6 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { getCurrentWebviewWindow } from "@tauri-apps/api/webviewWindow";
 import { createRoot } from "react-dom/client";
 
-import { Button } from "@/components/ui/button";
 import { Toaster } from "@/components/ui/Toaster";
 import { I18nProvider, i18n, initI18n } from "@/i18n";
 import {
@@ -11,6 +10,7 @@ import {
 } from "@/modules/settings/settings-window-entry";
 
 import { SettingsApp } from "./settings-app";
+import { SettingsUnavailable } from "./settings-unavailable";
 
 import "@/styles/app.css";
 
@@ -53,17 +53,8 @@ async function bootstrap() {
 void bootstrap().catch((error: unknown) => {
   console.error("Settings bootstrap failed", error);
   root.render(
-    <div className="flex h-dvh flex-col items-center justify-center gap-4 bg-surface p-8 text-center text-danger">
-      <p className="max-w-md text-sm leading-relaxed">
-        {i18n.t("settings:window.bootstrapError")}
-      </p>
-      <Button
-        variant="secondary"
-        size="small"
-        onClick={() => void getCurrentWebviewWindow().close()}
-      >
-        {i18n.t("settings:window.closeButton")}
-      </Button>
-    </div>,
+    <I18nProvider>
+      <SettingsUnavailable onClose={() => void getCurrentWebviewWindow().close()} />
+    </I18nProvider>,
   );
 });

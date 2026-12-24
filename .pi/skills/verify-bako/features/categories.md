@@ -10,7 +10,7 @@ Categories organize the catalog, and the POS filters products by category when t
 
 ## How to get to it (user POV)
 
-- Turn on **Categorías** in **Configuración → Características**.
+- Turn on **Categorías** in **Configuración → Funciones**.
 - Use the category buttons in the POS sidebar, or above the catalog in a narrow window.
 - Maintain them in **Administración → Categorías**.
 
@@ -30,13 +30,13 @@ Preconditions: fresh run, doctor passes, POS visible.
 - **Create:** A missing description blocks the creation; with it, the category joins the list.
   ```bash
   admin Categorías
-  bako press AXButton Nueva
+  bako press AXButton 'Nueva categoría'
   bako fill Nombre Desayunos
   bako press AXButton 'Crear categoría'
-  bako wait 'nombre y descripción.'
+  bako wait 'Escribe la descripción.'
   bako fill Descripción 'Hasta las 12'
   bako press AXButton 'Crear categoría'
-  bako wait 'Archivar Desayunos'
+  bako wait 'Desayunos Hasta las 12'
   ```
 - **Edit:** The list shows the edited description.
   ```bash
@@ -47,13 +47,14 @@ Preconditions: fresh run, doctor passes, POS visible.
   ```
 - **Archive:** The category leaves the list and the query returns `Hasta las 13|1`.
   ```bash
-  bako press AXButton 'Archivar Desayunos'
+  bako press AXButton 'Desayunos*'
   bako press AXButton Archivar
-  bako wait 'Archivar Desayunos' --gone
+  bako press AXButton Archivar --in '¿Archivar Desayunos?'
+  bako wait Desayunos --gone
   bako query "SELECT description,deleted_at IS NOT NULL FROM categories WHERE name='Desayunos'"
   ```
 
 ## Gotchas
 
-- With **Múltiples menús** on, the form also requires a menu.
+- With **Múltiples menús** on, the form also offers a menu.
 - A category with active products cannot be archived.

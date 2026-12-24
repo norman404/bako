@@ -1,4 +1,5 @@
 export const MINUTES_PER_DAY = 24 * 60;
+const MIDNIGHT = "00:00";
 
 export interface ScheduleWindow {
   days: number[];
@@ -158,4 +159,37 @@ export function formToSchedule(form: WeeklyScheduleForm): WeeklySchedule | null 
   if ((form.validFrom !== "" && validFrom === null) || (form.validUntil !== "" && validUntil === null)) return null;
 
   return parseWeeklySchedule({ windows, validFrom, validUntil });
+}
+
+export const SCHEDULE_UNTIL_FIELD = "schedule-until";
+
+export function scheduleWindowField(index: number): string {
+  return `schedule-${index}`;
+}
+
+function findWindowError({ days, start, end }: ScheduleWindowForm): string | null {
+  if (days.length === 0) return "common:schedule.errors.daysRequired";
+  if (timeToMinute(start) === null || timeToMinute(end) === null) return "common:schedule.errors.timeRequired";
+  if (start === end && end !== MIDNIGHT) return "common:schedule.errors.sameTime";
+  return null;
+}
+
+export function findScheduleErrors(form: WeeklyScheduleForm): Record<string, string> {
+  const errors: Record<string, string> = {};
+  for (const [index, window] of form.windows.entries()) {
+    const error = findWindowError(window);
+    if (error) errors[scheduleWindowField(index)] = error;
+  }
+  if (form.validFrom !== "" && form.validUntil !== "" && form.validUntil < form.validFrom) {
+    errors[SCHEDULE_UNTIL_FIELD] = "common:schedule.errors.endsBeforeStart";
+  }
+  return errors;
+}
+
+export function describeScheduleWindow(window: ScheduleWindowForm): string | null {
+  if (findWindowError(window)) return null;
+  if (window.end === MIDNIGHT) {
+    return window.start === MIDNIGHT ? "common:schedule.allDay" : "common:schedule.untilMidnight";
+  }
+  return window.end < window.start ? "common:schedule.endsNextDay" : null;
 }

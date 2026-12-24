@@ -1,6 +1,6 @@
 # Promociones y productos compuestos
 
-Se activan en **Configuración → Características → Promociones** (`promotions_enabled`, apagado por defecto).
+Se activan en **Configuración → Funciones → Promociones** (`promotions_enabled`, apagado por defecto).
 
 ## Operación
 

@@ -29,15 +29,15 @@ Preconditions: fresh run, doctor passes, POS visible.
 - **Cancel one:** Bako asks for confirmation and the order leaves the list.
   ```bash
   bako press AXButton 'Delivery (2)'
-  bako press AXButton 'Anular pedido · #2'
-  bako press AXButton 'Anular pedido' --in '¿Anular pedido?'
+  bako press AXButton 'Uber Eats #2*'
+  bako press AXButton Anular --in 'Delivery pendientes'
+  bako press AXButton 'Anular pedido' --in '¿Anular pedido #2?'
   bako wait 'Pedido #2 anulado'
   ```
 - **Confirm the other:** No amount is requested for an app payment.
   ```bash
-  bako press AXButton 'Confirmar cobro' --in 'Delivery pendientes'
   bako press AXCheckBox 'Pagado en app'
-  bako press AXButton 'Confirmar cobro'
+  bako press AXButton 'Confirmar cobro' --in 'Delivery pendientes'
   bako wait 'Cobro del pedido #1 confirmado'
   ```
 - **Prove persistence:** Expect `1|didi|2500|platform|0|0` and `2|uber|0|||1`.
@@ -48,4 +48,4 @@ Preconditions: fresh run, doctor passes, POS visible.
 ## Gotchas
 
 - An app payment records the catalog total on the sale and 0 on the payment, so it never counts as register cash.
-- The cancel button is named after the order, with a middle dot: `Anular pedido · #2`.
+- The oldest order starts selected. Choose another one in the list before confirming or canceling it.

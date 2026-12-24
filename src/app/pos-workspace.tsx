@@ -453,8 +453,12 @@ export function PosWorkspace({ onOpenAdmin, onOpenSettings }: PosWorkspaceProps)
       {customizationProduct !== null ? (
         <ProductCustomizationDialog
           product={customizationProduct}
+          category={
+            categoriesEnabled
+              ? categories.find((category) => category.id === customizationProduct.categoryId)
+              : undefined
+          }
           groups={customizationGroups}
-          open={true}
           onConfirm={handleConfirmCustomization}
           onClose={handleCloseCustomizationDialog}
         />

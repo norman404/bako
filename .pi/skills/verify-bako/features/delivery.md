@@ -35,7 +35,6 @@ Preconditions: fresh run, doctor passes, POS visible.
 - **Confirm:** The typed amount replaces the catalog price and the query returns `15000|cash|15000|1`.
   ```bash
   bako press AXButton 'Delivery (1)'
-  bako press AXButton 'Confirmar cobro' --in 'Delivery pendientes'
   bako press AXCheckBox 'Efectivo en caja'
   bako fill 'Importe final' 150
   bako press AXButton 'Confirmar $150.00'
