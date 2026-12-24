@@ -7,12 +7,22 @@ pub const DEFAULT_LABEL_GAP_MM: u32 = 2;
 
 #[derive(Debug, Clone)]
 pub struct LabelPayload {
+    pub name_label: String,
     pub order_name: Option<String>,
     pub header_text: String,
     pub items: Vec<CommandItem>,
     pub width_mm: Option<u32>,
     pub height_mm: Option<u32>,
     pub gap_mm: Option<u32>,
+}
+
+impl LabelPayload {
+    fn name_line(&self) -> Option<String> {
+        self.order_name
+            .as_deref()
+            .filter(|order_name| !order_name.is_empty())
+            .map(|order_name| format!("{}: {}", self.name_label, order_name))
+    }
 }
 
 #[derive(Debug, Clone, Copy)]
@@ -47,12 +57,12 @@ pub fn build_label_bytes(
     }
 }
 
-pub fn build_test_label(language: LabelLanguage) -> Vec<u8> {
+pub fn build_test_label(language: LabelLanguage, title: &str) -> Vec<u8> {
     match language {
-        LabelLanguage::Tspl => tspl::build_test_label(),
-        LabelLanguage::Zpl => zpl::build_test_label(),
-        LabelLanguage::Epl => epl::build_test_label(),
-        LabelLanguage::Cpcl => cpcl::build_test_label(),
+        LabelLanguage::Tspl => tspl::build_test_label(title),
+        LabelLanguage::Zpl => zpl::build_test_label(title),
+        LabelLanguage::Epl => epl::build_test_label(title),
+        LabelLanguage::Cpcl => cpcl::build_test_label(title),
     }
 }
 

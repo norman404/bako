@@ -8,7 +8,7 @@ import type { CartItem, CartPricing } from "@/modules/order";
 export { CHECKOUT_PAYMENT_METHOD, type CheckoutPaymentMethod } from "../order";
 export {
   CHECKOUT_PAYMENT_MODE,
-  getPaymentValidationMessage,
+  isPaymentValid,
   type CheckoutPaymentMode,
 } from "./payment";
 export { buildPaymentInputs } from "./payment";

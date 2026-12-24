@@ -2,6 +2,7 @@ import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { toast } from "sonner";
 
+import { getKitchenCommandLabels } from "@/modules/checkout";
 import { useCategories } from "@/modules/menu";
 import { usePrinters } from "@/modules/printer";
 import { useSettingsStore } from "@/modules/settings";
@@ -25,7 +26,13 @@ export function useReprintLabels() {
     try {
       const detail = await fetchOrderDetail(order.id);
       if (detail.isVoided) throw new Error("Voided order");
-      const result = await reprintCommand(detail, printers, categories, header?.trim() || DEFAULT_HEADER);
+      const result = await reprintCommand(
+        detail,
+        printers,
+        categories,
+        header?.trim() || DEFAULT_HEADER,
+        getKitchenCommandLabels(t),
+      );
       if (result.errors.length > 0) toast.error(t("reprintFailed"));
       else if (result.printedCount === 0) toast.error(t("noCommandPrinterConfigured"));
       else toast.success(t("commandReprinted", { ticketNumber: order.ticketNumber }));

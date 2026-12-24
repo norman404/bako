@@ -56,6 +56,22 @@ Frontend (print_command)
         → drain IN endpoint
 ```
 
+## Textos impresos
+
+El motor no traduce ni trae textos de respaldo: el frontend manda los textos fijos en el idioma de la app dentro de `labels`, que es obligatorio. Si falta, serde rechaza el payload.
+
+| Comando | `labels` |
+| --- | --- |
+| `print_ticket` | `ticket`, `name`, `payment`, `subtotal`, `total`, `paid`, `change`, `promo`, `footer` |
+| `print_command` | `name` |
+| `test_printer` | `title`, `message` (las etiquetas solo imprimen `title`) |
+
+- Cada pago de `print_ticket` lleva `methodLabel` (lo que se imprime) y `method` (el código). El cambio se calcula con `method == "cash"`.
+- `createdAt` llega ya formateado.
+- La marca `BAKO` es el único texto fijo del motor.
+- Los textos de `labels` no deben usar `¿`, `¡` ni `-`: el crate `escpos` no los codifica bien en PC858.
+- `print_shift_report` recibe el título y las filas ya traducidos.
+
 ## Transporte USB raw (`raw_usb.rs`)
 
 Las impresoras de etiqueta con firmware XPrinter (`CMD:XPP,XL`) no exponen el perfil USB ESC/POS estándar. `RawLabelUsbDriver` usa `nusb` directamente para:
@@ -100,16 +116,16 @@ Detecta impresoras USB conectadas filtrando por:
 
 | Archivo | Qué cubre |
 | --- | --- |
-| `adapter.rs` | Parseo de direcciones USB/network, dispatch a TSPL, flush del driver |
-| `ticket.rs` | Render de items/modifiers ESC/POS, encoding PC858 |
+| `adapter.rs` | Parseo de direcciones USB/network, dispatch a TSPL, flush del driver, textos y bytes PC858 de la página de prueba |
+| `ticket.rs` | Render de items/modifiers ESC/POS, encoding PC858, textos de `labels` y su obligatoriedad |
 | `shift_report.rs` | Limpieza de caracteres, bytes CP858 (guion ASCII, `¿`), filas a 48 columnas, sin líneas de ticket de venta |
-| `label/tspl.rs` | Estructura de comandos TSPL, BITMAP, dimensiones, sin TEXT ni END |
+| `label/tspl.rs` | Estructura de comandos TSPL, BITMAP, dimensiones, sin TEXT ni END, textos de `labels` |
 | `label/raster.rs` | Dimensiones del bitmap, padding, pixels negros por texto |
-| `label/zpl.rs` | Estructura de comandos ZPL |
-| `label/epl.rs` | Estructura de comandos EPL |
-| `label/cpcl.rs` | Estructura de comandos CPCL |
+| `label/zpl.rs` | Estructura de comandos ZPL, escape de `labels` |
+| `label/epl.rs` | Estructura de comandos EPL, escape de `labels` |
+| `label/cpcl.rs` | Estructura de comandos CPCL, escape de `labels` |
 
-Correr: `cargo test --lib print::` (49 tests).
+Correr: `cargo test --lib print::` (59 tests).
 
 ## Dependencias
 

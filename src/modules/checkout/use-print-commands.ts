@@ -1,7 +1,11 @@
+import { useTranslation } from "react-i18next";
+
 import { usePrinters } from "@/modules/printer";
 import type { CartItem } from "@/modules/order";
 import type { Category } from "@/modules/menu";
+import { CommandPrinterNotConfiguredError } from "./errors";
 import { buildKitchenCommands } from "./lib/build-kitchen-commands";
+import { getKitchenCommandLabels } from "./lib/print-labels";
 import { printCommand } from "./print-command.adapter";
 import { useSettingsStore } from "@/modules/settings";
 
@@ -12,6 +16,7 @@ export interface UsePrintCommandsOptions {
 
 export function usePrintCommands(options: UsePrintCommandsOptions) {
   const { enabled = true, categories } = options;
+  const { t } = useTranslation("checkout");
   const { data: printers = [] } = usePrinters({ enabled });
   const comandaHeaderText = useSettingsStore((state) => state.comandaHeaderText);
   const headerText = comandaHeaderText?.trim() || "COMANDA";
@@ -35,9 +40,10 @@ export function usePrintCommands(options: UsePrintCommandsOptions) {
       );
 
       if (commands.length === 0 && cartItems.length > 0) {
-        return [new Error("No command printer configured for these products")];
+        return [new CommandPrinterNotConfiguredError()];
       }
-      const results = await Promise.all(commands.map((command) => printCommand(command)));
+      const labels = getKitchenCommandLabels(t);
+      const results = await Promise.all(commands.map((command) => printCommand(command, labels)));
       const errors = results.filter((result) => result.isErr()).map((result) => result.error);
 
       return errors;

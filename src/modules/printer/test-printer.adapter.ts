@@ -9,7 +9,12 @@ interface TestPrinterInput {
   labelLanguage?: string;
 }
 
-export async function testPrinter(input: TestPrinterInput): Promise<void> {
+export interface TestPageLabels {
+  title: string;
+  message: string;
+}
+
+export async function testPrinter(input: TestPrinterInput, labels: TestPageLabels): Promise<void> {
   if (input.printerType.trim() === "" || input.printerAddress.trim() === "") {
     throw new Error("Faltan datos de la impresora");
   }
@@ -18,6 +23,7 @@ export async function testPrinter(input: TestPrinterInput): Promise<void> {
     input: {
       printerType: input.printerType,
       printerAddress: input.printerAddress,
+      labels,
       labelWidthMm: input.labelWidthMm,
       labelHeightMm: input.labelHeightMm,
       labelGapMm: input.labelGapMm,

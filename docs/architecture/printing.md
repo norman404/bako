@@ -42,6 +42,19 @@ Verified against `src-tauri/src/commands.rs` (the shared Tauri command file — 
 
 They all take/return plain serializable structs (`Result<T, String>` on the Rust side); errors cross the IPC boundary as strings and are wrapped back into `Error`/`ResultAsync` on the TypeScript side (per ADR-0002, never surfaced to the UI as raw `error.message`).
 
+### Printed text follows the app language
+
+The Rust engine holds no translatable text. Every payload carries its fixed texts already translated, and `labels` is required: a payload without it is rejected instead of falling back to another language.
+
+| Command | Translated fields | Resolved by |
+|---|---|---|
+| `print_ticket` | `labels`, each payment's `methodLabel`, `createdAt` (long day plus 24 h time) | `getReceiptLabels(t)` in `checkout`, plus the app locale |
+| `print_command` | `labels` | `getKitchenCommandLabels(t)` in `checkout` |
+| `print_shift_report` | `title`, section headings and rows | `getShiftReportLabels(t)` in `shift-reports` |
+| `test_printer` | `labels` | `printer`, with the main window's i18n instance, because the test runs there on behalf of the Settings window |
+
+Payments keep their `method` code next to `methodLabel`: the engine compares it with `"cash"` to print the change. Components and hooks resolve the labels and pass them as arguments; the functions that build payloads never import `react-i18next`.
+
 ---
 
 ## 3. End-to-end flow

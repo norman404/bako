@@ -47,13 +47,29 @@ pub struct TicketDiscount {
 #[serde(rename_all = "camelCase")]
 pub struct TicketPayment {
     pub method: String,
+    pub method_label: String,
     pub amount: u32,
     pub cash_received: Option<u32>,
 }
 
 #[derive(Debug, Deserialize, Serialize, Clone, Default)]
 #[serde(rename_all = "camelCase")]
+pub struct TicketLabels {
+    pub ticket: String,
+    pub name: String,
+    pub payment: String,
+    pub subtotal: String,
+    pub total: String,
+    pub paid: String,
+    pub change: String,
+    pub promo: String,
+    pub footer: String,
+}
+
+#[derive(Debug, Deserialize, Serialize, Clone, Default)]
+#[serde(rename_all = "camelCase")]
 pub struct TicketPayload {
+    pub labels: TicketLabels,
     pub order_name: Option<String>,
     pub ticket_number: u32,
     pub created_at: String,
@@ -87,9 +103,16 @@ pub struct CommandItem {
     pub modifiers: Vec<CommandItemModifier>,
 }
 
+#[derive(Debug, Deserialize, Serialize, Clone, Default)]
+#[serde(rename_all = "camelCase")]
+pub struct CommandLabels {
+    pub name: String,
+}
+
 #[derive(Debug, Deserialize, Serialize, Clone)]
 #[serde(rename_all = "camelCase")]
 pub struct CommandPayload {
+    pub labels: CommandLabels,
     pub order_name: Option<String>,
     pub header_text: String,
     pub items: Vec<CommandItem>,
@@ -103,7 +126,7 @@ pub fn build_ticket<D: Driver>(
     printer: &mut Printer<D>,
     payload: &TicketPayload,
 ) -> Result<(), PrintError> {
-    let ticket_num = format!("{:04}", payload.ticket_number);
+    let labels = &payload.labels;
 
     // Header
     printer
@@ -121,7 +144,7 @@ pub fn build_ticket<D: Driver>(
         .map_err(map_err)?
         .bold(false)
         .map_err(map_err)?
-        .writeln(&format!("Ticket #{}", ticket_num))
+        .writeln(&format!("{} #{:04}", labels.ticket, payload.ticket_number))
         .map_err(map_err)?
         .writeln(&payload.created_at)
         .map_err(map_err)?;
@@ -134,7 +157,7 @@ pub fn build_ticket<D: Driver>(
         .filter(|order_name| !order_name.is_empty())
     {
         printer
-            .writeln(&format!("Name: {}", order_name))
+            .writeln(&format!("{}: {}", labels.name, order_name))
             .map_err(map_err)?;
     }
 
@@ -142,8 +165,9 @@ pub fn build_ticket<D: Driver>(
     for payment in &payload.payments {
         printer
             .writeln(&format!(
-                "Payment: {} {}",
-                payment.method,
+                "{}: {} {}",
+                labels.payment,
+                payment.method_label,
                 format_cents(payment.amount)
             ))
             .map_err(map_err)?;
@@ -191,7 +215,7 @@ pub fn build_ticket<D: Driver>(
         }
 
         if item.discount > 0 {
-            let label = item.discount_label.as_deref().unwrap_or("Promo");
+            let label = item.discount_label.as_deref().unwrap_or(&labels.promo);
             printer
                 .writeln(&format!("  {} -{}", label, format_cents(item.discount)))
                 .map_err(map_err)?;
@@ -209,7 +233,8 @@ pub fn build_ticket<D: Driver>(
         let discount_total: u32 = payload.discounts.iter().map(|discount| discount.amount).sum();
         printer
             .writeln(&format!(
-                "Subtotal: {}",
+                "{}: {}",
+                labels.subtotal,
                 format_cents(payload.total + discount_total)
             ))
             .map_err(map_err)?;
@@ -222,7 +247,7 @@ pub fn build_ticket<D: Driver>(
     printer
         .bold(true)
         .map_err(map_err)?
-        .writeln(&format!("Total: {}", format_cents(payload.total)))
+        .writeln(&format!("{}: {}", labels.total, format_cents(payload.total)))
         .map_err(map_err)?
         .bold(false)
         .map_err(map_err)?;
@@ -231,14 +256,14 @@ pub fn build_ticket<D: Driver>(
         if let Some(payment) = payload.payments.first() {
             let paid_amount = payment.cash_received.unwrap_or(payment.amount);
             printer
-                .writeln(&format!("Paid: {}", format_cents(paid_amount)))
+                .writeln(&format!("{}: {}", labels.paid, format_cents(paid_amount)))
                 .map_err(map_err)?;
 
             if payment.method == "cash" {
                 let change = paid_amount.saturating_sub(payload.total);
                 if change > 0 {
                     printer
-                        .writeln(&format!("Change: {}", format_cents(change)))
+                        .writeln(&format!("{}: {}", labels.change, format_cents(change)))
                         .map_err(map_err)?;
                 }
             }
@@ -249,7 +274,7 @@ pub fn build_ticket<D: Driver>(
     printer
         .justify(JustifyMode::CENTER)
         .map_err(map_err)?
-        .writeln("Thank you for your purchase")
+        .writeln(&labels.footer)
         .map_err(map_err)?
         .print_cut()
         .map_err(map_err)?;
@@ -284,7 +309,7 @@ pub fn build_command<D: Driver>(
         .filter(|order_name| !order_name.is_empty())
     {
         printer
-            .writeln(&format!("Name: {}", order_name))
+            .writeln(&format!("{}: {}", payload.labels.name, order_name))
             .map_err(map_err)?;
     }
 
@@ -377,8 +402,39 @@ mod tests {
         }
     }
 
+    const OLD_ENGLISH_TEXT: [&str; 7] = [
+        "Name:",
+        "Payment:",
+        "Paid:",
+        "Change:",
+        "Thank you",
+        " cash ",
+        " card ",
+    ];
+
+    fn spanish_labels() -> TicketLabels {
+        TicketLabels {
+            ticket: "Folio".to_owned(),
+            name: "Nombre".to_owned(),
+            payment: "Pago".to_owned(),
+            subtotal: "Suma".to_owned(),
+            total: "Importe".to_owned(),
+            paid: "Pagado".to_owned(),
+            change: "Cambio".to_owned(),
+            promo: "Oferta".to_owned(),
+            footer: "Gracias por su compra".to_owned(),
+        }
+    }
+
+    fn command_labels() -> CommandLabels {
+        CommandLabels {
+            name: "Nombre".to_owned(),
+        }
+    }
+
     fn build_payload_with_modifiers() -> TicketPayload {
         TicketPayload {
+            labels: spanish_labels(),
             order_name: None,
             ticket_number: 42,
             created_at: "2026-07-11".to_owned(),
@@ -403,6 +459,7 @@ mod tests {
             }],
             payments: vec![TicketPayment {
                 method: "cash".to_owned(),
+                method_label: "Efectivo".to_owned(),
                 amount: 550,
                 cash_received: Some(600),
             }],
@@ -422,7 +479,7 @@ mod tests {
         build_ticket(&mut printer, &payload).unwrap();
 
         let output = driver.output();
-        assert!(output.contains("Name: Mesa 4"));
+        assert!(output.contains("Nombre: Mesa 4"));
     }
 
     #[test]
@@ -433,7 +490,7 @@ mod tests {
         build_ticket(&mut printer, &build_payload_with_modifiers()).unwrap();
 
         let output = driver.output();
-        assert!(!output.contains("Name:"));
+        assert!(!output.contains("Nombre:"));
     }
 
     #[test]
@@ -515,9 +572,9 @@ mod tests {
         let output = driver.output();
         assert!(output.contains("2x1 Latte -$50.00"));
         assert!(output.contains("· Bagel x1"));
-        assert!(output.contains("Subtotal: $145.00"));
+        assert!(output.contains("Suma: $145.00"));
         assert!(output.contains("Paquete tarde: -$10.00"));
-        assert!(output.contains("Total: $85.00"));
+        assert!(output.contains("Importe: $85.00"));
     }
 
     // CASE: A receipt from before promotions existed is reprinted.
@@ -527,17 +584,19 @@ mod tests {
         let driver = MockDriver::new();
         let mut printer = Printer::new(driver.clone(), Protocol::default(), None);
         let payload: TicketPayload = serde_json::from_str(
-            r#"{"orderName":null,"ticketNumber":7,"createdAt":"hoy","total":300,
+            r#"{"labels":{"ticket":"Folio","name":"Nombre","payment":"Pago","subtotal":"Suma",
+                "total":"Importe","paid":"Pagado","change":"Cambio","promo":"Oferta","footer":"Gracias"},
+                "orderName":null,"ticketNumber":7,"createdAt":"hoy","total":300,
                 "items":[{"name":"Café","quantity":1,"unitPrice":300,"modifiers":[]}],
-                "payments":[{"method":"card","amount":300,"cashReceived":null}]}"#,
+                "payments":[{"method":"card","methodLabel":"Tarjeta","amount":300,"cashReceived":null}]}"#,
         )
         .unwrap();
 
         build_ticket(&mut printer, &payload).unwrap();
 
         let output = driver.output();
-        assert!(!output.contains("Subtotal"));
-        assert!(output.contains("Total: $3.00"));
+        assert!(!output.contains("Suma"));
+        assert!(output.contains("Importe: $3.00"));
     }
 
     #[test]
@@ -549,11 +608,13 @@ mod tests {
             payments: vec![
                 TicketPayment {
                     method: "cash".to_owned(),
+                    method_label: "Efectivo".to_owned(),
                     amount: 350,
                     cash_received: Some(350),
                 },
                 TicketPayment {
                     method: "card".to_owned(),
+                    method_label: "Tarjeta".to_owned(),
                     amount: 650,
                     cash_received: None,
                 },
@@ -564,9 +625,9 @@ mod tests {
         build_ticket(&mut printer, &payload).unwrap();
 
         let output = driver.output();
-        assert!(output.contains("Payment: cash $3.50"));
-        assert!(output.contains("Payment: card $6.50"));
-        assert!(!output.contains("Change:"));
+        assert!(output.contains("Pago: Efectivo $3.50"));
+        assert!(output.contains("Pago: Tarjeta $6.50"));
+        assert!(!output.contains("Cambio:"));
     }
 
     #[test]
@@ -577,9 +638,9 @@ mod tests {
         build_ticket(&mut printer, &build_payload_with_modifiers()).unwrap();
 
         let output = driver.output();
-        assert!(output.contains("Payment: cash $5.50"));
-        assert!(output.contains("Paid: $6.00"));
-        assert!(output.contains("Change: $0.50"));
+        assert!(output.contains("Pago: Efectivo $5.50"));
+        assert!(output.contains("Pagado: $6.00"));
+        assert!(output.contains("Cambio: $0.50"));
     }
 
     #[test]
@@ -590,6 +651,7 @@ mod tests {
             total: 1000,
             payments: vec![TicketPayment {
                 method: "card".to_owned(),
+                method_label: "Tarjeta".to_owned(),
                 amount: 1000,
                 cash_received: None,
             }],
@@ -599,8 +661,77 @@ mod tests {
         build_ticket(&mut printer, &payload).unwrap();
 
         let output = driver.output();
-        assert!(output.contains("Payment: card $10.00"));
-        assert!(!output.contains("Change:"));
+        assert!(output.contains("Pago: Tarjeta $10.00"));
+        assert!(!output.contains("Cambio:"));
+    }
+
+    // CASE: A shop that works in Spanish prints a named cash sale with a promotion without a name.
+    // VALIDATES: Every fixed text on the receipt comes from the payload labels and no English text is left.
+    #[test]
+    fn build_ticket_prints_only_the_given_labels() {
+        // Arrange
+        let driver = MockDriver::new();
+        let mut printer = Printer::new(driver.clone(), Protocol::default(), None);
+        let mut payload = TicketPayload {
+            order_name: Some("Mesa 4".to_owned()),
+            discounts: vec![TicketDiscount {
+                name: "2x1".to_owned(),
+                amount: 50,
+            }],
+            ..build_payload_with_modifiers()
+        };
+        payload.items[0].discount = 50;
+
+        // Act
+        build_ticket(&mut printer, &payload).unwrap();
+
+        // Assert
+        let output = driver.output();
+        for expected in [
+            "BAKO",
+            "Folio #0042",
+            "Nombre: Mesa 4",
+            "Pago: Efectivo $5.50",
+            "Oferta -$0.50",
+            "Suma: $6.00",
+            "Importe: $5.50",
+            "Pagado: $6.00",
+            "Cambio: $0.50",
+            "Gracias por su compra",
+        ] {
+            assert!(output.contains(expected), "missing {expected:?} in {output:?}");
+        }
+        for english in OLD_ENGLISH_TEXT.iter().chain(&["Ticket #", "Subtotal:", "Total:", "Promo"]) {
+            assert!(!output.contains(english), "found {english:?} in {output:?}");
+        }
+    }
+
+    // CASE: The frontend sends a receipt without its translated labels.
+    // VALIDATES: The payload is rejected instead of printing a fallback language.
+    #[test]
+    fn ticket_payload_requires_labels() {
+        // Arrange
+        let json = r#"{"orderName":null,"ticketNumber":7,"createdAt":"hoy","total":300,"items":[],"payments":[]}"#;
+
+        // Act
+        let error = serde_json::from_str::<TicketPayload>(json).unwrap_err();
+
+        // Assert
+        assert!(error.to_string().contains("missing field `labels`"), "{error}");
+    }
+
+    // CASE: The frontend sends a kitchen ticket without its translated labels.
+    // VALIDATES: The payload is rejected instead of printing a fallback language.
+    #[test]
+    fn command_payload_requires_labels() {
+        // Arrange
+        let json = r#"{"orderName":null,"headerText":"COCINA","items":[]}"#;
+
+        // Act
+        let error = serde_json::from_str::<CommandPayload>(json).unwrap_err();
+
+        // Assert
+        assert!(error.to_string().contains("missing field `labels`"), "{error}");
     }
 
     #[test]
@@ -608,6 +739,7 @@ mod tests {
         let driver = MockDriver::new();
         let mut printer = Printer::new(driver.clone(), Protocol::default(), None);
         let payload = CommandPayload {
+            labels: command_labels(),
             order_name: Some("Mesa 4".to_owned()),
             header_text: "COCINA".to_owned(),
             items: vec![],
@@ -616,7 +748,7 @@ mod tests {
         build_command(&mut printer, &payload).unwrap();
 
         let output = driver.output();
-        assert!(output.contains("Name: Mesa 4"));
+        assert!(output.contains("Nombre: Mesa 4"));
     }
 
     #[test]
@@ -624,6 +756,7 @@ mod tests {
         let driver = MockDriver::new();
         let mut printer = Printer::new(driver.clone(), Protocol::default(), None);
         let payload = CommandPayload {
+            labels: command_labels(),
             order_name: None,
             header_text: "COCINA".to_owned(),
             items: vec![
@@ -651,7 +784,7 @@ mod tests {
         assert!(!output.contains("COMANDA"));
         assert!(!output.contains("Ticket #"));
         assert!(!output.contains("Order:"));
-        assert!(!output.contains("Name:"));
+        assert!(!output.contains("Nombre:"));
         assert!(!output.contains("Cliente"));
         assert!(output.contains("Taco"));
         assert!(!output.contains("2x Taco"));
@@ -687,6 +820,7 @@ mod tests {
             }],
             payments: vec![TicketPayment {
                 method: "cash".to_owned(),
+                method_label: "Efectivo".to_owned(),
                 amount: 100,
                 cash_received: Some(100),
             }],

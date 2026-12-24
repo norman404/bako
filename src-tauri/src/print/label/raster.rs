@@ -144,7 +144,7 @@ pub fn render_label(
     width_mm: u32,
     height_mm: u32,
     header_text: &str,
-    order_name: Option<&str>,
+    name_line: Option<&str>,
     items: &[CommandItem],
 ) -> Result<RasterLabel, PrintError> {
     let font = load_font()?;
@@ -165,13 +165,13 @@ pub fn render_label(
     );
     cursor_y += line_height(&font, header_size) + HEADER_GAP;
 
-    if let Some(order_name) = order_name.filter(|order_name| !order_name.is_empty()) {
+    if let Some(name_line) = name_line {
         let scaled_name = font.as_scaled(mod_size);
         let name_baseline = cursor_y as f32 + scaled_name.ascent();
         label.render_text_line(
             &font,
             mod_size,
-            &format!("Name: {}", order_name),
+            name_line,
             LEFT_MARGIN,
             name_baseline,
         );

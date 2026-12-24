@@ -7,6 +7,22 @@ export const PRINT_TICKET_PAYMENT_METHOD = {
 export type PrintTicketPaymentMethod =
   (typeof PRINT_TICKET_PAYMENT_METHOD)[keyof typeof PRINT_TICKET_PAYMENT_METHOD];
 
+export interface PrintTicketLabels {
+  ticket: string;
+  name: string;
+  payment: string;
+  subtotal: string;
+  total: string;
+  paid: string;
+  change: string;
+  promo: string;
+  footer: string;
+}
+
+export interface ReceiptLabels extends PrintTicketLabels {
+  methods: Record<PrintTicketPaymentMethod, string>;
+}
+
 export interface PrintOrderItemModifier {
   groupName: string;
   optionName: string | null;

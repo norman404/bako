@@ -17,7 +17,7 @@ import {
   calculatePaymentBreakdown,
   CHECKOUT_PAYMENT_MODE,
   formatPaymentAmountInput,
-  getPaymentValidationMessage,
+  isPaymentValid,
   PaymentFields,
   sanitizePaymentAmountInput,
   type CheckoutPaymentMode,
@@ -119,7 +119,7 @@ function EditOrderForm({ orderDetail, onClose }: OrderDetailViewProps) {
 
   const pricing = priceEditedOrder(orderDetail, items);
   const { total } = pricing;
-  const isPaymentValid = getPaymentValidationMessage(paymentMode, cashAmountInput, total) === null;
+  const hasValidPayment = isPaymentValid(paymentMode, cashAmountInput, total);
 
   function handleQuantityChange(itemId: string, quantity: number) {
     setItems((current) => current.map((item) => (item.id === itemId ? { ...item, quantity } : item)));
@@ -189,7 +189,7 @@ function EditOrderForm({ orderDetail, onClose }: OrderDetailViewProps) {
           paymentMode={paymentMode}
           cashAmountInput={cashAmountInput}
           breakdown={calculatePaymentBreakdown(paymentMode, cashAmountInput, total)}
-          isPaymentValid={isPaymentValid}
+          isPaymentValid={hasValidPayment}
           cardTitle={t("cardTotal")}
           onPaymentModeChange={handlePaymentModeChange}
           onCashInputChange={(value) => setCashAmountInput(sanitizePaymentAmountInput(value))}
@@ -198,7 +198,7 @@ function EditOrderForm({ orderDetail, onClose }: OrderDetailViewProps) {
           cancelLabel={t("cancel")}
           confirmLabel={t("saveChanges")}
           isBusy={updateOrder.isPending}
-          isConfirmDisabled={!isPaymentValid}
+          isConfirmDisabled={!hasValidPayment}
           onCancel={onClose}
           onConfirm={() => void handleSave()}
         />

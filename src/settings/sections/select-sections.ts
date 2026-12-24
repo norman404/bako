@@ -1,4 +1,8 @@
-import { type ModuleNavigationEntry, NAVIGATION_GROUP } from "@/app/module-manifest";
+import {
+  isNavigationEntryVisible,
+  type ModuleNavigationEntry,
+  NAVIGATION_GROUP,
+} from "@/app/module-manifest";
 
 const SETTINGS_GROUP_ORDER = [
   NAVIGATION_GROUP.GENERAL,
@@ -15,14 +19,14 @@ function groupRank(group: ModuleNavigationEntry["group"]): number {
 /**
  * Picks the settings sections the operator may reach and puts them in reading order:
  * group first, then the module-declared order, then the identifier as a stable tiebreaker.
- * A section gated behind a feature flag only survives while that flag is on.
+ * A section gated behind feature flags only survives while any of them is on.
  */
 export function selectSettingsSections(
   entries: readonly ModuleNavigationEntry[],
   flags: Readonly<Record<string, boolean>> | undefined,
 ): ModuleNavigationEntry[] {
   return entries
-    .filter((entry) => !entry.flagKey || flags?.[entry.flagKey] === true)
+    .filter((entry) => isNavigationEntryVisible(entry, flags))
     .sort(
       (left, right) =>
         groupRank(left.group) - groupRank(right.group) ||

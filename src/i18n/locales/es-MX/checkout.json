@@ -24,12 +24,31 @@
   "orderSummary": {
     "total": "Total"
   },
+  "receipt": {
+    "ticket": "Ticket",
+    "name": "Nombre",
+    "payment": "Pago",
+    "subtotal": "Subtotal",
+    "total": "Total",
+    "paid": "Pagado",
+    "change": "Cambio",
+    "promo": "Promo",
+    "footer": "Gracias por su compra",
+    "methods": {
+      "cash": "Efectivo",
+      "card": "Tarjeta",
+      "platform": "App de delivery"
+    }
+  },
+  "kitchenCommand": {
+    "name": "Nombre"
+  },
   "errors": {
     "invalidPaymentMethod": "El método de pago debe ser efectivo o tarjeta.",
     "invalidPaymentAmount": "El monto de pago debe ser un número entero no negativo.",
-    "paymentRequired": "Seleccioná al menos un medio de pago.",
+    "paymentRequired": "Selecciona al menos un medio de pago.",
     "paymentTotalMismatch": "Los importes de pago deben coincidir con el total del pedido.",
-    "duplicatePaymentMethod": "No podés registrar el mismo medio de pago dos veces.",
+    "duplicatePaymentMethod": "No puedes registrar el mismo medio de pago dos veces.",
     "cashReceivedInvalid": "El efectivo recibido debe ser válido y cubrir el monto aplicado.",
     "mixedPaymentCashReceivedMismatch": "En un cobro mixto, el efectivo recibido debe ser igual al efectivo aplicado.",
     "orderItemsRequired": "El pedido debe incluir al menos un artículo.",
@@ -39,9 +58,9 @@
     "orderItemDiscountInvalid": "El descuento del artículo no es válido.",
     "orderItemChildInvalid": "Un producto incluido en el paquete no es válido.",
     "orderPromotionInvalid": "Las promociones del pedido no cuadran con sus descuentos.",
-    "dbError": "No pudimos procesar el cobro. Intentá de nuevo.",
+    "dbError": "No pudimos procesar el cobro. Intenta de nuevo.",
     "generic": "Ocurrió un error inesperado al procesar el cobro.",
-    "formEmptyCart": "Agregá al menos un producto antes de cobrar.",
+    "formEmptyCart": "Agrega al menos un producto antes de cobrar.",
     "invalidOrderChannel": "El origen del pedido no es válido.",
     "pendingPaymentNotAllowed": "Guarda el delivery sin pago y confirma el importe después.",
     "noActiveShift": "Abre un turno antes de guardar el pedido."

@@ -7,6 +7,7 @@ use super::ticket::{build_command, build_ticket, CommandPayload, TicketPayload};
 use escpos::printer::Printer;
 use escpos::printer_options::PrinterOptions;
 use escpos::utils::{JustifyMode, PageCode, Protocol};
+use serde::Deserialize;
 
 pub use super::label::{DEFAULT_LABEL_GAP_MM, DEFAULT_LABEL_HEIGHT_MM, DEFAULT_LABEL_WIDTH_MM};
 
@@ -16,6 +17,13 @@ pub struct LabelConfig {
     pub height_mm: u32,
     pub gap_mm: u32,
     pub label_language: Option<String>,
+}
+
+#[derive(Debug, Deserialize, Clone)]
+#[serde(rename_all = "camelCase")]
+pub struct TestPageLabels {
+    pub title: String,
+    pub message: String,
 }
 
 impl Default for LabelConfig {
@@ -155,6 +163,7 @@ fn print_tspl_command(
     config: LabelConfig,
 ) -> Result<(), PrintError> {
     let label_payload = LabelPayload {
+        name_label: payload.labels.name.clone(),
         order_name: payload.order_name.clone(),
         header_text: payload.header_text.clone(),
         items: payload.items.clone(),
@@ -246,7 +255,10 @@ pub fn print_shift_report_with_driver(
     }
 }
 
-fn test_printer_inner<D: escpos::driver::Driver>(driver: D) -> Result<(), PrintError> {
+fn test_printer_inner<D: escpos::driver::Driver>(
+    driver: D,
+    labels: &TestPageLabels,
+) -> Result<(), PrintError> {
     let mut printer = build_printer(driver);
     printer
         .init()
@@ -257,13 +269,13 @@ fn test_printer_inner<D: escpos::driver::Driver>(driver: D) -> Result<(), PrintE
         .map_err(map_err)?
         .justify(JustifyMode::CENTER)
         .map_err(map_err)?
-        .writeln("BAKO - Test")
+        .writeln(&format!("BAKO {}", labels.title))
         .map_err(map_err)?
         .size(1, 1)
         .map_err(map_err)?
         .bold(false)
         .map_err(map_err)?
-        .writeln("Printer connection OK")
+        .writeln(&labels.message)
         .map_err(map_err)?
         .print_cut()
         .map_err(map_err)?;
@@ -272,11 +284,12 @@ fn test_printer_inner<D: escpos::driver::Driver>(driver: D) -> Result<(), PrintE
 
 fn print_tspl_test_page(
     driver: &dyn escpos::driver::Driver,
+    labels: &TestPageLabels,
     label_config: Option<&LabelConfig>,
 ) -> Result<(), PrintError> {
     let lang = resolve_label_language(label_config.and_then(|c| c.label_language.as_deref()));
     log::info!("[print_tspl_test_page] label_language={:?}", lang);
-    let bytes = build_test_label(lang);
+    let bytes = build_test_label(lang, &labels.title);
     driver
         .write(&bytes)
         .map_err(|e| PrintError::UsbError(e.to_string()))?;
@@ -289,6 +302,7 @@ fn print_tspl_test_page(
 pub fn test_printer_with_driver(
     driver: PrinterDriver,
     printer_type: &str,
+    labels: &TestPageLabels,
     label_config: Option<LabelConfig>,
 ) -> Result<(), PrintError> {
     match printer_type {
@@ -300,13 +314,13 @@ pub fn test_printer_with_driver(
                 PrinterDriver::Network(net_driver) => net_driver,
                 PrinterDriver::None => return Ok(()),
             };
-            print_tspl_test_page(driver_ref, label_config.as_ref())
+            print_tspl_test_page(driver_ref, labels, label_config.as_ref())
         }
         _ => match driver {
-            PrinterDriver::Usb(usb_driver) => test_printer_inner(usb_driver),
+            PrinterDriver::Usb(usb_driver) => test_printer_inner(usb_driver, labels),
             #[cfg(not(target_os = "windows"))]
-            PrinterDriver::LabelUsb(label_driver) => test_printer_inner(label_driver),
-            PrinterDriver::Network(net_driver) => test_printer_inner(net_driver),
+            PrinterDriver::LabelUsb(label_driver) => test_printer_inner(label_driver, labels),
+            PrinterDriver::Network(net_driver) => test_printer_inner(net_driver, labels),
             PrinterDriver::None => Ok(()),
         },
     }
@@ -315,7 +329,9 @@ pub fn test_printer_with_driver(
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::print::{CommandItem, CommandPayload, TicketItem, TicketPayload, TicketPayment};
+    use crate::print::{
+        CommandItem, CommandLabels, CommandPayload, TicketItem, TicketPayload, TicketPayment,
+    };
     use escpos::driver::Driver;
     use std::sync::{Arc, Mutex};
 
@@ -353,6 +369,19 @@ mod tests {
     fn parse_network_address_rejects_invalid_port() {
         let err = parse_network_address("192.168.1.100:abc").unwrap_err();
         assert!(matches!(err, PrintError::InvalidAddress(_)));
+    }
+
+    fn command_labels() -> CommandLabels {
+        CommandLabels {
+            name: "Nombre".to_owned(),
+        }
+    }
+
+    fn test_page_labels() -> TestPageLabels {
+        TestPageLabels {
+            title: "PRUEBA".to_owned(),
+            message: "Conexión correcta".to_owned(),
+        }
     }
 
     #[derive(Clone)]
@@ -415,6 +444,7 @@ mod tests {
             }],
             payments: vec![TicketPayment {
                 method: "cash".to_owned(),
+                method_label: "Efectivo".to_owned(),
                 amount: 100,
                 cash_received: Some(100),
             }],
@@ -437,6 +467,7 @@ mod tests {
     fn print_command_flushes_driver_after_building_command() {
         let driver = FlushTrackingDriver::new();
         let payload = CommandPayload {
+            labels: command_labels(),
             order_name: None,
             header_text: "COCINA".to_owned(),
             items: vec![CommandItem {
@@ -466,6 +497,7 @@ mod tests {
     fn print_tspl_command_routes_label_printer_to_tspl() {
         let driver = FlushTrackingDriver::new();
         let payload = CommandPayload {
+            labels: command_labels(),
             order_name: None,
             header_text: "COCINA".to_owned(),
             items: vec![CommandItem {
@@ -512,7 +544,7 @@ mod tests {
     fn test_printer_flushes_driver_after_test_page() {
         let driver = FlushTrackingDriver::new();
 
-        test_printer_inner(driver.clone()).unwrap();
+        test_printer_inner(driver.clone(), &test_page_labels()).unwrap();
 
         assert!(
             driver.has_data(),
@@ -522,5 +554,51 @@ mod tests {
             driver.flush_count() >= 1,
             "expected at least one flush after test page"
         );
+    }
+
+    // CASE: The operator tests a receipt printer while the app is in Spanish.
+    // VALIDATES: The page prints the given labels with the PC858 byte for "ó" and no English text.
+    #[test]
+    fn test_printer_prints_the_given_labels_in_pc858() {
+        // Arrange
+        let driver = FlushTrackingDriver::new();
+
+        // Act
+        test_printer_inner(driver.clone(), &test_page_labels()).unwrap();
+
+        // Assert
+        let buffer = driver.buffer.lock().unwrap();
+        for expected in [&b"BAKO PRUEBA"[..], &b"Conexi\xA2n correcta"[..]] {
+            assert!(
+                find_subslice(&buffer, expected).is_some(),
+                "missing {:?} in {:?}",
+                String::from_utf8_lossy(expected),
+                String::from_utf8_lossy(&buffer)
+            );
+        }
+        assert!(find_subslice(&buffer, b"Test").is_none());
+        assert!(find_subslice(&buffer, b"connection").is_none());
+    }
+
+    // CASE: The operator tests a label printer in each supported label language.
+    // VALIDATES: The label carries the given title and never the old English one.
+    #[test]
+    fn test_label_prints_the_given_title_in_every_text_language() {
+        for language in ["zpl", "epl", "cpcl"] {
+            // Arrange
+            let driver = FlushTrackingDriver::new();
+            let config = LabelConfig {
+                label_language: Some(language.to_owned()),
+                ..LabelConfig::default()
+            };
+
+            // Act
+            print_tspl_test_page(&driver, &test_page_labels(), Some(&config)).unwrap();
+
+            // Assert
+            let buffer = driver.buffer.lock().unwrap();
+            assert!(find_subslice(&buffer, b"BAKO PRUEBA").is_some(), "{language}");
+            assert!(find_subslice(&buffer, b"TEST").is_none(), "{language}");
+        }
     }
 }

@@ -1,6 +1,30 @@
 import { describe, expect, it } from "vitest";
 
-import { buildPaymentInputs, calculateMissingCash, CHECKOUT_PAYMENT_MODE } from "./payment";
+import { buildPaymentInputs, calculateMissingCash, CHECKOUT_PAYMENT_MODE, isPaymentValid } from "./payment";
+
+describe("isPaymentValid", () => {
+  // CASE: The cashier charges $15.00 by card, in cash or mixed, with amounts at and around the limits.
+  // VALIDATES: Cash must cover the total, mixed cash must stay strictly between zero and the total, and card needs no amount.
+  it.each([
+    { mode: CHECKOUT_PAYMENT_MODE.CARD, cash: "", valid: true },
+    { mode: CHECKOUT_PAYMENT_MODE.CASH, cash: "", valid: false },
+    { mode: CHECKOUT_PAYMENT_MODE.CASH, cash: "14.99", valid: false },
+    { mode: CHECKOUT_PAYMENT_MODE.CASH, cash: "15.00", valid: true },
+    { mode: CHECKOUT_PAYMENT_MODE.MIXED, cash: "", valid: false },
+    { mode: CHECKOUT_PAYMENT_MODE.MIXED, cash: "0", valid: false },
+    { mode: CHECKOUT_PAYMENT_MODE.MIXED, cash: "14.99", valid: true },
+    { mode: CHECKOUT_PAYMENT_MODE.MIXED, cash: "15.00", valid: false },
+  ])("should be $valid when the mode is $mode and the cash is $cash", ({ mode, cash, valid }) => {
+    // Arrange
+    const total = 1_500;
+
+    // Act
+    const result = isPaymentValid(mode, cash, total);
+
+    // Assert
+    expect(result).toBe(valid);
+  });
+});
 
 describe("buildPaymentInputs", () => {
   // CASE: The customer pays the full order by card without entering cash.

@@ -4,7 +4,6 @@ import {
   type CheckoutPaymentMethod,
 } from "../order";
 import { formatPaymentAmountInput, parsePaymentAmountInput } from "./formatters";
-import { formatPosCurrency } from "@/lib/currency";
 
 export const CHECKOUT_PAYMENT_MODE = {
   CASH: "cash",
@@ -75,35 +74,17 @@ export function calculateMissingCash(cashAmountInput: string, total: number): nu
   return Math.max(total - (parseCashAmount(cashAmountInput) ?? 0), 0);
 }
 
-export function getPaymentValidationMessage(
+export function isPaymentValid(
   mode: CheckoutPaymentMode,
   cashAmountInput: string,
   total: number,
-): string | null {
-  if (mode === CHECKOUT_PAYMENT_MODE.CARD) {
-    return null;
-  }
+): boolean {
+  if (mode === CHECKOUT_PAYMENT_MODE.CARD) return true;
 
   const cashAmount = parseCashAmount(cashAmountInput);
-  if (cashAmount === null) {
-    return mode === CHECKOUT_PAYMENT_MODE.MIXED
-      ? "Ingresá el efectivo aplicado."
-      : "Ingresá el monto recibido en efectivo.";
-  }
+  if (cashAmount === null) return false;
 
-  if (mode === CHECKOUT_PAYMENT_MODE.MIXED) {
-    if (cashAmount <= 0 || cashAmount >= total) {
-      return `El efectivo mixto debe estar entre $0 y ${formatPosCurrency(total)}.`;
-    }
-
-    return null;
-  }
-
-  if (cashAmount < total) {
-    return `El efectivo recibido debe cubrir ${formatPosCurrency(total)}.`;
-  }
-
-  return null;
+  return mode === CHECKOUT_PAYMENT_MODE.MIXED ? cashAmount > 0 && cashAmount < total : cashAmount >= total;
 }
 
 export function buildPaymentInputs(
@@ -111,8 +92,7 @@ export function buildPaymentInputs(
   cashAmountInput: string,
   total: number,
 ): CheckoutPaymentInput[] | null {
-  const validationMessage = getPaymentValidationMessage(mode, cashAmountInput, total);
-  if (validationMessage !== null) {
+  if (!isPaymentValid(mode, cashAmountInput, total)) {
     return null;
   }
 

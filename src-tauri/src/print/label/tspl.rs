@@ -39,7 +39,7 @@ pub fn build_label_bytes(payload: &LabelPayload) -> Result<Vec<u8>, PrintError> 
         width,
         height,
         &payload.header_text,
-        payload.order_name.as_deref(),
+        payload.name_line().as_deref(),
         &payload.items,
     )?;
 
@@ -62,14 +62,11 @@ pub fn build_label_bytes(payload: &LabelPayload) -> Result<Vec<u8>, PrintError> 
     Ok(output)
 }
 
-pub fn build_test_label() -> Vec<u8> {
-    build_minimal_test_label()
-}
-
-pub fn build_minimal_test_label() -> Vec<u8> {
+pub fn build_test_label(title: &str) -> Vec<u8> {
     let payload = LabelPayload {
+        name_label: String::new(),
         order_name: None,
-        header_text: "BAKO TEST".to_owned(),
+        header_text: format!("BAKO {}", title),
         items: vec![],
         width_mm: Some(DEFAULT_LABEL_WIDTH_MM),
         height_mm: Some(DEFAULT_LABEL_HEIGHT_MM),
@@ -100,6 +97,7 @@ mod tests {
     #[test]
     fn build_label_bytes_generates_tspl_command_structure() {
         let payload = LabelPayload {
+            name_label: "Nombre".to_owned(),
             order_name: None,
             header_text: "COMANDA".to_owned(),
             items: vec![CommandItem {
@@ -147,6 +145,7 @@ mod tests {
     #[test]
     fn build_label_bytes_bitmap_data_length_matches_dimensions() {
         let payload = LabelPayload {
+            name_label: "Nombre".to_owned(),
             order_name: None,
             header_text: "COMANDA".to_owned(),
             items: vec![CommandItem {
@@ -175,6 +174,7 @@ mod tests {
     #[test]
     fn build_label_bytes_includes_xprinter_config_commands() {
         let payload = LabelPayload {
+            name_label: "Nombre".to_owned(),
             order_name: None,
             header_text: "COMANDA".to_owned(),
             items: vec![],
@@ -195,7 +195,7 @@ mod tests {
 
     #[test]
     fn build_test_label_does_not_contain_end() {
-        let bytes = build_minimal_test_label();
+        let bytes = build_test_label("PRUEBA");
 
         assert!(
             find_subslice(&bytes, b"PRINT 1,1\r\n").is_some(),
@@ -210,6 +210,7 @@ mod tests {
     #[test]
     fn build_label_bytes_uses_defaults_when_dimensions_missing() {
         let payload = LabelPayload {
+            name_label: "Nombre".to_owned(),
             order_name: None,
             header_text: "COCINA".to_owned(),
             items: vec![CommandItem {
@@ -237,6 +238,7 @@ mod tests {
     #[test]
     fn build_label_bytes_renders_custom_dimensions() {
         let payload = LabelPayload {
+            name_label: "Nombre".to_owned(),
             order_name: None,
             header_text: "BAR".to_owned(),
             items: vec![CommandItem {
@@ -272,6 +274,7 @@ mod tests {
     #[test]
     fn build_label_bytes_contains_no_text_command() {
         let payload = LabelPayload {
+            name_label: "Nombre".to_owned(),
             order_name: None,
             header_text: "COMANDA".to_owned(),
             items: vec![CommandItem {
@@ -290,5 +293,47 @@ mod tests {
             !find_subslice(&bytes, b"TEXT ").is_some(),
             "TEXT command must not appear"
         );
+    }
+
+    // CASE: The same named order is printed with the app in Spanish and in English.
+    // VALIDATES: The rasterized label draws the given name label, so both bitmaps differ.
+    #[test]
+    fn build_label_bytes_draws_the_given_name_label() {
+        // Arrange
+        let spanish = LabelPayload {
+            name_label: "Nombre".to_owned(),
+            order_name: Some("Mesa 4".to_owned()),
+            header_text: "COMANDA".to_owned(),
+            items: vec![],
+            width_mm: None,
+            height_mm: None,
+            gap_mm: None,
+        };
+        let english = LabelPayload {
+            name_label: "Name".to_owned(),
+            ..spanish.clone()
+        };
+
+        // Act
+        let spanish_bytes = build_label_bytes(&spanish).unwrap();
+        let english_bytes = build_label_bytes(&english).unwrap();
+
+        // Assert
+        assert!(spanish_bytes != english_bytes, "the name label was ignored");
+    }
+
+    // CASE: A label printer is tested with the app in Spanish and in English.
+    // VALIDATES: The rasterized test label draws the given title, so both bitmaps differ.
+    #[test]
+    fn build_test_label_draws_the_given_title() {
+        // Arrange
+        let (spanish, english) = ("PRUEBA", "TEST");
+
+        // Act
+        let spanish_bytes = build_test_label(spanish);
+        let english_bytes = build_test_label(english);
+
+        // Assert
+        assert!(spanish_bytes != english_bytes, "the title was ignored");
     }
 }

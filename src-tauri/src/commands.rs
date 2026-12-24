@@ -10,9 +10,9 @@ use tauri::{AppHandle, Manager, Runtime};
 use crate::print::usb_detection::detect_usb_printers;
 use crate::print::{
     create_printer_driver, print_command_with_driver, print_shift_report_with_driver,
-    print_ticket_with_driver, test_printer_with_driver, CommandItem, CommandPayload, LabelConfig,
-    ShiftReportPayload, ShiftReportSection, TicketDiscount, TicketItem, TicketPayload,
-    TicketPayment,
+    print_ticket_with_driver, test_printer_with_driver, CommandItem, CommandLabels, CommandPayload,
+    LabelConfig, ShiftReportPayload, ShiftReportSection, TestPageLabels, TicketDiscount, TicketItem,
+    TicketLabels, TicketPayload, TicketPayment,
 };
 
 const DATABASE_BACKUP_DIRECTORY: &str = "backups";
@@ -24,6 +24,7 @@ const SQLITE_HEADER: &[u8; 16] = b"SQLite format 3\0";
 pub struct PrintTicketInput {
     pub printer_type: String,
     pub printer_address: String,
+    pub labels: TicketLabels,
     pub order_name: Option<String>,
     pub ticket_number: u32,
     pub created_at: String,
@@ -50,6 +51,7 @@ pub fn print_ticket(input: PrintTicketInput) -> Result<(), String> {
         })?;
 
     let payload = TicketPayload {
+        labels: input.labels,
         order_name: input.order_name,
         ticket_number: input.ticket_number,
         created_at: input.created_at,
@@ -105,6 +107,7 @@ pub fn print_shift_report(input: PrintShiftReportInput) -> Result<(), String> {
 pub struct PrintCommandInput {
     pub printer_type: String,
     pub printer_address: String,
+    pub labels: CommandLabels,
     pub order_name: Option<String>,
     pub header_text: String,
     pub items: Vec<CommandItem>,
@@ -130,6 +133,7 @@ pub fn print_command(input: PrintCommandInput) -> Result<(), String> {
         })?;
 
     let payload = CommandPayload {
+        labels: input.labels.clone(),
         order_name: input.order_name.clone(),
         header_text: input.header_text.clone(),
         items: input.items.clone(),
@@ -159,6 +163,7 @@ pub fn print_command(input: PrintCommandInput) -> Result<(), String> {
 pub struct TestPrinterInput {
     pub printer_type: String,
     pub printer_address: String,
+    pub labels: TestPageLabels,
     pub label_width_mm: Option<u32>,
     pub label_height_mm: Option<u32>,
     pub label_gap_mm: Option<u32>,
@@ -192,10 +197,12 @@ pub fn test_printer(input: TestPrinterInput) -> Result<(), String> {
         label_language: input.label_language.clone(),
     });
 
-    test_printer_with_driver(driver, &input.printer_type, label_config).map_err(|e| {
-        log::error!("test_printer: failed to print: {}", e);
-        e.to_string()
-    })
+    test_printer_with_driver(driver, &input.printer_type, &input.labels, label_config).map_err(
+        |e| {
+            log::error!("test_printer: failed to print: {}", e);
+            e.to_string()
+        },
+    )
 }
 
 #[tauri::command]

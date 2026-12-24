@@ -10,7 +10,9 @@ import {
   CheckoutModal,
   buildOrderItemsInput,
   buildReceiptLines,
+  getReceiptLabels,
   printOrder,
+  translatePrintCommandError,
   useCreateOrder,
   usePrintCommands,
   type CheckoutOrder,
@@ -71,7 +73,7 @@ function withCurrentProducts(item: CartItem, productsById: Map<string, Product>)
 }
 
 export function PosWorkspace({ onOpenAdmin, onOpenSettings }: PosWorkspaceProps) {
-  const { t } = useTranslation(["app", "menu"]);
+  const { t, i18n } = useTranslation(["app", "menu"]);
 
   // Read feature flags (sync from Zustand store)
   const { flags } = useFeatureFlagsStore();
@@ -267,6 +269,8 @@ export function PosWorkspace({ onOpenAdmin, onOpenSettings }: PosWorkspaceProps)
           })),
         },
         defaultReceiptPrinter,
+        getReceiptLabels(t),
+        i18n.language,
       );
 
       printResult.mapErr((printError) => {
@@ -293,7 +297,7 @@ export function PosWorkspace({ onOpenAdmin, onOpenSettings }: PosWorkspaceProps)
 
       for (const commandError of commandErrors) {
         toast.error(t('toast.comandaPrintError'), {
-          description: commandError.message,
+          description: translatePrintCommandError(commandError, t),
         });
       }
     } catch (error) {

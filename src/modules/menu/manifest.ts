@@ -31,7 +31,7 @@ export const menuManifest: ModuleManifest = {
       labelKey: "catalog:categories.title",
       icon: LayoutGrid,
       Component: CategorySettingsPanel,
-      flagKey: "categories_enabled",
+      flagKeys: ["categories_enabled"],
     },
     {
       id: "menus",
@@ -41,7 +41,7 @@ export const menuManifest: ModuleManifest = {
       labelKey: "catalog:menus.title",
       icon: UtensilsCrossed,
       Component: MenuSettingsPanel,
-      flagKey: "multiple_menus_enabled",
+      flagKeys: ["multiple_menus_enabled"],
     },
     {
       id: "modifier-groups",
@@ -51,7 +51,7 @@ export const menuManifest: ModuleManifest = {
       labelKey: "catalog:modifiers.title",
       icon: SlidersHorizontal,
       Component: ModifierGroupSettingsPanel,
-      flagKey: "modifier_groups_enabled",
+      flagKeys: ["modifier_groups_enabled"],
     },
   ],
 };

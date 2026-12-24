@@ -141,6 +141,10 @@
     "testButtonTesting": "Probando…",
     "testSuccess": "Impresora respondió correctamente",
     "testError": "No se pudo conectar con la impresora",
+    "testPage": {
+      "title": "PRUEBA",
+      "message": "Conexión correcta"
+    },
     "createButton": "Crear impresora",
     "saveButton": "Guardar cambios",
     "archiveButton": "Archivar",

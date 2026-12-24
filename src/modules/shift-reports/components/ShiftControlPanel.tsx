@@ -10,6 +10,7 @@ import { PaneHeader } from "@/components/ui/PaneHeader";
 import { PaneMessage } from "@/components/ui/PaneMessage";
 import { SegmentedControl } from "@/components/ui/SegmentedControl";
 import { formatPosCurrency } from "@/lib/currency";
+import { getKitchenCommandLabels, getReceiptLabels } from "@/modules/checkout";
 import { useCategories } from "@/modules/menu";
 import { PRINTER_ROLE, usePrinters } from "@/modules/printer";
 import { useSettingsStore } from "@/modules/settings";
@@ -192,7 +193,7 @@ interface OpenSaleAction {
 }
 
 function ShiftSales({ orders, receiptPrinter }: ShiftSalesProps) {
-  const { t } = useTranslation("shift");
+  const { t, i18n } = useTranslation("shift");
   const { data: printers = [] } = usePrinters();
   const { data: categories = [] } = useCategories();
   const comandaHeaderText = useSettingsStore((state) => state.comandaHeaderText);
@@ -206,7 +207,7 @@ function ShiftSales({ orders, receiptPrinter }: ShiftSalesProps) {
     }
     try {
       const orderDetail = await fetchOrderDetail(order.orderId);
-      const result = await reprintOrder(orderDetail, receiptPrinter);
+      const result = await reprintOrder(orderDetail, receiptPrinter, getReceiptLabels(t), i18n.language);
       if (result.isErr()) toast.error(t("reprintFailed"));
       else toast.success(t("orderReprinted", { ticketNumber: order.ticketNumber }));
     } catch {
@@ -217,7 +218,14 @@ function ShiftSales({ orders, receiptPrinter }: ShiftSalesProps) {
   async function handlePrintCommand(orderDetail: OrderDetail, selections: CommandItemSelection[]): Promise<boolean> {
     try {
       const headerText = comandaHeaderText?.trim() || "COMANDA";
-      const { printedCount, errors } = await reprintCommand(orderDetail, printers, categories, headerText, selections);
+      const { printedCount, errors } = await reprintCommand(
+        orderDetail,
+        printers,
+        categories,
+        headerText,
+        getKitchenCommandLabels(t),
+        selections,
+      );
       if (errors.length > 0) {
         toast.error(t("reprintFailed"));
         return false;

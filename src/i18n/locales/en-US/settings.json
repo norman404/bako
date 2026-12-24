@@ -141,6 +141,10 @@
     "testButtonTesting": "Testing…",
     "testSuccess": "The printer responded correctly",
     "testError": "Could not connect to the printer",
+    "testPage": {
+      "title": "TEST",
+      "message": "Printer connection OK"
+    },
     "createButton": "Create printer",
     "saveButton": "Save changes",
     "archiveButton": "Archive",

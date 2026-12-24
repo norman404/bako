@@ -1,6 +1,11 @@
 import { errAsync, type ResultAsync } from "neverthrow";
 
-import { printOrder, type PrintOrderOptions, type PrintOrderPayment } from "@/modules/checkout";
+import {
+  printOrder,
+  type PrintOrderOptions,
+  type PrintOrderPayment,
+  type ReceiptLabels,
+} from "@/modules/checkout";
 import { collapseModifiersForPrint } from "@/modules/menu";
 import { ORDER_CHANNEL, orderPrintName } from "@/modules/order";
 import type { Printer } from "@/modules/printer";
@@ -44,7 +49,12 @@ export function buildReprintOrderOptions(order: OrderDetail): PrintOrderOptions 
   };
 }
 
-export function reprintOrder(order: OrderDetail, printer: Printer | null): ResultAsync<void, Error> {
+export function reprintOrder(
+  order: OrderDetail,
+  printer: Printer | null,
+  labels: ReceiptLabels,
+  locale: string,
+): ResultAsync<void, Error> {
   const options = buildReprintOrderOptions(order);
-  return options ? printOrder(options, printer) : errAsync(new Error("Order is not a confirmed sale"));
+  return options ? printOrder(options, printer, labels, locale) : errAsync(new Error("Order is not a confirmed sale"));
 }

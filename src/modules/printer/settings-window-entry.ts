@@ -15,5 +15,5 @@ export const PRINTER_SETTINGS_WINDOW_ENTRY: ModuleNavigationEntry = {
   labelKey: "settings:printer.title",
   icon: Printer,
   Component: PrinterSettingsPanel,
-  flagKey: "comandas_enabled",
+  flagKeys: ["receipt_printing_enabled", "comandas_enabled"],
 };

@@ -5,7 +5,11 @@ import { DetailPlaceholder, ListDetail, ListPane, ListRow } from "@/components/u
 import { NewButton } from "@/components/ui/NewButton";
 import { useEditorSelection } from "@/lib/use-editor-selection";
 import { cn } from "@/lib/utils";
-import { useSettingsWindowPrinters, type SettingsPrinterDto } from "@/modules/settings/settings-window-entry";
+import {
+  useSettingsWindowPrinters,
+  useSettingsWindowStore,
+  type SettingsPrinterDto,
+} from "@/modules/settings/settings-window-entry";
 
 import { ComandaHeaderForm } from "./ComandaHeaderForm";
 import { CONNECTION_ICON } from "./connection-icon";
@@ -14,6 +18,7 @@ import { PrinterEditor } from "./PrinterEditor";
 
 export function PrinterSettingsPanel() {
   const { t } = useTranslation("settings");
+  const comandasEnabled = useSettingsWindowStore((state) => state.snapshot?.flags.comandas_enabled ?? false);
   const printersQuery = useSettingsWindowPrinters();
   const printers = printersQuery.data ?? [];
   const { selected, editorKey, open } = useEditorSelection(printers, printers[0]);
@@ -31,7 +36,7 @@ export function PrinterSettingsPanel() {
         }
         query={printersQuery}
         empty={printers.length > 0 ? null : { icon: PrinterIcon, message: t("settings:printer.emptyState") }}
-        footer={<ComandaHeaderForm />}
+        footer={comandasEnabled ? <ComandaHeaderForm /> : null}
       >
         {printers.map((printer) => (
           <PrinterRow

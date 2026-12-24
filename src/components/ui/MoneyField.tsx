@@ -1,6 +1,9 @@
+import type { FocusEvent, KeyboardEvent } from "react";
+
 import { FieldError } from "@/components/ui/FieldError";
 import { FormField } from "@/components/ui/FormField";
 import { Input } from "@/components/ui/input";
+import { isSubmitKey } from "@/lib/submit-key";
 
 interface MoneyFieldProps {
   id: string;
@@ -9,13 +12,38 @@ interface MoneyFieldProps {
   error?: string | null;
   disabled?: boolean;
   autoFocus?: boolean;
+  selectOnFocus?: boolean;
   onChange: (value: string) => void;
   onFocus?: () => void;
   onBlur?: () => void;
+  onSubmit?: () => void;
 }
 
-function MoneyField({ id, label, value, error = null, disabled, autoFocus, onChange, onFocus, onBlur }: MoneyFieldProps) {
+function MoneyField({
+  id,
+  label,
+  value,
+  error = null,
+  disabled,
+  autoFocus,
+  selectOnFocus = false,
+  onChange,
+  onFocus,
+  onBlur,
+  onSubmit,
+}: MoneyFieldProps) {
   const errorId = `${id}-error`;
+
+  function handleFocus(event: FocusEvent<HTMLInputElement>) {
+    if (selectOnFocus) event.currentTarget.select();
+    onFocus?.();
+  }
+
+  function handleKeyDown(event: KeyboardEvent<HTMLInputElement>) {
+    if (!onSubmit || !isSubmitKey(event.nativeEvent)) return;
+    event.preventDefault();
+    onSubmit();
+  }
 
   return (
     <FormField label={label} htmlFor={id} className="[&>label]:leading-5">
@@ -30,8 +58,9 @@ function MoneyField({ id, label, value, error = null, disabled, autoFocus, onCha
           id={id}
           value={value}
           onChange={(event) => onChange(event.currentTarget.value)}
-          onFocus={onFocus}
+          onFocus={handleFocus}
           onBlur={onBlur}
+          onKeyDown={handleKeyDown}
           className="h-16 rounded-xl pl-11 text-[28px] font-semibold tracking-[-0.02em] aria-invalid:border-danger"
           placeholder="0.00"
           inputMode="decimal"

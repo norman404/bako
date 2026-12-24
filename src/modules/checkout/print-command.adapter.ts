@@ -1,11 +1,12 @@
 import { ResultAsync } from "neverthrow";
 import { invoke } from "@tauri-apps/api/core";
 
-import type { PrintCommandOptions } from "./print-command";
+import type { PrintCommandLabels, PrintCommandOptions } from "./print-command";
 
 export interface PrintCommandPayload {
   printerType: string;
   printerAddress: string;
+  labels: PrintCommandLabels;
   orderName: string | null;
   headerText: string;
   items: Array<{
@@ -23,10 +24,14 @@ export interface PrintCommandPayload {
   labelLanguage?: string;
 }
 
-export function buildPrintCommandPayload(input: PrintCommandOptions): PrintCommandPayload {
+export function buildPrintCommandPayload(
+  input: PrintCommandOptions,
+  labels: PrintCommandLabels,
+): PrintCommandPayload {
   return {
     printerType: input.destination.printerType,
     printerAddress: input.destination.printerAddress,
+    labels,
     orderName: input.orderName,
     headerText: input.headerText,
     items: input.items.map((item) => ({
@@ -41,8 +46,11 @@ export function buildPrintCommandPayload(input: PrintCommandOptions): PrintComma
   };
 }
 
-export function printCommand(input: PrintCommandOptions): ResultAsync<void, Error> {
-  const payload = buildPrintCommandPayload(input);
+export function printCommand(
+  input: PrintCommandOptions,
+  labels: PrintCommandLabels,
+): ResultAsync<void, Error> {
+  const payload = buildPrintCommandPayload(input, labels);
 
   const invokeAsync = async (): Promise<void> => {
     await invoke("print_command", { input: payload });
