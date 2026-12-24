@@ -33,7 +33,7 @@ features() {
 add_printer() {
   bako press AXButton Nueva --in "$CFG" &&
     bako fill Nombre "$1" --in "$CFG" &&
-    bako choose ROL "$2" --in "$CFG" &&
+    bako choose Rol "$2" --in "$CFG" &&
     bako fill Dirección "$3" --in "$CFG" || return
   if [ "$2" = Ticket ]; then
     bako toggle Predeterminada on --in "$CFG" || return
