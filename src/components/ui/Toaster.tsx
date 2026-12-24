@@ -27,7 +27,7 @@ function Toaster() {
           warning: "[&_[data-icon]]:text-warning",
           error: "[&_[data-icon]]:text-danger",
           closeButton:
-            "top-1/2! right-2! left-auto! h-9! w-9! translate-x-0! -translate-y-1/2! rounded-md! border-0! bg-transparent! text-text-muted! hover:bg-hover! [&>svg]:h-4 [&>svg]:w-4",
+            "top-1/2! right-2! left-auto! h-9! w-9! translate-x-0! -translate-y-1/2! transform-none! rounded-md! border-0! bg-transparent! text-text-muted! hover:bg-hover! [&>svg]:h-4 [&>svg]:w-4",
         },
       }}
     />
