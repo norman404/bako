@@ -1,5 +1,5 @@
+import AppKit
 import ApplicationServices
-import Foundation
 
 func fail(_ message: String) -> Never {
     FileHandle.standardError.write(Data((message + "\n").utf8))
@@ -188,9 +188,23 @@ func panelElement(_ identifier: String) -> AXUIElement? {
     return windows.flatMap { descendants($0) }.first { text($0, "AXIdentifier") == identifier }
 }
 
+func bringToFront() {
+    let isFrontmost = { NSWorkspace.shared.frontmostApplication?.processIdentifier == pid }
+    let settled = poll { () -> Bool? in
+        if isFrontmost() { return true }
+        AXUIElementSetAttributeValue(app, kAXFrontmostAttribute as CFString, kCFBooleanTrue)
+        RunLoop.current.run(until: Date().addingTimeInterval(0.1))
+        return isFrontmost() ? true : nil
+    }
+    guard settled == true else {
+        fail("Could not bring Bako to the front; \(NSWorkspace.shared.frontmostApplication?.localizedName ?? "another app") stayed there.")
+    }
+}
+
 func pick(_ path: String) {
     let destination = URL(fileURLWithPath: path)
     guard poll({ panelElement("OKButton") }) != nil else { fail("No native file panel is open.") }
+    bringToFront()
     let isSaving = panelElement("saveAsNameTextField") != nil
     let service = panelService()
     strike(5, flags: [.maskCommand, .maskShift], to: service)
