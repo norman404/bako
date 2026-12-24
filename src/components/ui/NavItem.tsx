@@ -17,6 +17,7 @@ function NavItem({ icon: Icon, label, trailing, className, ...props }: NavItemPr
       className={cn(
         "relative flex h-11 w-full cursor-pointer items-center gap-2.5 rounded-control px-3 text-base font-medium text-text-secondary",
         "transition-colors duration-150 hover:bg-hover hover:text-text",
+        "aria-[current=page]:bg-fill aria-[current=page]:font-semibold aria-[current=page]:text-text",
         "disabled:pointer-events-none disabled:opacity-40",
         "max-wide:h-12 max-wide:justify-center max-wide:px-0",
         className,

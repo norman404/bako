@@ -2,8 +2,8 @@ import { useSettingsStore } from "@/modules/settings";
 
 const formatterCache = new Map<string, Intl.NumberFormat>();
 
-const getFormatter = (locale: string, currency: string) => {
-  const cacheKey = `${locale}-${currency}`;
+const getFormatter = (locale: string, currency: string, fractionDigits = 2) => {
+  const cacheKey = `${locale}-${currency}-${fractionDigits}`;
   if (!formatterCache.has(cacheKey)) {
     formatterCache.set(
       cacheKey,
@@ -11,8 +11,8 @@ const getFormatter = (locale: string, currency: string) => {
         style: "currency",
         currency: currency,
         currencyDisplay: "narrowSymbol",
-        minimumFractionDigits: 2,
-        maximumFractionDigits: 2,
+        minimumFractionDigits: fractionDigits,
+        maximumFractionDigits: fractionDigits,
       }),
     );
   }
@@ -23,6 +23,12 @@ export const formatPosCurrency = (cents: number): string => {
   const amount = cents / 100;
   const { locale, currency } = useSettingsStore.getState();
   return getFormatter(locale, currency).format(amount);
+};
+
+export const formatWholePosCurrency = (cents: number): string => {
+  if (cents % 100 !== 0) return formatPosCurrency(cents);
+  const { locale, currency } = useSettingsStore.getState();
+  return getFormatter(locale, currency, 0).format(cents / 100);
 };
 
 export const formatSignedPosCurrency = (cents: number): string => {
