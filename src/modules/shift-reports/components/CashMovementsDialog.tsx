@@ -1,309 +1,251 @@
 import { useState } from "react";
-import { ArrowDown, ArrowUp, Banknote, Pencil, Trash2, X } from "lucide-react";
+import { ArrowDown, ArrowUp, Banknote, Pencil, Trash2 } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { toast } from "sonner";
 
+import { AmountList, AmountRow } from "@/components/ui/AmountList";
 import { Button } from "@/components/ui/button";
+import { ConfirmDialog } from "@/components/ui/ConfirmDialog";
+import { Dialog, DialogTitle } from "@/components/ui/dialog";
+import { DialogActions } from "@/components/ui/DialogActions";
 import { EmptyState } from "@/components/ui/EmptyState";
+import { FieldError } from "@/components/ui/FieldError";
+import { FormField } from "@/components/ui/FormField";
+import { HeadlineAmount } from "@/components/ui/HeadlineAmount";
 import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
 import { SegmentedControl } from "@/components/ui/SegmentedControl";
-import {
-  Dialog,
-  DialogContent,
-  DialogTitle,
-  DialogDescription,
-} from "@/components/ui/dialog";
-import { formatPosCurrency } from "@/lib/currency";
+import { SplitDialogAside, SplitDialogContent, SplitDialogMain } from "@/components/ui/SplitDialog";
+import { formatSignedPosCurrency } from "@/lib/currency";
+import { cn } from "@/lib/utils";
 import { parseProductPriceInput } from "@/modules/menu";
 import {
-  useCashMovements,
   useAddCashMovement,
-  useUpdateCashMovement,
+  useCashMovements,
   useDeleteCashMovement,
+  useUpdateCashMovement,
 } from "../use-shift-reports";
+import { getSignedAmount, sumCashMovements } from "../lib/shift-cash";
 import { translateShiftError } from "../lib/translate-shift-error";
 import type { CashMovement, CashMovementType } from "../shift";
-import { CurrencyInput } from "./CurrencyInput";
+import { CashField } from "./CashField";
 
 interface CashMovementsDialogProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
-  shiftId: string | null;
+  shiftId: string;
 }
 
-export function CashMovementsDialog({
-  open,
-  onOpenChange,
-  shiftId,
-}: CashMovementsDialogProps) {
-  const { t } = useTranslation("shift");
-  const { data: movements } = useCashMovements(shiftId);
-  const addMutation = useAddCashMovement();
-  const updateMutation = useUpdateCashMovement();
-  const deleteMutation = useDeleteCashMovement();
+interface MovementDraft {
+  id: string | null;
+  type: CashMovementType;
+  amountInput: string;
+  reason: string;
+}
 
-  const [type, setType] = useState<CashMovementType>("expense");
-  const [amountInput, setAmountInput] = useState("");
-  const [reason, setReason] = useState("");
-  const [editingId, setEditingId] = useState<string | null>(null);
+const EMPTY_DRAFT: MovementDraft = { id: null, type: "expense", amountInput: "", reason: "" };
+const REASON_INPUT_ID = "cash-movement-reason";
+const REASON_ERROR_ID = "cash-movement-reason-error";
+const MIN_REASON_LENGTH = 3;
 
-  const parsedAmount = parseProductPriceInput(amountInput);
-  const isAmountValid = parsedAmount !== null && parsedAmount > 0;
-  const isReasonValid = reason.trim().length >= 3;
-  const isFormValid = isAmountValid && isReasonValid;
-  const isPending = addMutation.isPending || updateMutation.isPending;
-
-  const handleReset = () => {
-    setType("expense");
-    setAmountInput("");
-    setReason("");
-    setEditingId(null);
-  };
-
-  const handleSubmit = () => {
-    if (!isFormValid || parsedAmount === null || !shiftId) return;
-    if (editingId) {
-      updateMutation.mutate(
-        { id: editingId, shiftId, input: { amount: parsedAmount, reason: reason.trim() } },
-        {
-          onSuccess: () => {
-            toast.success(t("cashMovementSaved"));
-            handleReset();
-          },
-          onError: (error) => toast.error(translateShiftError(error, t)),
-        },
-      );
-    } else {
-      addMutation.mutate(
-        { shiftId, input: { type, amount: parsedAmount, reason: reason.trim() } },
-        {
-          onSuccess: () => {
-            toast.success(t("cashMovementSaved"));
-            handleReset();
-          },
-          onError: (error) => toast.error(translateShiftError(error, t)),
-        },
-      );
-    }
-  };
-
-  const handleEdit = (movement: CashMovement) => {
-    setEditingId(movement.id);
-    setType(movement.type);
-    setAmountInput((movement.amount / 100).toFixed(2));
-    setReason(movement.reason);
-  };
-
-  const handleDelete = (movement: CashMovement) => {
-    if (!shiftId) return;
-    deleteMutation.mutate(
-      { id: movement.id, shiftId },
-      {
-        onSuccess: () => toast.success(t("cashMovementDeleted")),
-        onError: (error) => toast.error(translateShiftError(error, t)),
-      },
-    );
-  };
-
-  const movementsList = movements ?? [];
-  const totalIn = movementsList
-    .filter((m) => m.type === "income")
-    .reduce((s, m) => s + m.amount, 0);
-  const totalOut = movementsList
-    .filter((m) => m.type === "expense")
-    .reduce((s, m) => s + m.amount, 0);
-  const net = totalIn - totalOut;
-
+export function CashMovementsDialog({ open, onOpenChange, shiftId }: CashMovementsDialogProps) {
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="max-w-lg p-0 overflow-hidden max-h-[calc(100dvh-2rem)]">
-        <DialogTitle className="sr-only">{t("cashMovementsTitle")}</DialogTitle>
-        <DialogDescription className="sr-only">
-          {t("cashMovementsTitle")}
-        </DialogDescription>
-
-        <header className="flex items-center justify-between border-b border-border-strong px-5 py-3">
-          <span className="flex items-center gap-2 heading">
-            <Banknote className="h-4 w-4" />
-            {t("cashMovementsTitle")}
-          </span>
-          <Button
-            variant="ghost"
-            size="icon"
-            onClick={() => onOpenChange(false)}
-            className="h-8 w-8 text-text-muted hover:bg-surface-sunken hover:text-text"
-            aria-label={t("cancel")}
-          >
-            <X className="h-4 w-4" />
-          </Button>
-        </header>
-
-        <div className="scrollbar-thin max-h-[26rem] overflow-y-auto p-5">
-          <div className="grid gap-3">
-            <div>
-              <Label className="mb-2 block">{t("cashMovementType")}</Label>
-              <SegmentedControl
-                options={[
-                  {
-                    value: "expense",
-                    label: t("cashMovementExpense"),
-                    icon: ArrowDown,
-                  },
-                  {
-                    value: "income",
-                    label: t("cashMovementIncome"),
-                    icon: ArrowUp,
-                  },
-                ]}
-                activeValue={type}
-                onSelect={(value) => setType(value as CashMovementType)}
-              />
-            </div>
-
-            <div>
-              <Label htmlFor="cash-movement-amount" className="mb-2 block">
-                {t("cashMovementAmount")}
-              </Label>
-              <CurrencyInput
-                id="cash-movement-amount"
-                value={amountInput}
-                onChange={setAmountInput}
-                ariaLabel={t("cashMovementAmount")}
-              />
-              {!isAmountValid && amountInput.length > 0 && (
-                <p role="alert" className="mt-1 text-2xs text-danger">
-                  {t("cashMovementAmountInvalid")}
-                </p>
-              )}
-            </div>
-
-            <div>
-              <Label htmlFor="cash-movement-reason" className="mb-2 block">
-                {t("cashMovementReason")}
-              </Label>
-              <Input
-                id="cash-movement-reason"
-                type="text"
-                value={reason}
-                aria-label={t("cashMovementReason")}
-                placeholder={t("cashMovementReasonPlaceholder")}
-                onChange={(e) => setReason(e.target.value)}
-                className="h-10"
-              />
-              {!isReasonValid && reason.length > 0 && (
-                <p role="alert" className="mt-1 text-2xs text-danger">
-                  {t("cashMovementReasonInvalid")}
-                </p>
-              )}
-            </div>
-          </div>
-
-          <div className="mt-5 border-t border-border pt-4">
-            <span className="eyebrow">{t("cashMovements")}</span>
-
-            {movementsList.length === 0 ? (
-              <EmptyState className="mt-3">{t("noCashMovements")}</EmptyState>
-            ) : (
-              <ul className="mt-3 grid gap-2">
-                {movementsList.map((movement) => (
-                  <li
-                    key={movement.id}
-                    className="flex items-center gap-3 rounded-card border border-border bg-surface-sunken p-3"
-                  >
-                    <span
-                      className={[
-                        "flex h-8 w-8 shrink-0 items-center justify-center rounded-card border",
-                        movement.type === "income"
-                          ? "border-success/40 bg-success/10 text-success"
-                          : "border-danger/40 bg-danger/10 text-danger",
-                      ].join(" ")}
-                    >
-                      {movement.type === "income" ? (
-                        <ArrowUp className="h-4 w-4" />
-                      ) : (
-                        <ArrowDown className="h-4 w-4" />
-                      )}
-                    </span>
-                    <div className="min-w-0 flex-1">
-                      <p className="truncate text-sm font-medium text-text">
-                        {movement.reason}
-                      </p>
-                      <p className="text-sm text-text-muted">
-                        {formatPosCurrency(movement.amount)}
-                      </p>
-                    </div>
-                    <Button
-                      variant="ghost"
-                      size="icon"
-                      onClick={() => handleEdit(movement)}
-                      aria-label={t("editMovement")}
-                      className="h-7 w-7 shrink-0 text-text-muted hover:bg-surface-raised hover:text-text"
-                    >
-                      <Pencil className="h-3.5 w-3.5" />
-                    </Button>
-                    <Button
-                      variant="ghost"
-                      size="icon"
-                      onClick={() => handleDelete(movement)}
-                      aria-label={t("deleteMovement")}
-                      className="h-7 w-7 shrink-0 text-text-muted hover:bg-danger/10 hover:text-danger"
-                    >
-                      <Trash2 className="h-3.5 w-3.5" />
-                    </Button>
-                  </li>
-                ))}
-              </ul>
-            )}
-          </div>
-        </div>
-
-        <footer className="flex items-center justify-between border-t border-border-strong px-5 py-3">
-          <div className="flex items-center gap-4">
-            <div className="grid gap-0.5">
-              <span className="eyebrow">{t("cashMovementsNet")}</span>
-              <span
-                className={[
-                  " text-sm font-semibold",
-                  net >= 0 ? "text-text" : "text-danger",
-                ].join(" ")}
-              >
-                {formatPosCurrency(net)}
-              </span>
-            </div>
-            <div className="grid gap-0.5">
-              <span className="eyebrow">{t("cashMovementsIn")}</span>
-              <span className="text-sm font-semibold text-success">
-                {formatPosCurrency(totalIn)}
-              </span>
-            </div>
-            <div className="grid gap-0.5">
-              <span className="eyebrow">{t("cashMovementsOut")}</span>
-              <span className="text-sm font-semibold text-danger">
-                {formatPosCurrency(totalOut)}
-              </span>
-            </div>
-          </div>
-          <div className="flex items-center gap-2">
-            {editingId && (
-              <Button
-                variant="ghost"
-                onClick={handleReset}
-                disabled={isPending}
-              >
-                {t("cancelEdit")}
-              </Button>
-            )}
-            <Button
-              onClick={handleSubmit}
-              disabled={!isFormValid || isPending}
-              size="medium"
-            >
-              {editingId ? t("updateCashMovement") : t("addCashMovement")}
-            </Button>
-          </div>
-        </footer>
-      </DialogContent>
+      <SplitDialogContent asideSize="large">
+        <CashMovementsPanel shiftId={shiftId} onClose={() => onOpenChange(false)} />
+      </SplitDialogContent>
     </Dialog>
+  );
+}
+
+interface CashMovementsPanelProps {
+  shiftId: string;
+  onClose: () => void;
+}
+
+function CashMovementsPanel({ shiftId, onClose }: CashMovementsPanelProps) {
+  const { t } = useTranslation(["shift", "common"]);
+  const { data: movements = [], isSuccess } = useCashMovements(shiftId);
+  const addMovement = useAddCashMovement();
+  const updateMovement = useUpdateCashMovement();
+  const deleteMovement = useDeleteCashMovement();
+  const [draft, setDraft] = useState(EMPTY_DRAFT);
+  const [movementToDelete, setMovementToDelete] = useState<CashMovement | null>(null);
+
+  const amount = parseProductPriceInput(draft.amountInput);
+  const isAmountValid = amount !== null && amount > 0;
+  const reason = draft.reason.trim();
+  const isReasonValid = reason.length >= MIN_REASON_LENGTH;
+  const reasonError = draft.reason.length > 0 && !isReasonValid ? t("cashMovementReasonInvalid") : null;
+  const isEditing = draft.id !== null;
+  const isSaving = addMovement.isPending || updateMovement.isPending;
+
+  async function handleSubmit() {
+    if (amount === null || !isAmountValid || !isReasonValid || isSaving) return;
+    try {
+      if (draft.id) await updateMovement.mutateAsync({ id: draft.id, shiftId, input: { amount, reason } });
+      else await addMovement.mutateAsync({ shiftId, input: { type: draft.type, amount, reason } });
+      toast.success(t("cashMovementSaved"));
+      setDraft(EMPTY_DRAFT);
+    } catch (error) {
+      toast.error(translateShiftError(error, t));
+    }
+  }
+
+  async function handleDelete(movement: CashMovement) {
+    try {
+      await deleteMovement.mutateAsync({ id: movement.id, shiftId });
+      toast.success(t("cashMovementDeleted"));
+      if (draft.id === movement.id) setDraft(EMPTY_DRAFT);
+      setMovementToDelete(null);
+    } catch (error) {
+      toast.error(translateShiftError(error, t));
+    }
+  }
+
+  return (
+    <>
+      <SplitDialogAside>
+        <DialogTitle className="text-md">{t("cashMovementsTitle")}</DialogTitle>
+        {isSuccess && movements.length === 0 ? (
+          <EmptyState className="my-auto grid justify-items-center gap-3 px-0">
+            <Banknote className="size-8" aria-hidden="true" />
+            {t("noCashMovements")}
+          </EmptyState>
+        ) : null}
+        {movements.length > 0 ? (
+          <MovementSummary
+            movements={movements}
+            editingId={draft.id}
+            onEdit={(movement) =>
+              setDraft({
+                id: movement.id,
+                type: movement.type,
+                amountInput: (movement.amount / 100).toFixed(2),
+                reason: movement.reason,
+              })
+            }
+            onDelete={setMovementToDelete}
+          />
+        ) : null}
+      </SplitDialogAside>
+
+      <SplitDialogMain>
+        <SegmentedControl
+          size="large"
+          ariaLabel={t("cashMovementType")}
+          options={[
+            { value: "expense", label: t("cashMovementExpense"), icon: ArrowDown },
+            { value: "income", label: t("cashMovementIncome"), icon: ArrowUp },
+          ]}
+          activeValue={draft.type}
+          onSelect={(value) => setDraft({ ...draft, type: value as CashMovementType })}
+        />
+        <CashField
+          id="cash-movement-amount"
+          label={t("cashMovementAmount")}
+          value={draft.amountInput}
+          autoFocus
+          onChange={(amountInput) => setDraft({ ...draft, amountInput })}
+          error={draft.amountInput.length > 0 && !isAmountValid ? t("cashMovementAmountInvalid") : null}
+        />
+        <FormField label={t("cashMovementReason")} htmlFor={REASON_INPUT_ID} className="[&>label]:leading-5">
+          <Input
+            id={REASON_INPUT_ID}
+            value={draft.reason}
+            placeholder={t("cashMovementReasonPlaceholder")}
+            autoComplete="off"
+            aria-invalid={reasonError !== null}
+            aria-describedby={reasonError ? REASON_ERROR_ID : undefined}
+            onChange={(event) => setDraft({ ...draft, reason: event.currentTarget.value })}
+          />
+          <FieldError id={REASON_ERROR_ID} message={reasonError} />
+        </FormField>
+        <DialogActions
+          cancelLabel={isEditing ? t("cancelEdit") : t("common:close")}
+          confirmLabel={isEditing ? t("updateCashMovement") : t("addCashMovement")}
+          isBusy={isSaving}
+          isConfirmDisabled={!isAmountValid || !isReasonValid}
+          onCancel={isEditing ? () => setDraft(EMPTY_DRAFT) : onClose}
+          onConfirm={() => void handleSubmit()}
+        />
+      </SplitDialogMain>
+
+      {movementToDelete ? (
+        <ConfirmDialog
+          open
+          onOpenChange={() => setMovementToDelete(null)}
+          title={t("deleteMovementConfirm")}
+          description={`${movementToDelete.reason}, ${formatSignedPosCurrency(getSignedAmount(movementToDelete))}`}
+          confirmLabel={t("deleteMovement")}
+          confirmVariant="danger"
+          confirmIcon={Trash2}
+          isLoading={deleteMovement.isPending}
+          onConfirm={() => void handleDelete(movementToDelete)}
+        />
+      ) : null}
+    </>
+  );
+}
+
+interface MovementSummaryProps {
+  movements: CashMovement[];
+  editingId: string | null;
+  onEdit: (movement: CashMovement) => void;
+  onDelete: (movement: CashMovement) => void;
+}
+
+function MovementSummary({ movements, editingId, onEdit, onDelete }: MovementSummaryProps) {
+  const { t } = useTranslation("shift");
+  const totals = sumCashMovements(movements);
+
+  return (
+    <>
+      <HeadlineAmount label={t("cashMovementsNet")} value={formatSignedPosCurrency(totals.net)} className="mt-5" />
+      <AmountList className="mt-5 gap-2.5 text-sm">
+        <AmountRow label={t("cashMovementsIn")} value={formatSignedPosCurrency(totals.income)} />
+        <AmountRow label={t("cashMovementsOut")} value={formatSignedPosCurrency(-totals.expense)} />
+      </AmountList>
+      <ul className="scrollbar-thin -mx-3 mt-4 grid min-h-0 content-start gap-0.5 overflow-y-auto overscroll-contain">
+        {movements.map((movement) => {
+          const Icon = movement.type === "income" ? ArrowUp : ArrowDown;
+          return (
+            <li
+              key={movement.id}
+              className={cn(
+                "flex min-h-15 items-center gap-3 rounded-control py-2 pl-3",
+                movement.id === editingId && "bg-fill",
+              )}
+            >
+              <Icon className="size-4 shrink-0 text-text-secondary" aria-hidden="true" />
+              <p className="grid min-w-0 flex-1 gap-0.5">
+                <span className="font-[550] leading-5 [overflow-wrap:anywhere]">{movement.reason}</span>{" "}
+                <span className="text-xs text-text-secondary">
+                  {formatSignedPosCurrency(getSignedAmount(movement))}
+                </span>
+              </p>
+              <span className="flex shrink-0">
+                <Button
+                  variant="ghost"
+                  size="icon"
+                  onClick={() => onEdit(movement)}
+                  aria-label={t("editMovementNamed", { reason: movement.reason })}
+                >
+                  <Pencil className="size-[18px]" aria-hidden="true" />
+                </Button>
+                <Button
+                  variant="ghost"
+                  size="icon"
+                  className="hover:text-danger"
+                  onClick={() => onDelete(movement)}
+                  aria-label={t("deleteMovementNamed", { reason: movement.reason })}
+                >
+                  <Trash2 className="size-[18px]" aria-hidden="true" />
+                </Button>
+              </span>
+            </li>
+          );
+        })}
+      </ul>
+    </>
   );
 }

@@ -361,18 +361,15 @@ export function ShiftControlPanel() {
       )}
 
       {/* Edit order modal */}
-      <EditOrderModal
-        orderId={editOrderId}
-        open={editOrderId !== null}
-        onClose={() => setEditOrderId(null)}
-      />
+      {editOrderId ? <EditOrderModal orderId={editOrderId} onClose={() => setEditOrderId(null)} /> : null}
 
-      <CommandReprintDialog
-        orderId={commandOrderId}
-        open={commandOrderId !== null}
-        onClose={() => setCommandOrderId(null)}
-        onPrint={handlePrintSelectedCommand}
-      />
+      {commandOrderId ? (
+        <CommandReprintDialog
+          orderId={commandOrderId}
+          onClose={() => setCommandOrderId(null)}
+          onPrint={handlePrintSelectedCommand}
+        />
+      ) : null}
     </div>
   );
 }

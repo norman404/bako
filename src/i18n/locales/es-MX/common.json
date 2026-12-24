@@ -1,6 +1,7 @@
 {
   "confirm": "Confirmar",
   "cancel": "Cancelar",
+  "close": "Cerrar",
   "schedule": {
     "daysLabel": "Días",
     "startLabel": "Hora de inicio",
