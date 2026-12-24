@@ -12,7 +12,7 @@ With shifts on, every sale belongs to an open shift, and closing it compares the
 ## How to get to it (user POV)
 
 - Turn on **Sistema de turnos** in **Configuración → Características**.
-- Use **Abrir turno** and **Cerrar turno** in the POS header.
+- Choose **Abrir turno** in the POS sidebar. It becomes **Turno activo**, which closes the shift.
 - Open **Administración → Turnos** for the history.
 
 ## Driving it with macOS Accessibility
@@ -33,7 +33,7 @@ Preconditions: fresh run, doctor passes, POS visible.
   ```
 - **Close:** The report expects $545.00 and the query returns `closed|50000|54000|-500|1`.
   ```bash
-  bako press AXButton 'Cerrar turno'
+  bako press AXButton 'Turno activo'
   bako fill 'Efectivo contado' 540
   bako press AXButton 'Cerrar turno' --in 'Cerrar turno'
   bako wait '$545.00' --in 'Reporte de turno'

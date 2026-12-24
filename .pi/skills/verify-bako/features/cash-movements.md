@@ -11,7 +11,7 @@ During a shift the cashier records money that enters or leaves the register with
 
 ## How to get to it (user POV)
 
-- Open a shift and choose **Movimientos de caja** in the POS header.
+- Open a shift and choose **Movimientos** in the POS sidebar.
 
 ## Driving it with macOS Accessibility
 
@@ -21,7 +21,7 @@ Preconditions: fresh run, doctor passes, POS visible.
   ```bash
   features on 'Sistema de turnos'
   open_shift 500
-  bako press AXButton 'Movimientos de caja'
+  bako press AXButton Movimientos
   bako press AXCheckBox Entrada
   bako fill Monto 200
   bako fill Motivo Cambio

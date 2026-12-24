@@ -11,7 +11,7 @@ A cashier adds a product to the ticket, sees the total and pays in cash. A succe
 ## How to get to it (user POV)
 
 - Choose a product in the POS catalog.
-- In a wide window use **Pagar** on the right. In a narrow window open **Abrir cuenta** first.
+- Choose **Pagar** in the ticket on the right.
 
 ## Driving it with macOS Accessibility
 
@@ -24,21 +24,20 @@ Preconditions: fresh run, doctor passes, empty ticket, no orders and no printers
 - **Add:** The ticket has one taco and totals $45.00.
   ```bash
   bako press AXButton 'Agregar Taco al pastor'
-  open_ticket
   bako wait 'Aumentar Taco al pastor'
   bako wait '$45.00'
   ```
-- **Review:** The dialog shows $45.00 of total and cash received, $0.00 of change and `Cobrar $45.00`.
+- **Review:** The dialog shows $45.00 of total and cash received, and $0.00 of change.
   ```bash
   bako press AXButton Pagar
-  bako snapshot --in 'Confirmar cobro'
+  bako snapshot --in Cobro
   bako screenshot cash-review.png
   ```
 - **Collect:** The sale is saved and the ticket is empty.
   ```bash
-  bako press AXButton 'Cobrar $45.00'
+  bako press AXButton Cobrar --in Cobro
   bako wait 'Pedido #1 guardado'
-  bako wait 'Aumentar Taco al pastor' --gone
+  bako wait 'Aún no hay productos'
   ```
 - **Prove persistence:** Expect exactly `1|local|4500|cash|4500|4500|1|4500`.
   ```bash

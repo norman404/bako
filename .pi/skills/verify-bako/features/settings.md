@@ -4,14 +4,14 @@ The operator opens native Settings from either workspace, reads the database loc
 
 ## Sub-features
 
-- `settings-pos` and `settings-admin` open Settings from both headers.
+- `settings-pos` and `settings-admin` open Settings from the POS and from Administration.
 - `settings-database` shows the path of the active database.
 - `settings-save-cancel` dismisses the native Save dialog without exporting.
 - `settings-updates` reports a failed update check.
 
 ## How to get to it (user POV)
 
-- Click the gear labeled **Abrir configuración** in the POS or Administration header.
+- Choose **Configuración** in the POS sidebar, or the gear with that name in the Administration header.
 - Choose **Sistema**.
 
 ## Driving it with macOS Accessibility

@@ -9,23 +9,21 @@ A pending delivery can be confirmed as paid in the app, without register cash, o
 
 ## How to get to it (user POV)
 
-- Open **Delivery** in the POS header with at least one pending order.
+- Open **Delivery** in the POS sidebar with at least one pending order.
 
 ## Driving it with macOS Accessibility
 
 Preconditions: fresh run, doctor passes, POS visible.
 
-- **Save two orders:** Both orders are saved and the header shows `Delivery (2)`.
+- **Save two orders:** Both orders are saved and the sidebar shows `Delivery (2)`.
   ```bash
   bako press AXButton 'Agregar Coca Cola'
-  open_ticket
   bako press AXCheckBox 'DiDi'
-  bako press AXButton 'Guardar pedido e imprimir etiquetas'
+  bako press AXButton 'Guardar e imprimir'
   bako wait 'Pedido #1 guardado'
   bako press AXButton 'Agregar Coca Cola'
-  open_ticket
   bako press AXCheckBox 'Uber Eats'
-  bako press AXButton 'Guardar pedido e imprimir etiquetas'
+  bako press AXButton 'Guardar e imprimir'
   bako wait 'Pedido #2 guardado'
   ```
 - **Cancel one:** Bako asks for confirmation and the order leaves the list.

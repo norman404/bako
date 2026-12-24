@@ -12,7 +12,7 @@ The operator opens a separate workspace for sales statistics and returns to the 
 
 ## How to get to it (user POV)
 
-- Choose **Administración** in the POS header. **Resumen** is the default view.
+- Choose **Administración** in the POS sidebar. **Resumen** is the default view.
 - Choose **Hoy**, **Semana** or **Mes**, and **Actualizar** to refresh.
 - Choose **POS** to return to the catalog.
 

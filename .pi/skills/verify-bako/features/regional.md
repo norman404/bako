@@ -36,7 +36,7 @@ Preconditions: fresh run, doctor passes, POS visible.
   ```bash
   bako restart
   bako wait 'Add Taco al pastor' --timeout 30
-  bako press AXButton 'Open settings'
+  bako press AXButton Settings
   bako wait 'USD' --in 'Bako — Settings'
   ```
 - **Return to Spanish:** The doctor passes again.

@@ -36,7 +36,7 @@ Preconditions: fresh run, doctor passes, POS visible.
   bako press AXButton POS
   bako press AXButton 'Agregar Papas fritas'
   open_payment
-  bako wait 'Cobrar $35.00'
+  bako wait '$35.00' --in Cobro
   bako press AXButton Cancelar
   bako press AXButton 'Agregar Agua de horchata'
   charge 50.00 1

@@ -12,7 +12,7 @@ Several menus can share products, and the cashier switches between them in the P
 
 - Turn on **Múltiples menús** in **Configuración → Características**.
 - Maintain them in **Administración → Menús** and assign them in each product.
-- Use the menu buttons above the POS catalog.
+- Choose the menu in **Menú**, next to the POS search.
 
 ## Driving it with macOS Accessibility
 
@@ -38,10 +38,10 @@ Preconditions: fresh run, doctor passes, POS visible.
 - **Filter:** Only the assigned product remains, then the default menu returns.
   ```bash
   bako press AXButton POS
-  bako press AXButton 'Noche*'
+  bako choose Menú Noche
   bako wait 'Agregar Taco al pastor' --gone
   bako wait 'Agregar Coca Cola'
-  bako press AXButton 'Default Menu*'
+  bako choose Menú 'Default Menu'
   bako wait 'Agregar Taco al pastor'
   ```
 
