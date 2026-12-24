@@ -53,6 +53,8 @@ function createDatabase(execute: SqlExecutor) {
 }
 
 export async function initDatabase(): Promise<void> {
+  await invoke("db_reset");
+
   // Loading through the plugin creates the file and applies pending migrations.
   // Its pool is closed right away so every query goes through the pinned connection.
   const migrator = await Database.load(DATABASE_URL);

@@ -299,6 +299,7 @@ pub fn run() {
             database::db_begin,
             database::db_commit,
             database::db_rollback,
+            database::db_reset,
             database::db_close,
             open_settings_window,
         ])

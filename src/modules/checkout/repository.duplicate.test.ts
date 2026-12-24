@@ -170,6 +170,7 @@ vi.mock("@tauri-apps/api/core", () => {
           openTransactions.delete(transactionId as number);
           connection().exec("ROLLBACK");
           return null;
+        case "db_reset":
         case "db_close":
           return null;
         default:

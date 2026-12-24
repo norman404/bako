@@ -1,9 +1,10 @@
-import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import { QueryClientProvider } from "@tanstack/react-query";
 import { getCurrentWebviewWindow } from "@tauri-apps/api/webviewWindow";
 import { createRoot } from "react-dom/client";
 
 import { Toaster } from "@/components/ui/Toaster";
 import { I18nProvider, i18n, initI18n } from "@/i18n";
+import { createQueryClient } from "@/lib/create-query-client";
 import {
   initializeSettingsWindowClient,
   wireSettingsWindowI18n,
@@ -14,7 +15,7 @@ import { SettingsUnavailable } from "./settings-unavailable";
 
 import "@/styles/app.css";
 
-const queryClient = new QueryClient();
+const queryClient = createQueryClient();
 const rootElement = document.getElementById("settings-root");
 
 if (!rootElement) {
