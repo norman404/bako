@@ -1,229 +1,187 @@
+import { ArrowDown, ArrowUp, ChevronDown, Plus, Trash2 } from "lucide-react";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
-import { ArrowDown, ArrowUp, Plus, Trash2 } from "lucide-react";
+
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import { CardNote, CheckOption, fieldErrorId, FormCard, FormSection } from "@/components/ui/EditorFields";
+import { FieldError } from "@/components/ui/FieldError";
+import { FormField } from "@/components/ui/FormField";
+import { Input } from "@/components/ui/input";
+import { formatPosCurrency } from "@/lib/currency";
 
 import {
-  formatProductPriceInput,
-  parseProductPriceInput,
-} from "../lib/product-price";
-import { Button } from "@/components/ui/button";
-import { Checkbox } from "@/components/ui/checkbox";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
-import { cn } from "@/lib/utils";
+  EMPTY_MODIFIER_OPTION,
+  moveItem,
+  updateOption,
+  type ModifierGroupForm,
+  type ModifierOptionForm,
+} from "../lib/modifier-group-form";
+import { parseProductPriceInput } from "../lib/product-price";
 
-export interface OptionsEditorOption {
-  name: string;
-  priceDelta: number;
-  isDefault: boolean;
-  sortOrder: number;
+interface OptionsEditorProps {
+  form: ModifierGroupForm;
+  errorOf: (field: string) => string | null;
+  onChange: (options: ModifierOptionForm[]) => void;
 }
 
-export interface OptionsEditorProps {
-  options: OptionsEditorOption[];
-  onChange: (options: OptionsEditorOption[]) => void;
-  /**
-   * Modifier group kind. Controls whether only one option can be `isDefault: true`
-   * (single / single_text) or many (multiple / text).
-   */
-  groupKind: "single" | "multiple" | "text" | "single_text";
-  /**
-   * Whether the editor is read-only (e.g. while a save is in flight).
-   */
-  disabled?: boolean;
-}
+function OptionsEditor({ form, errorOf, onChange }: OptionsEditorProps) {
+  const { t } = useTranslation("catalog");
+  const [openKey, setOpenKey] = useState<string | null>(null);
+  const { options } = form;
+  const error = errorOf("options");
 
-function newEmptyOption(sortOrder: number): OptionsEditorOption {
-  return { name: "", priceDelta: 0, isDefault: false, sortOrder };
-}
-
-function normalizeSortOrders(options: OptionsEditorOption[]): OptionsEditorOption[] {
-  return options.map((o, i) => ({ ...o, sortOrder: i }));
-}
-
-export { OptionsEditor };
-
-function OptionsEditor({ options, onChange, groupKind, disabled = false }: OptionsEditorProps) {
-  const { t } = useTranslation("settings");
-  const enforceSingleDefault = groupKind === "single" || groupKind === "single_text";
-  const [editingPrice, setEditingPrice] = useState<Record<number, string>>({});
-
-  const getPriceDisplayValue = (index: number, priceDelta: number) => {
-    if (index in editingPrice) return editingPrice[index];
-    return priceDelta === 0 ? "" : formatProductPriceInput(priceDelta);
-  };
-
-  const handlePriceInput = (index: number, raw: string) => {
-    setEditingPrice((previous) => ({ ...previous, [index]: raw }));
-    const parsed = parseProductPriceInput(raw);
-    handleFieldChange(index, "priceDelta", parsed ?? 0);
-  };
-
-  const handlePriceBlur = (index: number) => {
-    setEditingPrice((previous) => {
-      const next = { ...previous };
-      delete next[index];
-      return next;
-    });
-  };
-
-  const handleAdd = () => {
-    onChange(normalizeSortOrders([...options, newEmptyOption(options.length)]));
-  };
-
-  const handleRemove = (index: number) => {
-    onChange(normalizeSortOrders(options.filter((_, i) => i !== index)));
-  };
-
-  const handleMove = (index: number, direction: -1 | 1) => {
-    const target = index + direction;
-    if (target < 0 || target >= options.length) return;
-    const next = [...options];
-    [next[index], next[target]] = [next[target], next[index]];
-    onChange(normalizeSortOrders(next));
-  };
-
-  const handleFieldChange = <K extends keyof OptionsEditorOption>(
-    index: number,
-    field: K,
-    value: OptionsEditorOption[K],
-  ) => {
-    onChange(options.map((o, i) => (i === index ? { ...o, [field]: value } : o)));
-  };
-
-  const handleDefaultToggle = (index: number, next: boolean) => {
-    onChange(
-      options.map((o, i) => {
-        if (i !== index) {
-          // Enforce exclusivity for single / single_text
-          if (enforceSingleDefault && next) {
-            return { ...o, isDefault: false };
-          }
-          return o;
-        }
-        return { ...o, isDefault: next };
-      }),
-    );
-  };
+  function addOption() {
+    const key = crypto.randomUUID();
+    onChange([...options, { ...EMPTY_MODIFIER_OPTION, key }]);
+    setOpenKey(key);
+  }
 
   return (
-    <section
-      data-testid="options-editor"
-      className="space-y-2"
-      aria-label={t("modifierGroups.optionsSection")}
-    >
-      <header className="flex items-center justify-between gap-2">
-        <p className="eyebrow">{t("modifierGroups.optionsSection")}</p>
+    <FormSection
+      title={t("modifiers.options")}
+      action={
         <Button
-          type="button"
-          variant="secondary"
-          size="small"
-          onClick={handleAdd}
-          disabled={disabled}
-          aria-label={t("modifierGroups.addOption")}
+          id="modifier-options"
+          variant="ghost"
+          size="medium"
+          className="-mr-3 px-3"
+          aria-describedby={error ? fieldErrorId("modifier-options") : undefined}
+          onClick={addOption}
         >
-          <Plus className="h-3.5 w-3.5" />
-          {t("modifierGroups.addOption")}
+          <Plus className="size-[18px]" aria-hidden="true" />
+          {t("modifiers.addOption")}
         </Button>
-      </header>
-
-      {options.length === 0 ? (
-        <p
-          data-testid="options-empty-hint"
-          className="rounded-card border border-dashed border-border px-3 py-3 text-2xs text-text-dim"
-        >
-          {t("modifierGroups.emptyOptionsHint")}
-        </p>
-      ) : (
-        <ol className="space-y-1.5">
+      }
+    >
+      {options.length > 0 ? (
+        <ul className="grid gap-0.5">
           {options.map((option, index) => {
-            const isFirst = index === 0;
-            const isLast = index === options.length - 1;
-
+            const optionError = errorOf(`option-${index}`);
             return (
-              <li
-                key={`opt-${index}`}
-                data-testid={`option-row-${index}`}
-                className={cn(
-                  "flex items-center gap-2 rounded-card border border-border bg-surface-raised px-2.5 py-2",
+              <li key={option.key}>
+                {option.key === openKey || optionError ? (
+                  <OpenOption
+                    id={`modifier-option-${index}`}
+                    option={option}
+                    error={optionError}
+                    isFirst={index === 0}
+                    isLast={index === options.length - 1}
+                    onChange={(changes) => onChange(updateOption(form, index, changes))}
+                    onMove={(offset) => onChange(moveItem(options, index, index + offset))}
+                    onRemove={() => onChange(options.filter((candidate) => candidate.key !== option.key))}
+                  />
+                ) : (
+                  <ClosedOption option={option} onOpen={() => setOpenKey(option.key)} />
                 )}
-              >
-                <div className="flex flex-col items-center gap-0.5">
-                  <Button
-                    variant="ghost"
-                    size="icon"
-                    onClick={() => handleMove(index, -1)}
-                    disabled={disabled || isFirst}
-                    aria-label={t("modifierGroups.moveUp")}
-                    className="h-5 w-5 rounded-sm text-text-dim hover:bg-surface-sunken hover:text-text disabled:opacity-30 disabled:hover:bg-transparent"
-                  >
-                    <ArrowUp className="h-3 w-3" />
-                  </Button>
-                  <Button
-                    variant="ghost"
-                    size="icon"
-                    onClick={() => handleMove(index, 1)}
-                    disabled={disabled || isLast}
-                    aria-label={t("modifierGroups.moveDown")}
-                    className="h-5 w-5 rounded-sm text-text-dim hover:bg-surface-sunken hover:text-text disabled:opacity-30 disabled:hover:bg-transparent"
-                  >
-                    <ArrowDown className="h-3 w-3" />
-                  </Button>
-                </div>
-
-                <div className="flex-1">
-                  <Input
-                    aria-label={t("modifierGroups.optionNameLabel")}
-                    value={option.name}
-                    onInput={(e) => handleFieldChange(index, "name", e.currentTarget.value)}
-                    placeholder={t("modifierGroups.optionNameLabel")}
-                    disabled={disabled}
-                    className="h-8"
-                  />
-                </div>
-
-                <div className="w-20">
-                  {/* ADR-0001: option prices are integer cents; the input shows monetary units. */}
-                  <Input
-                    aria-label={t("modifierGroups.optionPriceLabel")}
-                    inputMode="decimal"
-                    value={getPriceDisplayValue(index, option.priceDelta)}
-                    onInput={(e) => handlePriceInput(index, e.currentTarget.value)}
-                    onBlur={() => handlePriceBlur(index)}
-                    placeholder="0.00"
-                    disabled={disabled}
-                    className="h-8 text-right"
-                  />
-                </div>
-
-                <Label className="flex h-8 items-center gap-1.5 rounded-sm px-2 font-normal text-text-muted">
-                  <Checkbox
-                    aria-label={t("modifierGroups.optionDefaultLabel")}
-                    checked={option.isDefault}
-                    onCheckedChange={(checked) => handleDefaultToggle(index, checked === true)}
-                    disabled={disabled}
-                    className="h-3.5 w-3.5"
-                  />
-                  <span className="hidden sm:inline">
-                    {t("modifierGroups.optionDefaultLabel")}
-                  </span>
-                </Label>
-
-                <Button
-                  variant="ghost"
-                  size="icon"
-                  onClick={() => handleRemove(index)}
-                  disabled={disabled}
-                  aria-label={t("modifierGroups.removeOption", { defaultValue: "Eliminar opción" })}
-                  className="h-7 w-7 text-text-dim hover:bg-surface-sunken hover:text-danger disabled:opacity-30 disabled:hover:bg-transparent"
-                >
-                  <Trash2 className="h-3.5 w-3.5" />
-                </Button>
               </li>
             );
           })}
-        </ol>
+        </ul>
+      ) : error ? (
+        <div className="flex min-h-11 items-center px-4">
+          <FieldError id={fieldErrorId("modifier-options")} message={error} />
+        </div>
+      ) : (
+        <CardNote>{t("modifiers.noOptions")}</CardNote>
       )}
-    </section>
+    </FormSection>
   );
 }
+
+interface ClosedOptionProps {
+  option: ModifierOptionForm;
+  onOpen: () => void;
+}
+
+function ClosedOption({ option, onOpen }: ClosedOptionProps) {
+  const { t } = useTranslation("catalog");
+  const price = parseProductPriceInput(option.price) ?? 0;
+
+  return (
+    <button
+      type="button"
+      aria-expanded={false}
+      onClick={onOpen}
+      className="flex min-h-12 w-full cursor-pointer items-center gap-3 rounded-lg px-4 text-left transition-colors duration-150 hover:bg-hover"
+    >
+      <span className="min-w-0 flex-1 font-medium [overflow-wrap:anywhere]">{option.name || t("modifiers.unnamed")}</span>{" "}
+      {option.isDefault ? <Badge variant="secondary">{t("modifiers.isDefault")}</Badge> : null}{" "}
+      <span className="text-text-secondary">{price > 0 ? `+${formatPosCurrency(price)}` : t("modifiers.free")}</span>
+      <ChevronDown className="size-4 shrink-0 text-text-dim" aria-hidden="true" />
+    </button>
+  );
+}
+
+interface OpenOptionProps {
+  id: string;
+  option: ModifierOptionForm;
+  error: string | null;
+  isFirst: boolean;
+  isLast: boolean;
+  onChange: (changes: Partial<ModifierOptionForm>) => void;
+  onMove: (offset: -1 | 1) => void;
+  onRemove: () => void;
+}
+
+function OpenOption({ id, option, error, isFirst, isLast, onChange, onMove, onRemove }: OpenOptionProps) {
+  const { t } = useTranslation("catalog");
+  const priceId = `${id}-price`;
+
+  return (
+    <FormCard className="my-0.5 pb-1.5 pt-3">
+      <div className="grid grid-cols-[minmax(0,1fr)_132px] items-start gap-3">
+        <FormField label={t("name")} htmlFor={id}>
+          <Input
+            id={id}
+            autoFocus
+            autoComplete="off"
+            aria-label={t("modifiers.optionName")}
+            aria-invalid={error ? true : undefined}
+            aria-describedby={error ? fieldErrorId(id) : undefined}
+            value={option.name}
+            onChange={(event) => onChange({ name: event.currentTarget.value })}
+            className="aria-invalid:border-danger"
+          />
+          <FieldError id={fieldErrorId(id)} message={error} />
+        </FormField>
+        <FormField label={t("modifiers.optionPrice")} htmlFor={priceId}>
+          <div className="relative">
+            <span aria-hidden="true" className="pointer-events-none absolute inset-y-0 left-3 flex items-center text-text-dim">
+              $
+            </span>
+            <Input
+              id={priceId}
+              autoComplete="off"
+              inputMode="decimal"
+              placeholder="0.00"
+              value={option.price}
+              onChange={(event) => onChange({ price: event.currentTarget.value })}
+              className="pl-7"
+            />
+          </div>
+        </FormField>
+      </div>
+      <div className="mt-1.5 flex items-center">
+        <CheckOption
+          id={`${id}-default`}
+          label={t("modifiers.isDefault")}
+          checked={option.isDefault}
+          onCheckedChange={(isDefault) => onChange({ isDefault })}
+          className="mr-auto"
+        />
+        <Button variant="ghost" size="icon" aria-label={t("modifiers.moveOptionUp")} disabled={isFirst} onClick={() => onMove(-1)}>
+          <ArrowUp className="size-[18px]" aria-hidden="true" />
+        </Button>
+        <Button variant="ghost" size="icon" aria-label={t("modifiers.moveOptionDown")} disabled={isLast} onClick={() => onMove(1)}>
+          <ArrowDown className="size-[18px]" aria-hidden="true" />
+        </Button>
+        <Button variant="ghost" size="icon" aria-label={t("modifiers.removeOption")} onClick={onRemove} className="-mr-3">
+          <Trash2 className="size-[18px]" aria-hidden="true" />
+        </Button>
+      </div>
+    </FormCard>
+  );
+}
+
+export { OptionsEditor };

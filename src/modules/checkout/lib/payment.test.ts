@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { buildPaymentInputs, CHECKOUT_PAYMENT_MODE } from "./payment";
+import { buildPaymentInputs, calculateMissingCash, CHECKOUT_PAYMENT_MODE } from "./payment";
 
 describe("buildPaymentInputs", () => {
   // CASE: The customer pays the full order by card without entering cash.
@@ -82,5 +82,46 @@ describe("buildPaymentInputs", () => {
 
     // Assert
     expect(result).toBeNull();
+  });
+});
+
+describe("calculateMissingCash", () => {
+  // CASE: The customer hands over less cash than the total.
+  // VALIDATES: The cashier sees exactly how much is still owed.
+  it("should return the difference when the cash is below the total", () => {
+    // Arrange
+    const total = 2_500;
+
+    // Act
+    const missing = calculateMissingCash("10.00", total);
+
+    // Assert
+    expect(missing).toBe(1_500);
+  });
+
+  // CASE: The cashier clears the cash field.
+  // VALIDATES: The whole total is owed while there is no amount.
+  it("should return the total when the field is empty", () => {
+    // Arrange
+    const total = 2_500;
+
+    // Act
+    const missing = calculateMissingCash("", total);
+
+    // Assert
+    expect(missing).toBe(2_500);
+  });
+
+  // CASE: The customer pays with a larger bill.
+  // VALIDATES: Nothing is owed and the difference is never negative.
+  it("should return zero when the cash covers the total", () => {
+    // Arrange
+    const total = 2_500;
+
+    // Act
+    const missing = calculateMissingCash("50.00", total);
+
+    // Assert
+    expect(missing).toBe(0);
   });
 });

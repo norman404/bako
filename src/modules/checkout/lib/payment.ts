@@ -71,6 +71,10 @@ export function calculatePaymentBreakdown(
   };
 }
 
+export function calculateMissingCash(cashAmountInput: string, total: number): number {
+  return Math.max(total - (parseCashAmount(cashAmountInput) ?? 0), 0);
+}
+
 export function getPaymentValidationMessage(
   mode: CheckoutPaymentMode,
   cashAmountInput: string,

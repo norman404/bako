@@ -1,14 +1,11 @@
 {
-  "header": {
-    "title": "Bako",
-    "pos": "POS",
-    "settingsAriaLabel": "Abrir configuración"
-  },
   "sidebar": {
     "ariaLabel": "Navegación de administración",
     "operations": "Operación",
     "catalog": "Catálogo",
-    "people": "Personal"
+    "people": "Personal",
+    "pos": "Caja",
+    "settings": "Configuración"
   },
   "navigation": {
     "dashboard": "Resumen",
@@ -18,11 +15,11 @@
     "noEntries": "No hay secciones disponibles."
   },
   "dashboard": {
-    "title": "Estadísticas de ventas",
+    "title": "Resumen",
     "refresh": "Actualizar",
+    "empty": "No hay ventas en este periodo",
     "error": {
-      "title": "No pudimos cargar las estadísticas",
-      "description": "Intenta cambiar el periodo o actualizar.",
+      "load": "No pudimos cargar las estadísticas. Cambia el periodo o actualiza.",
       "invalidRange": "Selecciona un periodo válido"
     },
     "period": {
@@ -35,25 +32,24 @@
       "to": "Hasta"
     },
     "sales": "Ventas",
+    "salesOnDay": "Ventas, {{day}}",
+    "salesInRange": "Ventas, {{from}} al {{to}}",
     "chart": {
       "title": "Evolución de ventas",
       "granularityAriaLabel": "Ver ventas por día o por hora",
       "byDay": "Por día",
-      "byHour": "Por hora",
-      "empty": "No hay ventas en este periodo."
+      "byHour": "Por hora"
     },
     "products": {
       "title": "Productos más vendidos",
-      "units": "{{count}} uds",
-      "empty": "No hay productos vendidos."
+      "localOnly": "Ventas locales"
     },
     "payments": {
       "title": "Métodos de pago",
       "cash": "Efectivo",
       "card": "Tarjeta",
       "other": "Otros",
-      "platform": "Pagado en app",
-      "empty": "No hay pagos registrados."
+      "platform": "Pagado en app"
     }
   }
 }

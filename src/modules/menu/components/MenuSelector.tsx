@@ -1,7 +1,9 @@
+import { useId } from "react";
 import { useTranslation } from "react-i18next";
+
+import { Label } from "@/components/ui/label";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import type { Menu } from "../menu";
-import { Button } from "@/components/ui/button";
-import { cn } from "@/lib/utils";
 
 interface MenuSelectorProps {
   menus: Menu[];
@@ -11,48 +13,30 @@ interface MenuSelectorProps {
 
 function MenuSelector({ menus, selectedMenuId, onSelect }: MenuSelectorProps) {
   const { t } = useTranslation("menu");
+  const triggerId = useId();
 
-  // If no menus or only one menu, don't render a selector
   if (menus.length <= 1) {
     return null;
   }
 
   return (
-    <nav
-      aria-label={t("menuSelector.ariaLabel")}
-      className="scrollbar-none flex items-center gap-3 overflow-x-auto pb-1"
-    >
-      {menus.map((menu) => (
-        <Button
-          key={menu.id}
-          variant="ghost"
-          onClick={() => onSelect(menu.id)}
-          className={cn(
-            "relative shrink-0 select-none rounded-card border px-5 py-3 text-left transition-all duration-200",
-            "",
-            selectedMenuId === menu.id
-              ? "border-primary bg-surface-sunken font-bold text-text"
-              : "border-border bg-surface-raised font-medium text-text-muted hover:border-border-strong hover:text-text",
-          )}
-        >
-          <span className="flex items-baseline gap-2">
-            <span className="whitespace-nowrap text-xs">
+    <div className="flex shrink-0 items-center gap-2.5">
+      <Label htmlFor={triggerId} className="max-wide:sr-only">
+        {t("menuSelector.label")}
+      </Label>
+      <Select value={selectedMenuId ?? undefined} onValueChange={onSelect}>
+        <SelectTrigger id={triggerId} className="w-auto max-w-28 wide:max-w-44">
+          <SelectValue />
+        </SelectTrigger>
+        <SelectContent>
+          {menus.map((menu) => (
+            <SelectItem key={menu.id} value={menu.id}>
               {menu.name}
-            </span>
-            {menu.isDefault && (
-              <span
-                className={cn(
-                  " text-2xs tracking-wider",
-                  selectedMenuId === menu.id ? "opacity-100" : "opacity-60"
-                )}
-              >
-                {t("menuSelector.default")}
-              </span>
-            )}
-          </span>
-        </Button>
-      ))}
-    </nav>
+            </SelectItem>
+          ))}
+        </SelectContent>
+      </Select>
+    </div>
   );
 }
 

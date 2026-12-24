@@ -2,7 +2,7 @@ import { Banknote } from "lucide-react";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 
-import { Button } from "@/components/ui/button";
+import { NavItem } from "@/components/ui/NavItem";
 import { useActiveShift } from "../use-shift-reports";
 import { CashMovementsDialog } from "./CashMovementsDialog";
 
@@ -15,16 +15,7 @@ export function CashMovementsButton() {
 
   return (
     <>
-      <Button
-        variant="ghost"
-        size="icon"
-        onClick={() => setOpen(true)}
-        className="relative h-7 w-7 text-text-muted hover:bg-surface-sunken hover:text-text"
-        aria-label={t("cashMovements")}
-        title={t("cashMovements")}
-      >
-        <Banknote className="h-3.5 w-3.5" />
-      </Button>
+      <NavItem icon={Banknote} label={t("cashMovementsButton")} onClick={() => setOpen(true)} />
 
       <CashMovementsDialog
         open={open}

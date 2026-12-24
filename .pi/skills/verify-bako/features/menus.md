@@ -10,9 +10,9 @@ Several menus can share products, and the cashier switches between them in the P
 
 ## How to get to it (user POV)
 
-- Turn on **Múltiples menús** in **Configuración → Características**.
+- Turn on **Múltiples menús** in **Configuración → Funciones**.
 - Maintain them in **Administración → Menús** and assign them in each product.
-- Use the menu buttons above the POS catalog.
+- Choose the menu in **Menú**, next to the POS search.
 
 ## Driving it with macOS Accessibility
 
@@ -22,14 +22,14 @@ Preconditions: fresh run, doctor passes, POS visible.
   ```bash
   features on 'Múltiples menús'
   admin Menús
-  bako press AXButton 'Crear menú'
+  bako press AXButton 'Nuevo menú'
   bako fill Nombre Noche
-  bako press AXButton 'Crear menú' --nth 2
+  bako press AXButton 'Crear menú'
   bako query 'SELECT name,is_default FROM menus ORDER BY 1'
   ```
 - **Assign:** The query returns `Default Menu` and `Noche`.
   ```bash
-  bako press AXRadioButton Productos
+  bako press AXButton Productos
   bako press AXButton 'Coca Cola*'
   bako toggle Noche on
   bako press AXButton 'Guardar cambios'
@@ -37,14 +37,15 @@ Preconditions: fresh run, doctor passes, POS visible.
   ```
 - **Filter:** Only the assigned product remains, then the default menu returns.
   ```bash
-  bako press AXButton POS
-  bako press AXButton 'Noche*'
+  bako press AXButton Caja
+  bako choose Menú Noche
   bako wait 'Agregar Taco al pastor' --gone
   bako wait 'Agregar Coca Cola'
-  bako press AXButton 'Default Menu*'
+  bako choose Menú 'Default Menu'
   bako wait 'Agregar Taco al pastor'
   ```
 
 ## Gotchas
 
-- `Crear menú` names both the button that opens the form and the one that submits it. The second is the submit.
+- A product without a menu never reaches the POS. Its form warns about it.
+- The default menu cannot be deleted. Choose another default first.

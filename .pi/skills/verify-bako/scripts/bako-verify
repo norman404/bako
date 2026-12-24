@@ -236,7 +236,7 @@ def doctor(directory, state):
         fail(f"Vite did not serve the app: {error}")
     pid = app_pid(directory, state)
     snapshot = ax(directory, pid, "snapshot")
-    if "AXButton\tAbrir configuración\t" not in snapshot or "AXButton\tAgregar Taco al pastor\t" not in snapshot:
+    if "AXButton\tConfiguración\t" not in snapshot or "AXButton\tAgregar Taco al pastor\t" not in snapshot:
         fail("Point of sale is not visible with its seeded catalog. Return to the POS or check launch.log.")
     with sqlite3.connect(database(directory).as_uri() + "?mode=ro", uri=True) as conn:
         applied = conn.execute("SELECT COUNT(*) FROM _sqlx_migrations WHERE success = 1").fetchone()[0]

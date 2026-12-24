@@ -11,7 +11,7 @@ With printers configured, a sale prints a ticket for the customer and a comanda 
 
 ## How to get to it (user POV)
 
-- **Ticket de venta** is on by default. Turn on **Comandas** in **Configuración → Características**.
+- **Ticket de venta** is on by default. Turn on **Comandas** in **Configuración → Funciones**.
 - Maintain printers in **Configuración → Impresoras**.
 - Choose the comanda printer of each category in **Administración → Categorías**.
 
@@ -34,8 +34,8 @@ Preconditions: fresh run, doctor passes, POS visible.
   bako press AXButton Probar --in "$CFG"
   bako printed 'Printer connection OK'
   bako fill 'Texto de la comanda' 'COCINA CENTRAL' --in "$CFG"
-  bako press AXButton Guardar --in "$CFG"
-  bako wait 'Encabezado de comanda guardado'
+  bako press AXButton 'Guardar texto de la comanda' --in "$CFG"
+  bako wait 'Texto de la comanda guardado'
   bako close "$CFG"
   ```
 - **Assign the kitchen:** Tacos print in Cocina; the other categories print no comanda.

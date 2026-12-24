@@ -10,11 +10,7 @@ import {
   getPaymentValidationMessage,
   type CheckoutPaymentMode,
 } from "./lib/builders";
-import {
-  calculatePaymentBreakdown,
-  defaultCashAmountInput,
-  type PaymentBreakdown,
-} from "./lib/payment";
+import { calculatePaymentBreakdown, defaultCashAmountInput } from "./lib/payment";
 import {
   parsePaymentAmountInput,
   sanitizePaymentAmountInput,
@@ -22,7 +18,6 @@ import {
 import type { CartItem, CartPricing } from "@/modules/order";
 
 interface UseCheckoutFormOptions {
-  open: boolean;
   items: CartItem[];
   orderName: string;
   pricing: CartPricing;
@@ -64,15 +59,6 @@ function getDefaultCashInput(paymentMode: CheckoutPaymentMode, total: number): s
   return defaultCashAmountInput(total);
 }
 
-function getPaymentSummary(breakdown: PaymentBreakdown) {
-  return {
-    cashAppliedAmount: breakdown.cashApplied,
-    cashReceivedAmount: breakdown.cashReceived,
-    cardAmount: breakdown.cardAmount,
-    changeAmount: breakdown.changeAmount,
-  };
-}
-
 export function useCheckoutForm({
   items,
   orderName,
@@ -104,7 +90,6 @@ export function useCheckoutForm({
     cashAmountInput,
     normalizedTotals.total,
   );
-  const paymentSummary = getPaymentSummary(breakdown);
   const isDisabled = computeIsDisabled(items, isSubmitting, paymentValidationMessage);
 
   const handleCloseRequest = () => {
@@ -161,7 +146,7 @@ export function useCheckoutForm({
     isCashPayment,
     isMixedPayment,
     paymentValidationMessage,
-    ...paymentSummary,
+    breakdown,
     isDisabled,
     handleCloseRequest,
     handlePaymentModeChange,

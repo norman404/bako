@@ -3,6 +3,7 @@ import { useTranslation } from "react-i18next";
 
 import { Button } from "@/components/ui/button";
 import { SearchInput } from "@/components/ui/SearchInput";
+import { cn } from "@/lib/utils";
 import { useMenuStore } from "../menu-store";
 
 interface ProductSearchProps {
@@ -17,28 +18,26 @@ function ProductSearch({ className }: ProductSearchProps) {
   const clearProductSearch = useMenuStore((state) => state.clearProductSearch);
 
   return (
-    <div className={className} data-testid="product-search">
-      <div className="relative w-full">
-        <SearchInput
-          type="search"
-          placeholder={t("search.placeholder")}
-          value={productSearch}
-          onChange={(e) => setProductSearch(e.target.value)}
-          className="h-9 pr-9 w-full"
-          aria-label={t("search.ariaLabel")}
-        />
-        {productSearch ? (
-          <Button
-            variant="ghost"
-            size="icon"
-            onClick={clearProductSearch}
-            className="absolute right-2 top-1/2 -translate-y-1/2 h-5 w-5 rounded-sm text-text-dim hover:text-text"
-            aria-label={t("search.clearAriaLabel")}
-          >
-            <X className="h-3 w-3" />
-          </Button>
-        ) : null}
-      </div>
+    <div className={cn("relative", className)} data-testid="product-search">
+      <SearchInput
+        type="search"
+        placeholder={t("search.placeholder")}
+        value={productSearch}
+        onChange={(event) => setProductSearch(event.target.value)}
+        className={cn("text-ellipsis [&::-webkit-search-cancel-button]:appearance-none", productSearch && "pr-11")}
+        aria-label={t("search.ariaLabel")}
+      />
+      {productSearch ? (
+        <Button
+          variant="ghost"
+          size="icon"
+          onClick={clearProductSearch}
+          className="absolute right-0 top-0"
+          aria-label={t("search.clearAriaLabel")}
+        >
+          <X className="size-4" aria-hidden="true" />
+        </Button>
+      ) : null}
     </div>
   );
 }

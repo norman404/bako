@@ -11,7 +11,7 @@ Uber Eats and DiDi orders are saved without a payment and confirmed later with t
 ## How to get to it (user POV)
 
 - Choose **Uber Eats** or **DiDi** in the open ticket and save it.
-- Open **Delivery** in the POS header to confirm it.
+- Open **Delivery** in the POS sidebar to confirm it.
 
 ## Driving it with macOS Accessibility
 
@@ -20,10 +20,9 @@ Preconditions: fresh run, doctor passes, POS visible.
 - **Save:** The query returns `uber|A4582|0|1|0`: pending, with no total and no payment.
   ```bash
   bako press AXButton 'Agregar Coca Cola'
-  open_ticket
   bako press AXCheckBox 'Uber Eats'
-  bako fill 'Folio de la app (opcional)' A4582
-  bako press AXButton 'Guardar pedido e imprimir etiquetas'
+  bako fill 'Folio app' A4582
+  bako press AXButton 'Guardar e imprimir'
   bako wait 'Pedido #1 guardado'
   bako query 'SELECT channel,delivery_reference,total,confirmed_at IS NULL,(SELECT count(*) FROM payments) FROM orders'
   ```
@@ -36,7 +35,6 @@ Preconditions: fresh run, doctor passes, POS visible.
 - **Confirm:** The typed amount replaces the catalog price and the query returns `15000|cash|15000|1`.
   ```bash
   bako press AXButton 'Delivery (1)'
-  bako press AXButton 'Confirmar cobro' --in 'Delivery pendientes'
   bako press AXCheckBox 'Efectivo en caja'
   bako fill 'Importe final' 150
   bako press AXButton 'Confirmar $150.00'
@@ -46,5 +44,4 @@ Preconditions: fresh run, doctor passes, POS visible.
 
 ## Gotchas
 
-- The saved toast says one product was charged, but the order is still pending. Trust the query.
 - With **Comandas** off Bako warns that labels were not printed.

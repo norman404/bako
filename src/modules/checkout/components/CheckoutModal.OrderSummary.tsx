@@ -1,79 +1,54 @@
-import { getLinePricing, type CartItem, type CartPricing } from "@/modules/order";
-import { formatPosCurrency } from "@/lib/currency";
 import { useTranslation } from "react-i18next";
+
+import { DialogTitle } from "@/components/ui/dialog";
+import { HeadlineAmount } from "@/components/ui/HeadlineAmount";
+import { SplitDialogAside } from "@/components/ui/SplitDialog";
+import { formatPosCurrency } from "@/lib/currency";
+import { CartDiscounts, getLinePricing, type CartItem, type CartPricing } from "@/modules/order";
 
 interface CheckoutModalOrderSummaryProps {
   items: CartItem[];
   pricing: CartPricing;
 }
 
-function CheckoutModalOrderSummary({
-  items,
-  pricing,
-}: CheckoutModalOrderSummaryProps) {
-  const { t } = useTranslation(['checkout', 'promotions']);
-  const hasDiscounts = pricing.discountTotal > 0;
+function CheckoutModalOrderSummary({ items, pricing }: CheckoutModalOrderSummaryProps) {
+  const { t } = useTranslation("checkout");
 
   return (
-    <section
-      aria-labelledby="checkout-order-summary-title"
-      className="self-start rounded-card border border-border bg-surface-sunken px-3 py-3 sm:px-4 sm:py-4"
-    >
-      <div className="flex items-center justify-between gap-3 border-b border-border-strong pb-2.5">
-        <h3 id="checkout-order-summary-title" className="text-md font-semibold text-text">
-          {t('orderSummary.title')}
-        </h3>
-        <span className="text-xl font-semibold text-primary-strong">
-          {formatPosCurrency(pricing.total)}
-        </span>
-      </div>
-
-      <ul aria-labelledby="checkout-order-summary-title" className="mt-3 divide-y divide-border">
+    <SplitDialogAside>
+      <DialogTitle className="text-md">{t("modal.title")}</DialogTitle>
+      <HeadlineAmount
+        label={t("orderSummary.total")}
+        value={formatPosCurrency(pricing.total)}
+        className="mb-4 mt-5"
+      />
+      <ul className="scrollbar-thin -mx-1 min-h-0 overflow-y-auto overscroll-contain px-1 text-sm text-text-secondary">
         {items.map((item) => {
           const line = getLinePricing(pricing, item.lineId);
-          const unitPrice = item.quantity > 0 ? line.grossTotal / item.quantity : 0;
           return (
-            <li
-              key={item.lineId}
-              className="grid grid-cols-[minmax(0,1fr)_auto] items-baseline gap-3 py-3 first:pt-0 last:pb-0"
-            >
-              <div className="min-w-0 flex-1">
-                <p className="text-sm font-medium leading-tight text-text">
-                  {item.product.name}
-                </p>
-                <p className="mt-1 text-2xs text-text-dim">
-                  {item.quantity} × {formatPosCurrency(unitPrice)}
-                </p>
+            <li key={item.lineId} className="grid grid-cols-[20px_minmax(0,1fr)_auto] gap-1.5 py-[7px]">
+              <span>{item.quantity}</span>
+              <span className="[overflow-wrap:anywhere]">
+                {item.product.name}
                 {line.promotionNames.length > 0 ? (
-                  <p className="mt-1 text-2xs font-medium text-success">
-                    {line.promotionNames.join(" · ")} −{formatPosCurrency(line.discountAmount)}
-                  </p>
+                  <span className="mt-0.5 block text-xs font-medium text-success">
+                    {line.promotionNames.join(" · ")}{" "}
+                    <span className="whitespace-nowrap">−{formatPosCurrency(line.discountAmount)}</span>
+                  </span>
                 ) : null}
-              </div>
-              <p className="text-xs tracking-tight text-text">
+              </span>
+              <span className="text-right">
                 {line.discountAmount > 0 ? (
-                  <span className="mr-1.5 text-text-dim line-through">{formatPosCurrency(line.grossTotal)}</span>
+                  <s className="block text-xs text-text-dim">{formatPosCurrency(line.grossTotal)}</s>
                 ) : null}
                 {formatPosCurrency(line.netTotal)}
-              </p>
+              </span>
             </li>
           );
         })}
       </ul>
-
-      {hasDiscounts ? (
-        <dl className="mt-3 grid gap-1 border-t border-border-strong pt-2.5 text-xs">
-          <div className="flex justify-between text-text-muted">
-            <dt>{t('promotions:cart.subtotal')}</dt>
-            <dd>{formatPosCurrency(pricing.subtotal)}</dd>
-          </div>
-          <div className="flex justify-between text-success">
-            <dt>{t('promotions:cart.discounts')}</dt>
-            <dd>−{formatPosCurrency(pricing.discountTotal)}</dd>
-          </div>
-        </dl>
-      ) : null}
-    </section>
+      <CartDiscounts pricing={pricing} className="mt-3 border-t border-border pt-3" />
+    </SplitDialogAside>
   );
 }
 

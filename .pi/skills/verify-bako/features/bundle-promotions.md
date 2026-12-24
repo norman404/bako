@@ -10,8 +10,8 @@ A bundle promotion charges a fixed price when the ticket holds all of its produc
 
 ## How to get to it (user POV)
 
-- Turn on **Promociones** in **Configuración → Características**.
-- Choose **Paquete a precio fijo** in **Administración → Promociones**.
+- Turn on **Promociones** in **Configuración → Funciones**.
+- Open **Administración → Promociones → Nueva** and choose **Paquete**.
 
 ## Driving it with macOS Accessibility
 
@@ -21,22 +21,21 @@ Preconditions: fresh run, doctor passes, POS visible.
   ```bash
   features on Promociones
   admin Promociones
+  bako press AXButton 'Nueva promoción'
   bako fill Nombre 'Papas y horchata'
-  bako press AXCheckBox 'Paquete a precio fijo'
+  bako press AXCheckBox Paquete
   bako fill 'Precio del paquete' 50
-  bako choose 'Productos del paquete' 'Papas fritas*'
-  bako press AXButton Agregar
-  bako choose 'Productos del paquete' 'Agua de horchata*'
-  bako press AXButton Agregar
+  bako choose Agregar 'Papas fritas'
+  bako choose Agregar 'Agua de horchata'
   bako press AXButton 'Crear promoción'
   bako wait 'Activa ahora'
   ```
 - **Sell:** One product costs $35.00; completing the pair, worth $65.00, charges $50.00.
   ```bash
-  bako press AXButton POS
+  bako press AXButton Caja
   bako press AXButton 'Agregar Papas fritas'
   open_payment
-  bako wait 'Cobrar $35.00'
+  bako wait '$35.00' --in Cobro
   bako press AXButton Cancelar
   bako press AXButton 'Agregar Agua de horchata'
   charge 50.00 1

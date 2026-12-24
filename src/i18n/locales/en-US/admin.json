@@ -1,14 +1,11 @@
 {
-  "header": {
-    "title": "Bako",
-    "pos": "POS",
-    "settingsAriaLabel": "Open settings"
-  },
   "sidebar": {
     "ariaLabel": "Administration navigation",
     "operations": "Operations",
     "catalog": "Catalog",
-    "people": "People"
+    "people": "People",
+    "pos": "Register",
+    "settings": "Settings"
   },
   "navigation": {
     "dashboard": "Overview",
@@ -18,11 +15,11 @@
     "noEntries": "No sections are available."
   },
   "dashboard": {
-    "title": "Sales analytics",
+    "title": "Overview",
     "refresh": "Refresh",
+    "empty": "There are no sales in this period",
     "error": {
-      "title": "We could not load the analytics",
-      "description": "Try changing the period or refreshing.",
+      "load": "We could not load the analytics. Change the period or refresh.",
       "invalidRange": "Select a valid date range"
     },
     "period": {
@@ -35,25 +32,24 @@
       "to": "To"
     },
     "sales": "Sales",
+    "salesOnDay": "Sales, {{day}}",
+    "salesInRange": "Sales, {{from}} to {{to}}",
     "chart": {
       "title": "Sales over time",
       "granularityAriaLabel": "View sales by day or by hour",
       "byDay": "By day",
-      "byHour": "By hour",
-      "empty": "There are no sales in this period."
+      "byHour": "By hour"
     },
     "products": {
       "title": "Top-selling products",
-      "units": "{{count}} units",
-      "empty": "No products sold."
+      "localOnly": "Local sales"
     },
     "payments": {
       "title": "Payment methods",
       "cash": "Cash",
       "card": "Card",
       "other": "Other",
-      "platform": "Paid in app",
-      "empty": "No payments recorded."
+      "platform": "Paid in app"
     }
   }
 }

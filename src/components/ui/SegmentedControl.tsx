@@ -13,9 +13,10 @@ interface SegmentedControlProps {
   onSelect: (value: string) => void;
   className?: string;
   ariaLabel?: string;
+  size?: "medium" | "large";
 }
 
-function SegmentedControl({ options, activeValue, onSelect, className, ariaLabel }: SegmentedControlProps) {
+function SegmentedControl({ options, activeValue, onSelect, className, ariaLabel, size = "medium" }: SegmentedControlProps) {
   return (
     <div
       role="group"
@@ -32,7 +33,8 @@ function SegmentedControl({ options, activeValue, onSelect, className, ariaLabel
             onClick={() => onSelect(option.value)}
             aria-pressed={isActive}
             className={cn(
-              "flex h-11 cursor-pointer whitespace-nowrap items-center justify-center gap-2 rounded-lg border px-2 text-base transition-colors duration-150",
+              size === "large" ? "h-13" : "h-11",
+              "flex cursor-pointer whitespace-nowrap items-center justify-center gap-2 rounded-lg border px-2 text-base transition-colors duration-150",
               isActive
                 ? "border-input bg-border-strong font-semibold text-text"
                 : "border-transparent font-medium text-text-secondary hover:bg-hover hover:text-text",

@@ -9,8 +9,6 @@ import { useSettingsWindowStore } from "./settings-window-store";
 
 interface SettingsWindowUpdaterResult {
   status: SettingsUpdateInfoDto;
-  isChecking: boolean;
-  isDownloading: boolean;
   checkForUpdates: () => Promise<void>;
   downloadAndInstall: () => Promise<void>;
   relaunch: () => Promise<void>;
@@ -36,8 +34,6 @@ export function useSettingsWindowUpdater(): SettingsWindowUpdaterResult {
 
   return {
     status,
-    isChecking: status.kind === SETTINGS_UPDATE_STATUS.CHECKING,
-    isDownloading: status.kind === SETTINGS_UPDATE_STATUS.DOWNLOADING,
     checkForUpdates: () => runUpdaterOperation(SETTINGS_RPC_OPERATION.CHECK_FOR_UPDATES),
     downloadAndInstall: () => runUpdaterOperation(SETTINGS_RPC_OPERATION.DOWNLOAD_UPDATE),
     relaunch: async () => {
