@@ -3,6 +3,7 @@ import { parseWeeklySchedule } from "@/lib/weekly-schedule";
 import { PROMOTION_TYPE, type Promotion, type PromotionTarget } from "./types";
 
 export type PromotionInput = Omit<Promotion, "id">;
+export type PromotionUpdateInput = Omit<PromotionInput, "isActive">;
 
 export const PROMOTION_ERROR_CODE = {
   NAME_REQUIRED: "nameRequired",
@@ -34,7 +35,7 @@ function isValidTarget(target: PromotionTarget): boolean {
   return hasProduct !== hasCategory && Number.isInteger(target.quantity) && target.quantity >= 1;
 }
 
-export function normalizePromotionInput(input: PromotionInput): PromotionInput {
+export function normalizePromotionInput(input: PromotionUpdateInput): PromotionUpdateInput {
   const isNxm = input.type === PROMOTION_TYPE.NXM;
   return {
     name: input.name.trim(),
@@ -43,7 +44,6 @@ export function normalizePromotionInput(input: PromotionInput): PromotionInput {
     payQuantity: isNxm ? input.payQuantity : null,
     bundlePrice: isNxm ? null : input.bundlePrice,
     schedule: input.schedule,
-    isActive: input.isActive,
     // An NxM counts units across all its targets, so per-target quantities only matter in bundles.
     targets: input.targets.map((target) => ({
       productId: target.productId || null,
@@ -53,7 +53,7 @@ export function normalizePromotionInput(input: PromotionInput): PromotionInput {
   };
 }
 
-export function validatePromotionInput(input: PromotionInput): PromotionErrorCode | null {
+export function validatePromotionInput(input: PromotionUpdateInput): PromotionErrorCode | null {
   if (input.name.length === 0) return PROMOTION_ERROR_CODE.NAME_REQUIRED;
   if (input.targets.length === 0) return PROMOTION_ERROR_CODE.TARGETS_REQUIRED;
   if (!input.targets.every(isValidTarget)) return PROMOTION_ERROR_CODE.TARGET_INVALID;

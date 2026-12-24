@@ -6,6 +6,7 @@ A composite product sells several catalog products together at its own price.
 
 - `composite-create` defines the included products and shows the savings.
 - `composite-sell` charges the package price and records its parts.
+- `composite-off` hides packages while **Promociones** is off.
 
 ## How to get to it (user POV)
 
@@ -44,8 +45,19 @@ Preconditions: fresh run, doctor passes, POS visible.
   bako query 'SELECT p.name,i.quantity,i.unit_price,i.parent_order_item_id IS NOT NULL FROM order_items i JOIN products p ON p.id=i.product_id ORDER BY 4,1'
   ```
 
+- **Turn Promociones off:** The package leaves the POS, its form warns about it, and other products do not offer the package switch.
+  ```bash
+  features off Promociones
+  bako wait 'Agregar Combo dulce' --gone
+  admin Productos
+  bako press AXButton 'Combo dulce*'
+  bako wait 'Sin Promociones no aparece en la caja'
+  bako press AXButton 'Taco al pastor*'
+  bako wait 'Producto compuesto (paquete)' --gone
+  ```
+
 ## Gotchas
 
-- With **Promociones** off, Bako charges the sum of the components instead of the package price.
+- A package already in the ticket stays when **Promociones** is turned off, at the sum of its components.
 - The package line keeps the $95.00 list price; the saving is stored as a promotion on the order.
 - Component options include the price. Match them with a trailing `*`.

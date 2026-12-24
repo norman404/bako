@@ -1,8 +1,30 @@
 import { describe, expect, it } from "vitest";
 
-import { resolveActiveCategoryId } from "./product-filters";
+import { PRODUCT_KIND } from "./product";
+import { filterOfferedProducts, resolveActiveCategoryId } from "./product-filters";
 
 const CATEGORIES = [{ id: "tacos" }, { id: "drinks" }];
+
+const LATTE = { id: "latte", kind: PRODUCT_KIND.STANDARD };
+const COMBO = { id: "combo", kind: PRODUCT_KIND.COMPOSITE };
+
+describe("filterOfferedProducts", () => {
+  // CASE: The menu has a latte and a combo, and the shop turns Promotions on or off.
+  // VALIDATES: The register offers combos only while Promotions is on, and always offers standard products.
+  it.each([
+    { compositesEnabled: true, offered: [LATTE, COMBO] },
+    { compositesEnabled: false, offered: [LATTE] },
+  ])("should offer the right products when compositesEnabled is $compositesEnabled", ({ compositesEnabled, offered }) => {
+    // Arrange
+    const products = [LATTE, COMBO];
+
+    // Act
+    const result = filterOfferedProducts(products, compositesEnabled);
+
+    // Assert
+    expect(result).toEqual(offered);
+  });
+});
 
 describe("resolveActiveCategoryId", () => {
   // CASE: The cashier picks a category of the current menu and is not searching.

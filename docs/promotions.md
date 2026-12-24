@@ -1,6 +1,6 @@
 # Promociones y productos compuestos
 
-Se activan en **Configuración → Funciones → Promociones** (`promotions_enabled`, apagado por defecto).
+Se activan en **Configuración → Funciones → Promociones** (`promotions_enabled`, apagado por defecto). Con la función apagada, los productos compuestos no se ofrecen en la caja ni en el formulario de productos. Los que ya existen se conservan y se pueden editar.
 
 ## Operación
 

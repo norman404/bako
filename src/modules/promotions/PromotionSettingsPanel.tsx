@@ -25,7 +25,6 @@ import { Switch } from "@/components/ui/switch";
 import { formatPosCurrency } from "@/lib/currency";
 import { useEditorForm } from "@/lib/use-editor-form";
 import { useEditorSelection } from "@/lib/use-editor-selection";
-import { isScheduleActive } from "@/lib/weekly-schedule";
 import { CategoryMark, PRODUCT_KIND, useCategories, useProducts } from "@/modules/menu";
 
 import {
@@ -38,6 +37,7 @@ import {
   type TargetKind,
 } from "./promotion-editor";
 import { PROMOTION_ERROR_CODE, PromotionError } from "./promotion-form";
+import { getPromotionStatus, PROMOTION_STATUS } from "./promotion-status";
 import { PROMOTION_TYPE, type Promotion, type PromotionType } from "./types";
 import { useArchivePromotion, usePromotions, useSavePromotion, useTogglePromotion } from "./use-promotions";
 
@@ -97,8 +97,7 @@ export function PromotionSettingsPanel() {
 
 function PromotionSummary({ promotion, now }: { promotion: Promotion; now: Date }) {
   const { t } = useTranslation("promotions");
-  const isRunning = promotion.isActive && isScheduleActive(promotion.schedule, now);
-  const status = isRunning ? "status.runningNow" : promotion.isActive ? "status.scheduled" : "status.paused";
+  const status = getPromotionStatus(promotion, now);
 
   return (
     <span className="flex flex-wrap gap-x-2.5">
@@ -107,7 +106,7 @@ function PromotionSummary({ promotion, now }: { promotion: Promotion; now: Date 
           ? t("summary.nxm", { buy: promotion.buyQuantity, pay: promotion.payQuantity })
           : t("summary.bundle", { price: formatPosCurrency(promotion.bundlePrice ?? 0) })}
       </span>{" "}
-      <span className={isRunning ? "text-success" : undefined}>{t(status)}</span>
+      <span className={status === PROMOTION_STATUS.RUNNING_NOW ? "text-success" : undefined}>{t(`status.${status}`)}</span>
     </span>
   );
 }
@@ -193,12 +192,14 @@ function PromotionEditor({ promotion, onDone }: PromotionEditorProps) {
         ) : (
           <NxmFields form={form} payError={errorOf("pay")} onChange={patch} />
         )}
-        <SwitchRow
-          id="promotion-active"
-          label={t("activeLabel")}
-          checked={form.isActive}
-          onCheckedChange={(isActive) => patch({ isActive })}
-        />
+        {promotion ? null : (
+          <SwitchRow
+            id="promotion-active"
+            label={t("activeLabel")}
+            checked={form.isActive}
+            onCheckedChange={(isActive) => patch({ isActive })}
+          />
+        )}
       </FormCard>
 
       <TargetFields

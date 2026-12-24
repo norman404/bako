@@ -25,7 +25,7 @@ import { useFeatureFlagsStore } from "@/modules/feature-flags";
 import type { Category } from "../category";
 import { emptyProductForm, parseProductForm, productToForm } from "../lib/product-form";
 import { translateMenuError } from "../lib/translate-menu-error";
-import type { Product } from "../product";
+import { PRODUCT_KIND, type Product } from "../product";
 import { sortProductsForMenu } from "../product-order";
 import { useCategories } from "../use-categories";
 import { useMenus } from "../use-menus";
@@ -121,6 +121,7 @@ function ProductEditor({ product, products, categories, onDone }: ProductEditorP
   const { t } = useTranslation(["catalog", "errors"]);
   const categoriesEnabled = useFeatureFlagsStore((state) => state.flags.categories_enabled ?? false);
   const multipleMenusEnabled = useFeatureFlagsStore((state) => state.flags.multiple_menus_enabled ?? false);
+  const promotionsEnabled = useFeatureFlagsStore((state) => state.flags.promotions_enabled ?? false);
   const { data: menus = [] } = useMenus();
   const createProduct = useCreateProduct();
   const updateProduct = useUpdateProduct();
@@ -139,6 +140,7 @@ function ProductEditor({ product, products, categories, onDone }: ProductEditorP
   });
 
   const hasCategories = categories.length > 0;
+  const canBeComposite = promotionsEnabled || product?.kind === PRODUCT_KIND.COMPOSITE;
   const isOutOfMenus = menus.length > 0 && form.menuIds.length === 0;
 
   return (
@@ -275,12 +277,17 @@ function ProductEditor({ product, products, categories, onDone }: ProductEditorP
           checked={form.isPopular}
           onCheckedChange={(isPopular) => patch({ isPopular })}
         />
-        <SwitchRow
-          id="product-composite"
-          label={t("products.composite")}
-          checked={form.isComposite}
-          onCheckedChange={(isComposite) => patch({ isComposite })}
-        />
+        {canBeComposite ? (
+          <SwitchRow
+            id="product-composite"
+            label={t("products.composite")}
+            checked={form.isComposite}
+            onCheckedChange={(isComposite) => patch({ isComposite })}
+          />
+        ) : null}
+        {form.isComposite && !promotionsEnabled ? (
+          <p className="pb-1 text-sm text-warning">{t("products.compositeWithoutPromotions")}</p>
+        ) : null}
       </FormCard>
 
       {form.isComposite ? (
