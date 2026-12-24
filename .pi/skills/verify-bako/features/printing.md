@@ -32,7 +32,7 @@ Preconditions: fresh run, doctor passes, POS visible.
   ```bash
   bako press AXButton 'Caja*' --in "$CFG"
   bako press AXButton Probar --in "$CFG"
-  bako printed 'Printer connection OK'
+  bako printed 'Conexión correcta'
   bako fill 'Texto de la comanda' 'COCINA CENTRAL' --in "$CFG"
   bako press AXButton 'Guardar texto de la comanda' --in "$CFG"
   bako wait 'Texto de la comanda guardado'
@@ -54,6 +54,8 @@ Preconditions: fresh run, doctor passes, POS visible.
 
 ## Gotchas
 
+- **Impresoras** is listed while **Ticket de venta** or **Comandas** is on.
+- Printed text follows the language of the app: `Nombre`, `Pago: Efectivo`, `Cambio`.
 - `bako printer` starts a loopback TCP sink owned by the run. Never use the address of a real printer.
 - The sink proves text and line breaks, not paper width, cut, or characters as a printer renders them.
 - USB and label printers cannot be verified here.
