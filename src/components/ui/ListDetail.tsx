@@ -42,10 +42,11 @@ interface ListPaneProps {
   search?: ReactNode;
   query: QueryStatus;
   empty: { icon: LucideIcon; message: string } | null;
+  footer?: ReactNode;
   children: ReactNode;
 }
 
-function ListPane({ title, action, search, query, empty, children }: ListPaneProps) {
+function ListPane({ title, action, search, query, empty, footer, children }: ListPaneProps) {
   return (
     <section aria-label={title} className="flex min-h-0 min-w-0 flex-col">
       <PaneHeader title={title}>{action}</PaneHeader>
@@ -53,6 +54,7 @@ function ListPane({ title, action, search, query, empty, children }: ListPanePro
       <ListPaneBody query={query} empty={empty}>
         {children}
       </ListPaneBody>
+      {footer ? <footer className="shrink-0 px-4 pb-4 pt-3 wide:px-5">{footer}</footer> : null}
     </section>
   );
 }
@@ -62,7 +64,7 @@ function ListPaneBody({ query, empty, children }: Pick<ListPaneProps, "query" | 
 
   if (query.isPending) {
     return (
-      <div role="status" aria-label={t("loading")} className="grid gap-2 px-3 pt-1.5">
+      <div role="status" aria-label={t("loading")} className="grid flex-1 content-start gap-2 px-3 pt-1.5">
         {Array.from({ length: SKELETON_ROWS }, (_, row) => (
           <span key={row} className="h-15 animate-pulse rounded-lg bg-tile motion-reduce:animate-none" />
         ))}

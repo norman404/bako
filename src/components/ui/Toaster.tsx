@@ -16,6 +16,7 @@ function Toaster() {
       theme="dark"
       closeButton
       position="bottom-center"
+      offset={{ bottom: "var(--toaster-bottom, 24px)" }}
       style={TOASTER_STYLE}
       toastOptions={{
         classNames: {
