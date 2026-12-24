@@ -76,7 +76,7 @@ test ! -e "$RUN/scratch"
 
 - Do not edit files of the checkout while a run is alive. The development server reloads the page and can lose the state of the journey.
 - If Bako exposes no windows, the desktop session is probably locked. Ask the user to unlock it; do not disable the lock.
-- Keystrokes go to the run's process, so the user can keep working in other apps. Clicking inside the run's windows breaks the journey.
+- Keystrokes go to the run's process, so the user can keep working in other apps, except during `pick`: it brings Bako to the front, because macOS ignores the path shortcut of a panel whose app is behind another one. Clicking inside the run's windows breaks the journey.
 - Do not type in date fields: a WebKit crash can leave Bako on its splash screen. Time fields work.
 
 ## Helpers
