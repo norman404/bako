@@ -65,7 +65,7 @@ export function CashMovementsDialog({
     if (!isFormValid || parsedAmount === null || !shiftId) return;
     if (editingId) {
       updateMutation.mutate(
-        { id: editingId, shiftId, input: { amount: parsedAmount, reason: reason.trim() } },
+        { id: editingId, shiftId, input: { type, amount: parsedAmount, reason: reason.trim() } },
         {
           onSuccess: () => {
             toast.success(t("cashMovementSaved"));

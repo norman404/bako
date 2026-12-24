@@ -6,7 +6,7 @@ During a shift the cashier records money that enters or leaves the register with
 
 - `movement-add` records cash in or out.
 - `movement-delete` removes a record.
-- `movement-edit` corrects it.
+- `movement-edit` corrects its type, amount or reason.
 - `movement-expected` changes the cash expected at closing.
 
 ## How to get to it (user POV)
@@ -30,13 +30,14 @@ Preconditions: fresh run, doctor passes, POS visible.
   bako wait 'Movimiento eliminado'
   bako query 'SELECT count(*) FROM cash_movements'
   ```
-- **Add and edit:** The query returns `expense|7000|Hielo`.
+- **Add and edit:** A movement recorded as cash in by mistake becomes cash out. The query returns `expense|7000|Hielo`.
   ```bash
-  bako press AXCheckBox SALIDA
+  bako press AXCheckBox ENTRADA
   bako fill Monto 80
   bako fill Motivo Hielo
   bako press AXButton Agregar --in 'Movimientos de caja'
   bako press AXButton 'Editar movimiento'
+  bako press AXCheckBox SALIDA
   bako fill Monto 70
   bako press AXButton Guardar
   bako wait 'Editar movimiento'
