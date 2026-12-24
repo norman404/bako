@@ -113,6 +113,10 @@
     }
   }
 
+  :root:has([data-settings-section="printers"]) {
+    --toaster-bottom: 92px;
+  }
+
   html {
     background-color: var(--color-surface);
   }

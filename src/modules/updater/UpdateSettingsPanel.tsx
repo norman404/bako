@@ -1,66 +1,33 @@
+import { LoaderCircle } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { toast } from "sonner";
-import { Download, RefreshCw, RotateCw, Search } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
+import { ActionRow, FormCard, FormSection } from "@/components/ui/EditorFields";
+import { FieldError } from "@/components/ui/FieldError";
 import { APP_VERSION } from "@/lib/app-version";
-import {
-  SETTINGS_UPDATE_STATUS,
-  useSettingsWindowUpdater,
-  type SettingsUpdateInfoDto,
-} from "@/modules/settings/settings-window-entry";
-
-function StatusMessage({ status }: { status: SettingsUpdateInfoDto }) {
-  const { t } = useTranslation("updater");
-
-  switch (status.kind) {
-    case SETTINGS_UPDATE_STATUS.IDLE:
-      return <span className="text-sm text-text-muted">{t("panel.upToDate")}</span>;
-    case SETTINGS_UPDATE_STATUS.CHECKING:
-      return (
-        <span className="flex items-center gap-2 text-sm text-text-muted">
-          <RotateCw className="h-3.5 w-3.5 animate-spin" />
-          {t("panel.checking")}
-        </span>
-      );
-    case SETTINGS_UPDATE_STATUS.AVAILABLE:
-      return (
-        <span className="text-sm font-medium text-primary-strong">
-          {t("panel.updateAvailable", { version: status.version })}
-        </span>
-      );
-    case SETTINGS_UPDATE_STATUS.DOWNLOADING:
-      return (
-        <div className="w-full max-w-xs">
-          <div className="mb-1 flex items-center justify-between text-xs">
-            <span className="text-text-muted">{t("panel.downloading")}</span>
-            <span className="font-medium text-text">{status.progress.percentage}%</span>
-          </div>
-          <div className="h-1.5 w-full overflow-hidden rounded-full bg-border">
-            <div
-              className="h-full rounded-full bg-primary transition-all duration-200"
-              style={{ width: `${status.progress.percentage}%` }}
-            />
-          </div>
-        </div>
-      );
-    case SETTINGS_UPDATE_STATUS.READY_TO_INSTALL:
-      return (
-        <span className="text-sm font-medium text-success">
-          {t("panel.readyToRestart")}
-        </span>
-      );
-    case SETTINGS_UPDATE_STATUS.ERROR:
-      return <span className="text-sm text-danger">{t("panel.genericError")}</span>;
-  }
-}
+import { SETTINGS_UPDATE_STATUS, useSettingsWindowUpdater } from "@/modules/settings/settings-window-entry";
 
 export function UpdateSettingsPanel() {
   const { t } = useTranslation("updater");
-  const updater = useSettingsWindowUpdater();
-  const status = updater.status;
 
-  async function runUpdaterAction(action: () => Promise<void>) {
+  return (
+    <FormSection as="h2" title={t("panel.title")}>
+      <FormCard>
+        <ActionRow label={t("panel.currentVersionLabel")}>
+          <span className="font-medium text-text-muted">{APP_VERSION}</span>
+        </ActionRow>
+        <UpdateStatusRow />
+      </FormCard>
+    </FormSection>
+  );
+}
+
+function UpdateStatusRow() {
+  const { t } = useTranslation("updater");
+  const { status, checkForUpdates, downloadAndInstall, relaunch } = useSettingsWindowUpdater();
+
+  async function run(action: () => Promise<void>) {
     try {
       await action();
     } catch {
@@ -68,77 +35,68 @@ export function UpdateSettingsPanel() {
     }
   }
 
-  return (
-    <div className="rounded-card border border-border bg-surface-raised p-4">
-      <div className="flex items-start gap-3">
-        <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-card border border-primary/20 bg-primary/10 text-primary">
-          <Download className="h-4 w-4" aria-hidden="true" />
+  switch (status.kind) {
+    case SETTINGS_UPDATE_STATUS.IDLE:
+      return (
+        <ActionRow label={t("panel.upToDate")}>
+          <Button variant="secondary" size="medium" onClick={() => void run(checkForUpdates)}>
+            {t("panel.checkButton")}
+          </Button>
+        </ActionRow>
+      );
+    case SETTINGS_UPDATE_STATUS.CHECKING:
+      return (
+        <ActionRow label={t("panel.checking")}>
+          <Button variant="secondary" size="medium" disabled>
+            <LoaderCircle className="size-[18px] animate-spin" aria-hidden="true" />
+            {t("panel.checkButton")}
+          </Button>
+        </ActionRow>
+      );
+    case SETTINGS_UPDATE_STATUS.AVAILABLE:
+      return (
+        <ActionRow label={t("panel.updateAvailable", { version: status.version })}>
+          <Button size="medium" onClick={() => void run(downloadAndInstall)}>
+            {t("panel.downloadAndInstall")}
+          </Button>
+        </ActionRow>
+      );
+    case SETTINGS_UPDATE_STATUS.DOWNLOADING:
+      return (
+        <div className="pb-3">
+          <ActionRow label={t("panel.downloading")}>
+            <span className="font-semibold">{status.progress.percentage}%</span>
+          </ActionRow>
+          <div
+            role="progressbar"
+            aria-label={t("panel.downloading")}
+            aria-valuemin={0}
+            aria-valuemax={100}
+            aria-valuenow={status.progress.percentage}
+            className="h-1.5 overflow-hidden rounded-full bg-pane"
+          >
+            <div
+              className="h-full rounded-full bg-primary transition-[width] duration-200"
+              style={{ width: `${status.progress.percentage}%` }}
+            />
+          </div>
         </div>
-        <div className="min-w-0">
-          <h3 className="text-sm font-medium text-text">{t("panel.title")}</h3>
-          <p className="mt-1 text-xs text-text-dim">{t("panel.manualDescription")}</p>
-        </div>
-      </div>
-
-      <div className="mt-3 flex items-center justify-between gap-4 border-t border-border py-3">
-        <span className="text-sm font-medium text-text">
-          {t("panel.currentVersionLabel")}
-        </span>
-        <span className="text-xs text-text-muted">{APP_VERSION}</span>
-      </div>
-
-      <div className="flex items-center justify-between gap-4 border-t border-border py-3">
-        <StatusMessage status={status} />
-
-        <div className="flex items-center gap-2">
-          {status.kind === SETTINGS_UPDATE_STATUS.IDLE ||
-          status.kind === SETTINGS_UPDATE_STATUS.ERROR ? (
-            <Button
-              variant="outline"
-              size="small"
-              onClick={() => void runUpdaterAction(updater.checkForUpdates)}
-              disabled={updater.isChecking}
-            >
-              <Search className="h-3.5 w-3.5" />
-              {t("panel.checkButton")}
-            </Button>
-          ) : null}
-
-          {status.kind === SETTINGS_UPDATE_STATUS.AVAILABLE ? (
-            <Button
-              variant="default"
-              size="small"
-              onClick={() => void runUpdaterAction(updater.downloadAndInstall)}
-              disabled={updater.isDownloading}
-            >
-              <Download className="h-3.5 w-3.5" />
-              {t("panel.downloadAndInstall")}
-            </Button>
-          ) : null}
-
-          {status.kind === SETTINGS_UPDATE_STATUS.READY_TO_INSTALL ? (
-            <Button
-              variant="default"
-              size="small"
-              onClick={() => void runUpdaterAction(updater.relaunch)}
-            >
-              <RefreshCw className="h-3.5 w-3.5" />
-              {t("panel.restart")}
-            </Button>
-          ) : null}
-
-          {status.kind === SETTINGS_UPDATE_STATUS.ERROR ? (
-            <Button
-              variant="outline"
-              size="small"
-              onClick={() => void runUpdaterAction(updater.checkForUpdates)}
-            >
-              <RotateCw className="h-3.5 w-3.5" />
-              {t("panel.tryAgain")}
-            </Button>
-          ) : null}
-        </div>
-      </div>
-    </div>
-  );
+      );
+    case SETTINGS_UPDATE_STATUS.READY_TO_INSTALL:
+      return (
+        <ActionRow label={t("panel.readyToRestart", { version: status.version })}>
+          <Button size="medium" onClick={() => void run(relaunch)}>
+            {t("panel.restart")}
+          </Button>
+        </ActionRow>
+      );
+    case SETTINGS_UPDATE_STATUS.ERROR:
+      return (
+        <ActionRow label={<FieldError message={t("panel.genericError")} />}>
+          <Button variant="secondary" size="medium" onClick={() => void run(checkForUpdates)}>
+            {t("panel.tryAgain")}
+          </Button>
+        </ActionRow>
+      );
+  }
 }

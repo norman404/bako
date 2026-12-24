@@ -4,9 +4,10 @@ import { useTranslation } from "react-i18next";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogTitle } from "@/components/ui/dialog";
 import { Notice } from "@/components/ui/Notice";
-import { describeShiftPeriod } from "../lib/shift-dates";
+import { describeShiftDay, describeShiftHours } from "../lib/shift-dates";
 import type { ShiftReport } from "../shift";
 import { useShiftReport } from "../use-shift-reports";
+import { SalesList, SalesTotal } from "./SalesList";
 import { ShiftReportView } from "./ShiftReportView";
 
 interface ShiftReportModalProps {
@@ -38,7 +39,14 @@ export function ShiftReportModal({ shiftId, open, onClose }: ShiftReportModalPro
         </header>
         <div className="scrollbar-thin min-h-0 overflow-y-auto overscroll-contain px-5 pb-6 pt-1 wide:px-6">
           {report ? (
-            <ShiftReportView report={report} />
+            <>
+              <ShiftReportView report={report} />
+              <section className="mt-6 grid gap-3">
+                <h3 className="text-base font-semibold">{t("salesList")}</h3>
+                <SalesList orders={report.orders} />
+                {report.orders.length > 0 ? <SalesTotal orders={report.orders} /> : null}
+              </section>
+            </>
           ) : isError ? (
             <div className="grid justify-items-start gap-3">
               <Notice icon={CircleAlert} tone="danger" className="w-full">
@@ -65,7 +73,10 @@ function ShiftPeriodLine({ report }: { report: ShiftReport }) {
   if (!report.closedAt) return null;
   return (
     <p className="text-xs text-text-dim">
-      {t("reportPeriod", { ...describeShiftPeriod(report.openedAt, report.closedAt, i18n.language) })}
+      {t("reportPeriod", {
+        ...describeShiftDay(report.openedAt, new Date(), i18n.language),
+        ...describeShiftHours(report.openedAt, report.closedAt, i18n.language),
+      })}
     </p>
   );
 }

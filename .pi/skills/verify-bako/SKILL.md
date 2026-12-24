@@ -82,7 +82,7 @@ test ! -e "$RUN/scratch"
 ## Helpers
 
 - `scripts/bako-verify` is the executable entry point. Run it without arguments to list its commands.
-- `scripts/recipes.sh` defines `V`, `CFG` (the Settings window), `bako`, `await_ready` and the steps the recipes share: `settings TAB`, `features on|off NAME…`, `admin TAB`, `open_shift CASH`, `open_payment`, `collect TOTAL ORDER`, `charge TOTAL ORDER`, `add_printer NAME ROLE ADDRESS` and `assign_comanda CATEGORY PRINTER`.
+- `scripts/recipes.sh` defines `V`, `CFG` (the Settings window), `bako`, `await_ready` and the steps the recipes share: `settings TAB`, `features on|off NAME…`, `admin SECTION`, `open_shift CASH`, `open_payment`, `collect TOTAL ORDER`, `charge TOTAL ORDER`, `add_printer NAME ROLE ADDRESS` and `assign_comanda CATEGORY PRINTER`.
 - `scripts/bako-ax.swift` is compiled by `start` into the run's scratch directory. Do not point it at another app or a Bako process that the harness did not start.
 
 Use `/skill:maintain-verification-skill` when a feature changes an entry point, an accessible name, or a fixture the map depends on.

@@ -10,7 +10,7 @@ The operator can save a copy of the database and later replace all current data 
 
 ## How to get to it (user POV)
 
-- Open **Configuración → Sistema** and choose **Descargar copia** or **Restaurar base de datos**.
+- Open **Configuración → Sistema** and choose **Descargar copia** or **Restaurar**.
 
 ## Driving it with macOS Accessibility
 
@@ -36,8 +36,8 @@ Preconditions: fresh run, doctor passes, POS visible.
   settings Sistema
   bako press AXButton 'Restaurar base de datos' --in "$CFG"
   bako pick "$RUN/export.sqlite"
-  bako wait 'Bako se reiniciará'
-  bako press AXButton 'Restaurar base de datos' --in 'Restaurar base de datos'
+  bako wait 'después se reinicia'
+  bako press AXButton Restaurar --in '¿Restaurar base de datos?'
   sleep 5
   bako restart
   await_ready

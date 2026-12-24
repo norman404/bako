@@ -11,7 +11,7 @@ The operator opens native Settings from either workspace, reads the database loc
 
 ## How to get to it (user POV)
 
-- Choose **Configuración** in the POS sidebar, or the gear with that name in the Administration header.
+- Choose **Configuración** in the POS sidebar, or in the Administration sidebar.
 - Choose **Sistema**.
 
 ## Driving it with macOS Accessibility
@@ -27,13 +27,12 @@ Preconditions: fresh run, doctor passes, POS visible.
   ```bash
   bako press AXButton 'Descargar copia' --in "$CFG"
   bako press AXButton Cancel
-  bako wait 'Procesando base de datos' --gone
   bako press AXButton 'Descargar copia' --in "$CFG"
   bako press AXButton Cancel
   ```
 - **Look for updates:** Verification runs have no update endpoint, so Bako reports the failure and stays usable.
   ```bash
-  bako press AXButton 'Buscar actualizaciones ahora' --in "$CFG"
+  bako press AXButton 'Buscar actualizaciones' --in "$CFG"
   bako wait 'No pudimos buscar actualizaciones' --in "$CFG"
   bako close "$CFG"
   ```
@@ -42,7 +41,7 @@ Preconditions: fresh run, doctor passes, POS visible.
   admin Resumen
   settings Sistema
   bako close "$CFG"
-  bako press AXButton POS
+  bako press AXButton Caja
   ```
 
 ## Gotchas

@@ -11,7 +11,7 @@ With shifts on, every sale belongs to an open shift, and closing it compares the
 
 ## How to get to it (user POV)
 
-- Turn on **Sistema de turnos** in **Configuración → Características**.
+- Turn on **Sistema de turnos** in **Configuración → Funciones**.
 - Choose **Abrir turno** in the POS sidebar. It becomes **Turno activo**, which closes the shift.
 - Open **Administración → Turnos** for the history.
 
@@ -44,7 +44,7 @@ Preconditions: fresh run, doctor passes, POS visible.
 - **Read the history:** The closed shift shows one order and its total.
   ```bash
   admin Turnos
-  bako wait '1 Órdenes'
+  bako wait '1 orden'
   bako wait '$45.00'
   ```
 

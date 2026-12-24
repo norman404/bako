@@ -9,7 +9,7 @@ An administrator can correct the quantities or payment of a saved sale, or void 
 
 ## How to get to it (user POV)
 
-- Open **Administración → Turnos**, choose the shift and then the sale.
+- Open **Administración → Turnos**, choose the shift, then **Ventas** and the sale.
 
 ## Driving it with macOS Accessibility
 
@@ -26,6 +26,7 @@ Preconditions: fresh run, doctor passes, POS visible.
   ```bash
   admin Turnos
   bako press AXButton '*Turno activo*'
+  bako press AXCheckBox 'Ventas*'
   bako press AXButton '#1*'
   bako press AXButton Editar --in 'Acciones del pedido'
   bako press AXButton 'Aumentar Taco al pastor'
@@ -40,11 +41,11 @@ Preconditions: fresh run, doctor passes, POS visible.
   ```bash
   bako press AXButton 'Anular pedido' --in 'Acciones del pedido'
   bako press AXButton 'Anular pedido' --in '¿Anular pedido #1?'
-  bako wait 'Efectivo Anulado'
+  bako wait Anulado
   bako query 'SELECT total,voided_at IS NOT NULL FROM orders'
   ```
 
 ## Gotchas
 
-- The order row joins number, total, time and payment. Match it with `#1*`.
-- After saving an edit the sale stays selected and its actions remain visible.
+- The order row joins number, time, name, products, payment and total. Match it with `#1*`.
+- After saving an edit the sale stays open and its actions remain visible.

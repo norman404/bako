@@ -20,15 +20,15 @@ Preconditions: fresh run, doctor passes, POS visible.
 - **Currency and order:** The query returns `es-MX|USD|ascending`.
   ```bash
   settings General
-  bako choose Moneda 'USD*' --in "$CFG"
+  bako choose Moneda 'Dólar*' --in "$CFG"
   bako wait 'Configuración regional actualizada'
-  bako choose 'Orden de turnos y ventas' 'Ascendente*' --in "$CFG"
+  bako choose 'Orden de turnos y ventas' 'Más antiguo*' --in "$CFG"
   bako query 'SELECT locale,currency,shift_list_order FROM system_settings'
   ```
 - **Language:** Settings and the POS switch to English without restarting.
   ```bash
-  bako choose 'Idioma / Región (Locale)' 'English*' --in "$CFG"
-  bako wait 'Language / Region (Locale)' --in 'Bako — Settings'
+  bako choose Idioma 'English*' --in "$CFG"
+  bako wait 'Language' --in 'Bako — Settings'
   bako wait 'Add Taco al pastor' --in Bako
   bako close 'Bako — Settings'
   ```
@@ -41,7 +41,7 @@ Preconditions: fresh run, doctor passes, POS visible.
   ```
 - **Return to Spanish:** The doctor passes again.
   ```bash
-  bako choose 'Language / Region (Locale)' 'Español (México)*' --in 'Bako — Settings'
+  bako choose Language 'Español (México)*' --in 'Bako — Settings'
   bako close "$CFG"
   bako doctor
   ```

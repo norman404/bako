@@ -10,27 +10,27 @@ The operator turns optional areas of Bako on or off, and the POS and Administrat
 
 ## How to get to it (user POV)
 
-- Open **Configuración → Características**.
+- Open **Configuración → Funciones**.
 
 ## Driving it with macOS Accessibility
 
 Preconditions: fresh run, doctor passes, POS visible.
 
-- **Turn on:** Category buttons, the shift button and the new administration tabs appear without restarting.
+- **Turn on:** Category buttons, the shift button and the new administration sections appear without restarting.
   ```bash
   features on Categorías 'Múltiples menús' 'Opciones de producto' Promociones 'Sistema de turnos' Comandas 'Ticket de venta'
   bako wait 'Bebidas'
   bako wait 'Abrir turno'
   admin Promociones
   bako wait 'Nueva promoción'
-  bako press AXButton POS
+  bako press AXButton Caja
   ```
 - **Restart:** All seven features are still on.
   ```bash
   bako restart
   await_ready
   bako wait 'Abrir turno'
-  settings Características
+  settings Funciones
   bako wait '7 de 7 activas' --in "$CFG"
   bako close "$CFG"
   ```

@@ -3,6 +3,7 @@ import { Minus, Plus } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 interface StepperProps {
+  id?: string;
   value: number;
   min?: number;
   max?: number;
@@ -18,6 +19,7 @@ const STEP_CLASS_NAME =
   "grid size-11 cursor-pointer place-items-center rounded-control text-text-muted transition-colors duration-150 hover:bg-border-strong hover:text-text disabled:pointer-events-none disabled:opacity-40";
 
 function Stepper({
+  id,
   value,
   min = -Infinity,
   max = Infinity,
@@ -36,6 +38,7 @@ function Stepper({
       )}
     >
       <button
+        id={id}
         type="button"
         className={STEP_CLASS_NAME}
         aria-label={decreaseLabel}
