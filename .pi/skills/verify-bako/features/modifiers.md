@@ -1,0 +1,57 @@
+# Product options
+
+Modifier groups let the cashier choose variants and extras, and paid options raise the price of the line.
+
+## Sub-features
+
+- `modifier-create` defines a required group with free and paid options.
+- `modifier-assign` attaches it to a product.
+- `modifier-sell` asks for the choice and charges the extra.
+
+## How to get to it (user POV)
+
+- Turn on **Opciones de producto** in **Configuración → Características**.
+- Maintain groups in **Administración → Grupos de modificadores**.
+- Choose a product with options in the POS.
+
+## Driving it with macOS Accessibility
+
+Preconditions: fresh run, doctor passes, POS visible.
+
+- **Create:** The query returns `Salsa|1|Roja|0` and `Salsa|1|Queso extra|1500`.
+  ```bash
+  features on 'Opciones de producto'
+  admin 'Grupos de modificadores'
+  bako fill NOMBRE Salsa
+  bako press AXCheckBox REQUERIDO
+  bako press AXButton 'Agregar opción'
+  bako fill 'Nombre de la opción' Roja
+  bako press AXButton 'Agregar opción'
+  bako fill 'Nombre de la opción' 'Queso extra' --nth 2
+  bako fill 'Precio adicional' 15 --nth 2
+  bako press AXButton 'CREAR GRUPO'
+  bako query 'SELECT g.name,g.required,o.name,o.price_delta FROM modifier_groups g JOIN modifier_options o ON o.group_id=g.id ORDER BY o.sort_order'
+  ```
+- **Assign:** The assignment saves at once and the query returns `taco-asada`.
+  ```bash
+  bako press AXButton 'Salsa*'
+  bako press AXCheckBox 'Taco de asada'
+  bako query 'SELECT product_id FROM product_modifier_groups'
+  ```
+- **Sell:** The dialog offers both options and the $50.00 product is charged at $65.00.
+  ```bash
+  bako press AXButton POS
+  bako press AXButton 'Agregar Taco de asada'
+  bako press AXRadioButton 'Queso extra*' --in 'Taco de asada'
+  bako press AXButton Agregar --in 'Taco de asada'
+  charge 65.00 1
+  ```
+- **Prove persistence:** Expect `6500|Salsa|Queso extra|1500`.
+  ```bash
+  bako query 'SELECT o.total,m.group_name,m.option_name,m.price_delta FROM orders o JOIN order_items i ON i.order_id=o.id JOIN order_item_modifiers m ON m.order_item_id=i.id'
+  ```
+
+## Gotchas
+
+- The options dialog is named after the product.
+- A product without options goes straight to the ticket.

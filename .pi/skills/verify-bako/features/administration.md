@@ -1,29 +1,59 @@
-# Administration
+# Administration and sales statistics
 
-The POS operator can open a separate workspace for sales statistics and return to the cash register without closing the application.
+The operator opens a separate workspace for sales statistics and returns to the cash register without closing Bako.
 
 ## Sub-features
 
 - `admin-open` switches from the POS to the dashboard.
-- `admin-refresh` refreshes sales statistics for the current period.
+- `admin-empty` shows a period without sales.
+- `admin-sales` adds up the sales of the period.
+- `admin-period` changes the period.
 - `admin-return` switches back to the POS.
 
 ## How to get to it (user POV)
 
-- Choose **Administración** in the POS header. The dashboard is the default view.
-- Choose **Actualizar** in the sales statistics view.
-- Choose **POS** in the Administration header to return to the catalog.
+- Choose **Administración** in the POS header. **Resumen** is the default view.
+- Choose **Hoy**, **Semana** or **Mes**, and **Actualizar** to refresh.
+- Choose **POS** to return to the catalog.
 
 ## Driving it with macOS Accessibility
 
-Preconditions: doctor passes, POS is visible and no payment dialog is open. Use the freshly seeded run for the empty sales case.
+Preconditions: fresh run, doctor passes, POS visible.
 
-- **Enter:** Run `"$V" press "$RUN" AXButton 'ADMINISTRACIÓN' | tee "$RUN/admin-open.txt"`, then `"$V" snapshot "$RUN" | tee "$RUN/admin-dashboard.ax.txt"`. Expect `Estadísticas de ventas`, the `Resumen` tab and the `POS` button.
-- **Refresh:** Run `"$V" press "$RUN" AXButton ACTUALIZAR | tee "$RUN/admin-refresh.txt"`. Wait for the dashboard to finish loading and run `"$V" snapshot "$RUN" | tee "$RUN/admin-refreshed.ax.txt"`. On the clean database, the dashboard shows no sales in the period, not an error.
-- **Return:** Run `"$V" press "$RUN" AXButton POS | tee "$RUN/admin-return.txt"` and `"$V" doctor "$RUN" | tee "$RUN/admin-returned.txt"`. The seeded POS catalog is visible again.
+- **Open without sales:** The dashboard opens on **Semana**, and `ACTUALIZAR` shows no sales, not an error.
+  ```bash
+  bako press AXButton ADMINISTRACIÓN
+  bako wait 'Estadísticas de ventas'
+  bako press AXButton ACTUALIZAR
+  bako wait 'No hay ventas en este periodo.'
+  bako press AXButton POS
+  ```
+- **Sell by cash and card:** Two sales are saved.
+  ```bash
+  bako press AXButton 'Agregar Taco al pastor'
+  charge 45.00 1
+  bako press AXButton 'Agregar Taco de asada'
+  open_payment
+  bako press AXCheckBox TARJETA
+  collect 50.00 2
+  ```
+- **Read the statistics:** Sales add up to $95.00, split by payment method and by product.
+  ```bash
+  bako press AXButton ADMINISTRACIÓN
+  bako press AXCheckBox Hoy
+  bako wait '$95.00' --in Resumen
+  bako wait '$45.00 · 47%' --in Resumen
+  bako wait '$50.00 · 53%' --in Resumen
+  bako snapshot --in Resumen
+  ```
+- **Return:** The seeded catalog is visible again.
+  ```bash
+  bako press AXButton POS
+  bako doctor
+  ```
 
 ## Gotchas
 
-- Default `Hoy` is local time. Fresh data gives a deterministic no-sales state regardless of date; an existing sale may legitimately show totals.
-- While Administration is visible, doctor won't find the POS product. Use an AX snapshot to inspect, then return through the POS button.
-- This journey does not verify reports for a closed shift or other tabs.
+- Do not type dates in **Personalizado**: it can crash the page and leave Bako on its splash screen with the database locked. Use `bako restart` to recover.
+- **Productos más vendidos** leaves delivery orders out by design.
+- While Administration is visible, the doctor does not find the POS catalog.
