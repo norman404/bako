@@ -13,7 +13,6 @@ export const FEATURES_SECTION: ModuleNavigationEntry = {
   group: NAVIGATION_GROUP.FEATURES,
   order: 10,
   labelKey: "settings:sections.features",
-  descriptionKey: "settings:sections.featuresDesc",
   icon: Flag,
   Component: FeatureFlagsPanel,
 };

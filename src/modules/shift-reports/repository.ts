@@ -738,6 +738,7 @@ export const shiftDrizzleRepository: ShiftRepository = {
     return ResultAsync.fromPromise(
       (async () => {
         const set: Record<string, unknown> = {};
+        if (input.type !== undefined) set.type = input.type;
         if (input.amount !== undefined) set.amount = input.amount;
         if (input.reason !== undefined) set.reason = input.reason;
 

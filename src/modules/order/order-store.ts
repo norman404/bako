@@ -14,6 +14,7 @@ import {
 
 interface OrderStore {
   currentOrder: CartItem[];
+  activeLineId: string | null;
   orderName: string;
   channel: OrderChannel;
   deliveryReference: string;
@@ -25,11 +26,28 @@ interface OrderStore {
   incrementItemQuantity: (lineId: string) => void;
   decrementItemQuantity: (lineId: string) => void;
   removeItem: (lineId: string) => void;
+  toggleLine: (lineId: string) => void;
   clearOrder: () => void;
+}
+
+type CartState = Pick<OrderStore, "currentOrder" | "activeLineId">;
+
+function withAddedUnits(previous: CartItem[], next: CartItem[]): CartState {
+  const quantityByLine = new Map(previous.map((item) => [item.lineId, item.quantity]));
+  let activeLineId: string | null = null;
+  for (const item of next) {
+    if (item.quantity > (quantityByLine.get(item.lineId) ?? 0)) activeLineId = item.lineId;
+  }
+  return { currentOrder: next, activeLineId };
+}
+
+function withRemovedUnits(next: CartItem[], lineId: string): CartState {
+  return { currentOrder: next, activeLineId: next.some((item) => item.lineId === lineId) ? lineId : null };
 }
 
 const useOrderStore = create<OrderStore>((set) => ({
   currentOrder: [],
+  activeLineId: null,
   orderName: "",
   channel: ORDER_CHANNEL.LOCAL,
   deliveryReference: "",
@@ -39,31 +57,36 @@ const useOrderStore = create<OrderStore>((set) => ({
   setOrderName: (orderName) => set({ orderName }),
 
   addItem: (product, modifiers = []) =>
-    set((state) => ({
-      currentOrder: addItemToCart(state.currentOrder, product, modifiers, crypto.randomUUID(), Date.now()),
-    })),
+    set((state) =>
+      withAddedUnits(
+        state.currentOrder,
+        addItemToCart(state.currentOrder, product, modifiers, crypto.randomUUID(), Date.now()),
+      ),
+    ),
 
   addComposite: (product, components) =>
-    set((state) => ({
-      currentOrder: addCompositeToCart(state.currentOrder, product, components, () => crypto.randomUUID(), Date.now()),
-    })),
+    set((state) =>
+      withAddedUnits(
+        state.currentOrder,
+        addCompositeToCart(state.currentOrder, product, components, () => crypto.randomUUID(), Date.now()),
+      ),
+    ),
 
   incrementItemQuantity: (lineId) =>
-    set((state) => ({
-      currentOrder: incrementItemQuantity(state.currentOrder, lineId, Date.now()),
-    })),
+    set((state) =>
+      withAddedUnits(state.currentOrder, incrementItemQuantity(state.currentOrder, lineId, Date.now())),
+    ),
 
   decrementItemQuantity: (lineId) =>
-    set((state) => ({
-      currentOrder: decrementItemQuantity(state.currentOrder, lineId),
-    })),
+    set((state) => withRemovedUnits(decrementItemQuantity(state.currentOrder, lineId), lineId)),
 
   removeItem: (lineId) =>
-    set((state) => ({
-      currentOrder: removeItemFromCart(state.currentOrder, lineId),
-    })),
+    set((state) => withRemovedUnits(removeItemFromCart(state.currentOrder, lineId), lineId)),
 
-  clearOrder: () => set({ currentOrder: [], orderName: "", channel: ORDER_CHANNEL.LOCAL, deliveryReference: "" }),
+  toggleLine: (lineId) =>
+    set((state) => ({ activeLineId: state.activeLineId === lineId ? null : lineId })),
+
+  clearOrder: () => set({ currentOrder: [], activeLineId: null, orderName: "", channel: ORDER_CHANNEL.LOCAL, deliveryReference: "" }),
 }));
 
 export { useOrderStore };

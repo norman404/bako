@@ -1,99 +1,112 @@
-import { SearchX, SlidersHorizontal } from "lucide-react";
+import { Clock, SlidersHorizontal } from "lucide-react";
+import { useTranslation } from "react-i18next";
 
+import { formatPosCurrency } from "@/lib/currency";
+import { isScheduleActive } from "@/lib/weekly-schedule";
+import { useFeatureFlagsStore } from "@/modules/feature-flags";
 import type { Category } from "../category";
 import type { ModifierGroup } from "../modifier-group";
-import { filterProductsByCategory } from "../product-filters";
-import { sortProductsForMenu } from "../product-order";
 import { PRODUCT_KIND, type Product } from "../product";
-import { isScheduleActive } from "@/lib/weekly-schedule";
-import { Button } from "@/components/ui/button";
-import { useFeatureFlagsStore } from "@/modules/feature-flags";
-import { formatPosCurrency } from "@/lib/currency";
-import { useTranslation } from "react-i18next";
+import { CategoryMark } from "./CategoryMark";
 
 interface ProductGridProps {
   products: Product[];
   categories: Category[];
-  activeCategoryId: string | "all";
   onAddToCart: (product: Product) => void;
   productModifierGroups?: Record<string, ModifierGroup[]>;
 }
 
-function ProductGrid({ products, categories, activeCategoryId, onAddToCart, productModifierGroups }: ProductGridProps) {
-  const { t } = useTranslation('menu');
-  const { flags } = useFeatureFlagsStore();
-  const modifierGroupsEnabled = flags.modifier_groups_enabled ?? false;
-  const visibleProducts = filterProductsByCategory(sortProductsForMenu(products, categories), activeCategoryId);
+const GRID_CLASS_NAME = [
+  "grid content-start gap-2.5 px-4 pb-4 pt-1.5",
+  "auto-rows-[minmax(122px,auto)] grid-cols-[repeat(auto-fill,minmax(140px,1fr))]",
+  "wide:auto-rows-[minmax(132px,auto)] wide:grid-cols-[repeat(auto-fill,minmax(150px,1fr))] wide:gap-3 wide:px-5 wide:pb-5",
+  "roomy:auto-rows-[minmax(148px,auto)] roomy:grid-cols-[repeat(auto-fill,minmax(180px,1fr))]",
+].join(" ");
 
-  const categoryById = new Map(categories.map((c) => [c.id, c]));
+const SKELETON_TILES = 8;
+
+function ProductGrid({ products, categories, onAddToCart, productModifierGroups }: ProductGridProps) {
+  const modifierGroupsEnabled = useFeatureFlagsStore((state) => state.flags.modifier_groups_enabled ?? false);
+  const categoryById = new Map(categories.map((category) => [category.id, category]));
   const now = new Date();
 
-  if (visibleProducts.length === 0) {
-    return (
-      <section className="relative flex min-h-[50vh] flex-col items-center justify-center py-12">
-        <SearchX className="h-12 w-12 text-text-dim" aria-hidden="true" />
-        <p className="mt-6 text-sm font-medium uppercase tracking-[0.18em] text-text-muted">
-          {t('productGrid.emptyTitle')}
-        </p>
-        <p className="mt-2 eyebrow">{t('productGrid.emptyHint')}</p>
-      </section>
-    );
-  }
-
   return (
-    <section className="relative">
-      <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4">
-        {visibleProducts.map((product) => {
-          const category = categoryById.get(product.categoryId);
-          const color = category?.color;
-          const groups = productModifierGroups?.[product.id] ?? [];
-          const hasModifiers = modifierGroupsEnabled && groups.length > 0;
-          const isComposite = product.kind === PRODUCT_KIND.COMPOSITE;
-          const compositeOutsideSchedule =
-            isComposite && product.availabilitySchedule !== null && !isScheduleActive(product.availabilitySchedule, now);
-
-          return (
-            <Button
-              key={product.id}
-              variant="ghost"
-              onClick={() => onAddToCart(product)}
-              aria-label={t('productGrid.addAriaLabel', { productName: product.name })}
-              className="group relative flex flex-col items-stretch gap-2 rounded-card border border-border bg-surface-raised p-4 text-left shadow-card transition-all duration-200 hover:-translate-y-0.5 hover:border-border-strong hover:shadow-raised active:translate-y-0 active:bg-surface-sunken"
-              style={color ? { borderLeftColor: color, borderLeftWidth: '3px' } : undefined}
-            >
-              {hasModifiers && (
-                <span
-                  data-testid={`modifier-badge-${product.id}`}
-                  data-group-count={groups.length > 1 ? String(groups.length) : undefined}
-                  className="absolute right-2 top-2 inline-flex h-6 items-center gap-1 rounded-full border border-primary/30 bg-primary/10 px-1.5 text-2xs font-semibold text-primary"
-                  aria-label={t('productGrid.modifierBadge', { defaultValue: 'Personalizable' })}
-                >
-                  <SlidersHorizontal className="h-3 w-3" aria-hidden="true" />
-                  {groups.length > 1 ? (
-                    <span className="font-mono-tabular">{groups.length}</span>
-                  ) : null}
-                </span>
-              )}
-
-              <h3 className="text-base font-bold leading-tight text-text">
-                {product.name}
-              </h3>
-
-              <span className="font-mono-tabular text-md font-semibold tracking-tight text-text transition-colors duration-200 group-hover:text-primary-strong">
-                {formatPosCurrency(product.price)}
-              </span>
-
-              {isComposite ? (
-                <span className="text-2xs font-semibold uppercase tracking-[0.12em] text-primary">
-                  {compositeOutsideSchedule ? t('composite.outsideSchedule') : t('composite.badge')}
-                </span>
-              ) : null}
-            </Button>
-          );
-        })}
-      </div>
-    </section>
+    <div className={GRID_CLASS_NAME}>
+      {products.map((product) => (
+        <ProductTile
+          key={product.id}
+          product={product}
+          category={categoryById.get(product.categoryId)}
+          isCustomizable={modifierGroupsEnabled && (productModifierGroups?.[product.id] ?? []).length > 0}
+          isOutsideSchedule={
+            product.kind === PRODUCT_KIND.COMPOSITE &&
+            product.availabilitySchedule !== null &&
+            !isScheduleActive(product.availabilitySchedule, now)
+          }
+          onAdd={() => onAddToCart(product)}
+        />
+      ))}
+    </div>
   );
 }
 
-export { ProductGrid };
+interface ProductTileProps {
+  product: Product;
+  category?: Category;
+  isCustomizable: boolean;
+  isOutsideSchedule: boolean;
+  onAdd: () => void;
+}
+
+function ProductTile({ product, category, isCustomizable, isOutsideSchedule, onAdd }: ProductTileProps) {
+  const { t } = useTranslation("menu");
+  const priceId = `product-${product.id}-price`;
+  const tagId = `product-${product.id}-tag`;
+
+  return (
+    <button
+      type="button"
+      onClick={onAdd}
+      aria-label={t("productGrid.addAriaLabel", { productName: product.name })}
+      aria-describedby={`${priceId} ${tagId}`}
+      className="grid cursor-pointer grid-rows-[24px_1fr_auto] rounded-card bg-tile p-3.5 text-left transition-colors duration-150 hover:bg-fill active:bg-border-strong"
+    >
+      <span className="flex items-center justify-between gap-2">
+        {category ? <CategoryMark name={category.name} color={category.color} /> : <span />}
+        <span id={tagId} className="text-xs text-text-dim">
+          {isOutsideSchedule ? (
+            <span title={t("composite.outsideSchedule")}>
+              <Clock className="size-4 text-warning" aria-hidden="true" />
+              <span className="sr-only">{t("composite.outsideSchedule")}</span>
+            </span>
+          ) : product.kind === PRODUCT_KIND.COMPOSITE ? (
+            t("composite.badge")
+          ) : isCustomizable ? (
+            <span title={t("modifierBadge.label")}>
+              <SlidersHorizontal className="size-4" aria-hidden="true" />
+              <span className="sr-only">{t("modifierBadge.label")}</span>
+            </span>
+          ) : null}
+        </span>
+      </span>
+      <span className="self-end pt-2 font-semibold leading-tight tracking-[-0.005em] text-text [overflow-wrap:anywhere]">
+        {product.name}
+      </span>
+      <span id={priceId} className="mt-0.5 text-text-secondary">
+        {formatPosCurrency(product.price)}
+      </span>
+    </button>
+  );
+}
+
+function ProductGridSkeleton({ label }: { label: string }) {
+  return (
+    <div role="status" aria-label={label} className={GRID_CLASS_NAME}>
+      {Array.from({ length: SKELETON_TILES }, (_, index) => (
+        <span key={index} className="animate-pulse rounded-card bg-tile" />
+      ))}
+    </div>
+  );
+}
+
+export { ProductGrid, ProductGridSkeleton };

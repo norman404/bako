@@ -1,6 +1,6 @@
 import { useState, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
-import { AlertTriangle } from "lucide-react";
+import type { LucideIcon } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
 import {
@@ -44,6 +44,7 @@ export interface ConfirmDialogProps {
    * (archive, delete), `default` for neutral confirmations.
    */
   confirmVariant?: "default" | "danger";
+  confirmIcon?: LucideIcon;
   /**
    * Whether the action is in flight. Disables both buttons and shows
    * a subtle indicator on the confirm button.
@@ -77,6 +78,7 @@ function ConfirmDialog({
   confirmLabel,
   cancelLabel,
   confirmVariant = "default",
+  confirmIcon: ConfirmIcon,
   isLoading = false,
   onConfirm,
 }: ConfirmDialogProps) {
@@ -100,29 +102,17 @@ function ConfirmDialog({
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent role="alertdialog" className="max-w-md">
+      <DialogContent role="alertdialog" inert={!open} className="max-w-md p-6">
         <DialogHeader>
-          <div className="flex items-start gap-3">
-            <div
-              aria-hidden="true"
-              className="flex h-10 w-10 shrink-0 items-center justify-center rounded-card border border-danger/30 bg-danger/10 text-danger"
-            >
-              <AlertTriangle className="h-5 w-5" />
-            </div>
-            <div className="min-w-0 flex-1">
-              <DialogTitle className="text-md">{title}</DialogTitle>
-              <DialogDescription className="mt-1.5">
-                {description}
-              </DialogDescription>
-            </div>
-          </div>
+          <DialogTitle>{title}</DialogTitle>
+          <DialogDescription>{description}</DialogDescription>
         </DialogHeader>
 
-        <DialogFooter className="mt-4 flex-row justify-end gap-2 sm:mt-4">
+        <DialogFooter className="mt-6">
           <Button
             type="button"
-            variant="ghost"
-            size="small"
+            variant="secondary"
+            size="medium"
             onClick={() => onOpenChange(false)}
             disabled={showLoading}
           >
@@ -131,11 +121,12 @@ function ConfirmDialog({
           <Button
             type="button"
             variant={confirmVariant}
-            size="small"
+            size="medium"
             onClick={handleConfirm}
             disabled={showLoading}
             data-testid="confirm-dialog-confirm"
           >
+            {ConfirmIcon ? <ConfirmIcon className="size-[18px]" aria-hidden="true" /> : null}
             {resolvedConfirmLabel}
           </Button>
         </DialogFooter>

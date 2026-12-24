@@ -21,14 +21,14 @@ function SelectTrigger({
       ref={ref}
       data-slot="select-trigger"
       className={cn(
-        "flex h-9 w-full cursor-pointer items-center justify-between whitespace-nowrap rounded-card border border-border bg-surface-raised px-3 py-2 text-sm text-text shadow-none transition-colors duration-200 data-[placeholder]:text-text-dim focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-surface disabled:cursor-not-allowed disabled:opacity-50 [&>span]:line-clamp-1",
+        "flex h-11 w-full cursor-pointer items-center justify-between gap-2 whitespace-nowrap rounded-control border border-input bg-pane px-3 py-2 text-base text-text transition-colors duration-150 hover:border-text-dim data-[placeholder]:text-text-dim disabled:cursor-not-allowed disabled:opacity-50 [&>span]:truncate",
         className,
       )}
       {...props}
     >
       {children}
       <SelectPrimitive.Icon asChild>
-        <ChevronDown className="h-4 w-4 opacity-50" />
+        <ChevronDown className="h-4 w-4 shrink-0 text-text-dim" />
       </SelectPrimitive.Icon>
     </SelectPrimitive.Trigger>
   );
@@ -81,7 +81,7 @@ function SelectContent({
         ref={ref}
         data-slot="select-content"
         className={cn(
-          "relative !z-[100] max-h-96 min-w-[8rem] overflow-hidden rounded-card border border-border bg-surface-raised text-text shadow-raised data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0 data-[state=closed]:zoom-out-95 data-[state=open]:zoom-in-95 data-[side=bottom]:slide-in-from-top-2 data-[side=left]:slide-in-from-right-2 data-[side=right]:slide-in-from-left-2 data-[side=top]:slide-in-from-bottom-2 origin-[--radix-select-content-transform-origin]",
+          "relative !z-[100] max-h-96 min-w-[8rem] overflow-hidden rounded-xl border border-border-strong bg-fill text-text shadow-raised data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0 data-[state=closed]:zoom-out-95 data-[state=open]:zoom-in-95 data-[side=bottom]:slide-in-from-top-2 data-[side=left]:slide-in-from-right-2 data-[side=right]:slide-in-from-left-2 data-[side=top]:slide-in-from-bottom-2 origin-[--radix-select-content-transform-origin]",
           position === "popper" &&
             "data-[side=bottom]:translate-y-1 data-[side=left]:-translate-x-1 data-[side=right]:translate-x-1 data-[side=top]:-translate-y-1",
           className,
@@ -112,7 +112,7 @@ function SelectLabel({
     <SelectPrimitive.Label
       ref={ref}
       data-slot="select-label"
-      className={cn("px-2 py-1.5 text-sm font-semibold", className)}
+      className={cn("px-2.5 py-1.5 text-xs font-medium text-text-dim", className)}
       {...props}
     />
   );
@@ -129,12 +129,12 @@ function SelectItem({
       ref={ref}
       data-slot="select-item"
       className={cn(
-        "relative flex w-full cursor-default select-none items-center rounded-sm py-1.5 pl-2 pr-8 text-sm outline-none transition-colors duration-200 data-[highlighted]:bg-surface-sunken data-[highlighted]:text-text data-[state=checked]:bg-surface-sunken data-[state=checked]:text-text focus:bg-surface-sunken focus:text-text focus:outline-none data-[disabled]:pointer-events-none data-[disabled]:opacity-50",
+        "relative flex min-h-10 w-full cursor-default select-none items-center rounded-md py-1.5 pl-2.5 pr-9 text-base outline-none transition-colors duration-150 data-[highlighted]:bg-border-strong data-[state=checked]:font-semibold data-[disabled]:pointer-events-none data-[disabled]:opacity-50",
         className,
       )}
       {...props}
     >
-      <span className="absolute right-2 flex h-3.5 w-3.5 items-center justify-center">
+      <span className="absolute right-2.5 flex h-4 w-4 items-center justify-center text-primary">
         <SelectPrimitive.ItemIndicator>
           <Check className="h-4 w-4" />
         </SelectPrimitive.ItemIndicator>
@@ -153,7 +153,7 @@ function SelectSeparator({
     <SelectPrimitive.Separator
       ref={ref}
       data-slot="select-separator"
-      className={cn("-mx-1 my-1 h-px bg-border", className)}
+      className={cn("-mx-1 my-1 h-px bg-border-strong", className)}
       {...props}
     />
   );

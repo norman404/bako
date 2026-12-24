@@ -1,6 +1,14 @@
 import { describe, expect, it } from "vitest";
 
-import { formToSchedule, isScheduleActive, parseWeeklySchedule, scheduleToForm, type WeeklySchedule } from "./weekly-schedule";
+import {
+  describeScheduleWindow,
+  findScheduleErrors,
+  formToSchedule,
+  isScheduleActive,
+  parseWeeklySchedule,
+  scheduleToForm,
+  type WeeklySchedule,
+} from "./weekly-schedule";
 
 const MONDAY = 1;
 const TUESDAY = 2;
@@ -185,5 +193,64 @@ describe("formToSchedule", () => {
 
     // Assert
     expect(schedule).toBeNull();
+  });
+});
+
+describe("findScheduleErrors", () => {
+  // CASE: Every mistake a time slot can have, next to slots that are fine
+  // VALIDATES: The message names the problem, and midnight or crossing midnight are not problems
+  it.each([
+    { window: { days: [], start: "14:00", end: "18:00" }, error: "common:schedule.errors.daysRequired" },
+    { window: { days: [MONDAY], start: "", end: "18:00" }, error: "common:schedule.errors.timeRequired" },
+    { window: { days: [MONDAY], start: "14:00", end: "14:00" }, error: "common:schedule.errors.sameTime" },
+    { window: { days: [MONDAY], start: "00:00", end: "00:00" }, error: undefined },
+    { window: { days: [MONDAY], start: "22:00", end: "02:00" }, error: undefined },
+  ])("should report $error for $window.start to $window.end", ({ window, error }) => {
+    // Arrange
+    const valid = { days: [TUESDAY], start: "08:00", end: "12:00" };
+    const form = { windows: [valid, window], validFrom: "", validUntil: "" };
+
+    // Act
+    const errors = findScheduleErrors(form);
+
+    // Assert
+    expect(errors).toEqual(error ? { "schedule-1": error } : {});
+  });
+
+  // CASE: A promotion that lasts one day and another whose last day is before the first
+  // VALIDATES: The same day is valid; an earlier one is not
+  it.each([
+    { validUntil: "2026-12-22", errors: {} },
+    { validUntil: "2026-12-21", errors: { "schedule-until": "common:schedule.errors.endsBeforeStart" } },
+  ])("should return $errors when the last day is $validUntil", ({ validUntil, errors }) => {
+    // Arrange
+    const form = { windows: [{ days: [MONDAY], start: "08:00", end: "12:00" }], validFrom: "2026-12-22", validUntil };
+
+    // Act
+    const result = findScheduleErrors(form);
+
+    // Assert
+    expect(result).toEqual(errors);
+  });
+});
+
+describe("describeScheduleWindow", () => {
+  // CASE: The combinations of hours that are not obvious at a glance
+  // VALIDATES: Midnight and the change of day are explained; an ordinary or broken slot says nothing
+  it.each([
+    { start: "00:00", end: "00:00", note: "common:schedule.allDay" },
+    { start: "14:00", end: "00:00", note: "common:schedule.untilMidnight" },
+    { start: "22:00", end: "02:00", note: "common:schedule.endsNextDay" },
+    { start: "14:00", end: "18:00", note: null },
+    { start: "", end: "00:00", note: null },
+  ])("should say $note for $start to $end", ({ start, end, note }) => {
+    // Arrange
+    const window = { days: [MONDAY], start, end };
+
+    // Act
+    const description = describeScheduleWindow(window);
+
+    // Assert
+    expect(description).toBe(note);
   });
 });

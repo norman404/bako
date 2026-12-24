@@ -10,8 +10,8 @@ Categories organize the catalog, and the POS filters products by category when t
 
 ## How to get to it (user POV)
 
-- Turn on **Categorías** in **Configuración → Características**.
-- Use the category buttons above the POS catalog.
+- Turn on **Categorías** in **Configuración → Funciones**.
+- Use the category buttons in the POS sidebar, or above the catalog in a narrow window.
 - Maintain them in **Administración → Categorías**.
 
 ## Driving it with macOS Accessibility
@@ -21,39 +21,40 @@ Preconditions: fresh run, doctor passes, POS visible.
 - **Filter:** Only the two drinks remain, then the full catalog returns.
   ```bash
   features on Categorías
-  bako press AXButton 'BEBIDAS*'
+  bako press AXCheckBox 'Bebidas*'
   bako wait 'Agregar Taco al pastor' --gone
   bako wait 'Agregar Coca Cola'
-  bako press AXButton 'TODO*'
+  bako press AXCheckBox 'Todo*'
   bako wait 'Agregar Taco al pastor'
   ```
 - **Create:** A missing description blocks the creation; with it, the category joins the list.
   ```bash
   admin Categorías
-  bako press AXButton NUEVA
-  bako fill NOMBRE Desayunos
-  bako press AXButton 'CREAR CATEGORÍA'
-  bako wait 'nombre y descripción.'
-  bako fill DESCRIPCIÓN 'Hasta las 12'
-  bako press AXButton 'CREAR CATEGORÍA'
-  bako wait 'Archivar Desayunos'
+  bako press AXButton 'Nueva categoría'
+  bako fill Nombre Desayunos
+  bako press AXButton 'Crear categoría'
+  bako wait 'Escribe la descripción.'
+  bako fill Descripción 'Hasta las 12'
+  bako press AXButton 'Crear categoría'
+  bako wait 'Desayunos Hasta las 12'
   ```
 - **Edit:** The list shows the edited description.
   ```bash
   bako press AXButton 'Desayunos*'
-  bako fill DESCRIPCIÓN 'Hasta las 13'
-  bako press AXButton 'GUARDAR CAMBIOS'
+  bako fill Descripción 'Hasta las 13'
+  bako press AXButton 'Guardar cambios'
   bako wait 'Desayunos Hasta las 13'
   ```
 - **Archive:** The category leaves the list and the query returns `Hasta las 13|1`.
   ```bash
-  bako press AXButton 'Archivar Desayunos'
-  bako press AXButton ARCHIVAR
-  bako wait 'Archivar Desayunos' --gone
+  bako press AXButton 'Desayunos*'
+  bako press AXButton Archivar
+  bako press AXButton Archivar --in '¿Archivar Desayunos?'
+  bako wait Desayunos --gone
   bako query "SELECT description,deleted_at IS NOT NULL FROM categories WHERE name='Desayunos'"
   ```
 
 ## Gotchas
 
-- With **Múltiples menús** on, the form also requires a menu.
+- With **Múltiples menús** on, the form also offers a menu.
 - A category with active products cannot be archived.

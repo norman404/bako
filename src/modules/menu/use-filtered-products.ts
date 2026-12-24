@@ -1,9 +1,9 @@
 import { useCategories } from "./use-categories";
 import { useProducts } from "./use-products";
-import { filterProductsByCategory, filterProductsByName } from "./product-filters";
+import { filterProductsByCategory, filterProductsByName, resolveActiveCategoryId } from "./product-filters";
 import { sortProductsForMenu } from "./product-order";
 import { useMenuStore } from "./menu-store";
-import { POS_CATEGORY_FILTER, usePosStore } from "@/modules/pos";
+import { usePosStore } from "@/modules/pos";
 
 interface UseFilteredProductsOptions {
   menuId?: string | null;
@@ -32,13 +32,15 @@ export function useFilteredProducts({
 
   const orderedProducts = sortProductsForMenu(products, categories);
 
-  // Cuando hay búsqueda activa, ignorar el filtro de categoría
-  const effectiveCategoryId =
-    productSearch.trim().length > 0 ? POS_CATEGORY_FILTER.ALL : selectedCategory;
+  const activeCategoryId = resolveActiveCategoryId(
+    selectedCategory,
+    categoriesEnabled ? categories : [],
+    productSearch,
+  );
 
   const categoryFilteredProducts =
     categoriesEnabled
-      ? filterProductsByCategory(orderedProducts, effectiveCategoryId)
+      ? filterProductsByCategory(orderedProducts, activeCategoryId)
       : orderedProducts;
 
   const visibleProducts = filterProductsByName(categoryFilteredProducts, productSearch);
@@ -52,6 +54,7 @@ export function useFilteredProducts({
   return {
     products,
     categories,
+    activeCategoryId,
     visibleProducts,
     productCountByCategory,
     isLoading: isProductsLoading || isCategoriesLoading,

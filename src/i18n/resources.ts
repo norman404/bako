@@ -12,6 +12,7 @@ import esMxShift from './locales/es-MX/shift.json';
 import esMxUpdater from './locales/es-MX/updater.json';
 import esMxErrors from './locales/es-MX/errors.json';
 import esMxPromotions from './locales/es-MX/promotions.json';
+import esMxCatalog from './locales/es-MX/catalog.json';
 
 // en-US
 import enUsCommon from './locales/en-US/common.json';
@@ -25,6 +26,7 @@ import enUsShift from './locales/en-US/shift.json';
 import enUsUpdater from './locales/en-US/updater.json';
 import enUsErrors from './locales/en-US/errors.json';
 import enUsPromotions from './locales/en-US/promotions.json';
+import enUsCatalog from './locales/en-US/catalog.json';
 
 export const resources: Resource = {
   'es-MX': {
@@ -39,6 +41,7 @@ export const resources: Resource = {
     updater: esMxUpdater,
     errors: esMxErrors,
     promotions: esMxPromotions,
+    catalog: esMxCatalog,
   },
   'en-US': {
     common: enUsCommon,
@@ -52,5 +55,6 @@ export const resources: Resource = {
     updater: enUsUpdater,
     errors: enUsErrors,
     promotions: enUsPromotions,
+    catalog: enUsCatalog,
   }
 };

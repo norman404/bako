@@ -10,7 +10,7 @@ From the shift history an administrator can print again a ticket, the comanda of
 
 ## How to get to it (user POV)
 
-- Open **Administración → Turnos**, choose the shift and then the sale.
+- Open **Administración → Turnos**, choose the shift, then **Ventas** and the sale.
 
 ## Driving it with macOS Accessibility
 
@@ -35,14 +35,15 @@ Preconditions: fresh run, doctor passes, POS visible.
   ```bash
   admin Turnos
   bako press AXButton '*Turno activo*'
+  bako press AXCheckBox 'Ventas*'
   bako press AXButton '#1*'
-  bako press AXButton Reimprimir --in 'Acciones del pedido'
+  bako press AXButton 'Reimprimir ticket' --in 'Acciones del pedido'
   bako printed 'Ticket #0001' 2
   ```
 - **Reprint the comanda:** Products start selected, and a second comanda arrives.
   ```bash
   bako press AXButton 'Reimprimir comanda' --in 'Acciones del pedido'
-  bako press AXButton 'Imprimir seleccionados'
+  bako press AXButton Imprimir --in 'Reimprimir comanda #1'
   bako wait 'Comanda #1 reenviada a imprimir'
   bako printed COMANDA 2
   ```

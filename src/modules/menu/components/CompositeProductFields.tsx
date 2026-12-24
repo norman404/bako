@@ -1,178 +1,148 @@
-import { Plus, Trash2 } from "lucide-react";
-import { useState } from "react";
 import { useTranslation } from "react-i18next";
 
 import { ScheduleEditor } from "@/components/ScheduleEditor";
-import { Button } from "@/components/ui/button";
-import { Checkbox } from "@/components/ui/checkbox";
-import { FormField } from "@/components/ui/FormField";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { AddMenu } from "@/components/ui/AddMenu";
+import { AmountList, AmountRow } from "@/components/ui/AmountList";
+import { CardNote, fieldErrorId, FormCard, FormSection, SwitchRow } from "@/components/ui/EditorFields";
+import { FieldError } from "@/components/ui/FieldError";
+import { PartRow } from "@/components/ui/PartRow";
 import { formatPosCurrency } from "@/lib/currency";
-import type { WeeklyScheduleForm } from "@/lib/weekly-schedule";
 
+import type { Category } from "../category";
+import type { ProductForm } from "../lib/product-form";
+import { parseProductPriceInput } from "../lib/product-price";
 import { PRODUCT_KIND, type Product } from "../product";
-
-export interface CompositeComponentForm {
-  productId: string;
-  quantity: string;
-}
-
-export interface CompositeFormState {
-  isComposite: boolean;
-  components: CompositeComponentForm[];
-  hasSchedule: boolean;
-  schedule: WeeklyScheduleForm;
-}
+import { CategoryMark } from "./CategoryMark";
 
 interface CompositeProductFieldsProps {
-  value: CompositeFormState;
-  onChange: (value: CompositeFormState) => void;
+  form: ProductForm;
   products: Product[];
-  editingProductId: string | null;
-  compositePrice: number | null;
+  categories: Category[];
+  errorOf: (field: string) => string | null;
+  onChange: (changes: Partial<ProductForm>) => void;
 }
 
-export function CompositeProductFields({
-  value,
-  onChange,
-  products,
-  editingProductId,
-  compositePrice,
-}: CompositeProductFieldsProps) {
-  const { t } = useTranslation("menu");
-  const [pendingProductId, setPendingProductId] = useState("");
-
+export function CompositeProductFields({ form, products, categories, errorOf, onChange }: CompositeProductFieldsProps) {
+  const { t } = useTranslation("catalog");
+  const { components } = form;
+  const productById = new Map(products.map((product) => [product.id, product]));
+  const categoryById = new Map(categories.map((category) => [category.id, category]));
   const candidates = products.filter(
     (product) =>
-      product.kind === PRODUCT_KIND.STANDARD &&
-      product.id !== editingProductId &&
-      !value.components.some((component) => component.productId === product.id),
+      product.kind === PRODUCT_KIND.STANDARD && !components.some((component) => component.productId === product.id),
   );
-  const productById = new Map(products.map((product) => [product.id, product]));
-  const listTotal = value.components.reduce((sum, component) => {
-    const quantity = Number.parseInt(component.quantity, 10);
-    return sum + (productById.get(component.productId)?.price ?? 0) * (Number.isInteger(quantity) ? quantity : 0);
-  }, 0);
-  const savings = compositePrice === null ? null : listTotal - compositePrice;
-
-  const addComponent = () => {
-    if (!pendingProductId) return;
-    onChange({ ...value, components: [...value.components, { productId: pendingProductId, quantity: "1" }] });
-    setPendingProductId("");
-  };
+  const error = errorOf("components");
 
   return (
-    <div className="grid gap-3 rounded-card border border-border bg-surface-raised/40 p-3.5">
-      <div className="flex items-center gap-2">
-        <Checkbox
-          id="product-composite"
-          checked={value.isComposite}
-          onCheckedChange={(checked) => onChange({ ...value, isComposite: checked === true })}
-        />
-        <Label htmlFor="product-composite" className="cursor-pointer font-normal normal-case tracking-normal text-text">
-          {t("composite.toggle")}
-        </Label>
-      </div>
-
-      {value.isComposite ? (
-        <>
-          <p className="text-2xs text-text-dim">{t("composite.hint")}</p>
-
-          <FormField label={t("composite.componentsLabel")} htmlFor="product-component">
-            <div className="grid gap-2">
-              <div className="flex gap-2">
-                <Select value={pendingProductId} onValueChange={setPendingProductId}>
-                  <SelectTrigger id="product-component">
-                    <SelectValue placeholder={t("composite.componentPlaceholder")} />
-                  </SelectTrigger>
-                  <SelectContent>
-                    {candidates.map((product) => (
-                      <SelectItem key={product.id} value={product.id}>
-                        {product.name} · {formatPosCurrency(product.price)}
-                      </SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
-                <Button type="button" variant="secondary" size="small" className="h-9" onClick={addComponent}>
-                  <Plus className="h-3.5 w-3.5" />
-                  {t("composite.add")}
-                </Button>
-              </div>
-
-              {value.components.map((component, index) => (
-                <div key={component.productId} className="flex items-center gap-2 rounded-card border border-border px-2.5 py-1.5">
-                  <span className="flex-1 text-xs">
-                    {productById.get(component.productId)?.name ?? t("composite.missing")}
-                  </span>
-                  <Input
-                    aria-label={t("composite.quantityLabel")}
-                    inputMode="numeric"
-                    value={component.quantity}
-                    className="h-7 w-14 text-center"
-                    onInput={(event) => {
-                      const quantity = event.currentTarget.value;
+    <>
+      <FormSection
+        title={t("products.components")}
+        action={
+          <AddMenu
+            id="product-components"
+            label={t("products.addComponent")}
+            describedBy={error ? fieldErrorId("product-components") : undefined}
+            groups={[
+              {
+                options: candidates.map((product) => ({
+                  value: product.id,
+                  label: product.name,
+                  detail: formatPosCurrency(product.price),
+                })),
+              },
+            ]}
+            onAdd={(productId) => onChange({ components: [...components, { productId, quantity: 1 }] })}
+          />
+        }
+      >
+        {components.length > 0 ? (
+          <FormCard>
+            <ul>
+              {components.map(({ productId, quantity }) => {
+                const product = productById.get(productId);
+                const category = categoryById.get(product?.categoryId ?? "");
+                return (
+                  <PartRow
+                    key={productId}
+                    leading={category ? <CategoryMark name={category.name} color={category.color} /> : null}
+                    name={product?.name ?? t("products.missing")}
+                    quantity={quantity}
+                    amount={formatPosCurrency((product?.price ?? 0) * quantity)}
+                    onQuantityChange={(nextQuantity) =>
                       onChange({
-                        ...value,
-                        components: value.components.map((current, currentIndex) =>
-                          currentIndex === index ? { ...current, quantity } : current,
+                        components: components.map((component) =>
+                          component.productId === productId ? { productId, quantity: nextQuantity } : component,
                         ),
-                      });
-                    }}
-                  />
-                  <Button
-                    type="button"
-                    variant="ghost"
-                    size="icon"
-                    aria-label={t("composite.remove")}
-                    className="h-7 w-7 text-text-dim hover:text-danger"
-                    onClick={() =>
-                      onChange({ ...value, components: value.components.filter((_, currentIndex) => currentIndex !== index) })
+                      })
                     }
-                  >
-                    <Trash2 className="h-3.5 w-3.5" />
-                  </Button>
-                </div>
-              ))}
-
-              {value.components.length > 0 ? (
-                <p className="font-mono-tabular text-2xs text-text-muted">
-                  {t("composite.separately", { amount: formatPosCurrency(listTotal) })}
-                  {savings !== null && savings > 0 ? (
-                    <span className="ml-2 text-success">{t("composite.savings", { amount: formatPosCurrency(savings) })}</span>
-                  ) : null}
-                  {savings !== null && savings < 0 ? (
-                    <span className="ml-2 text-danger">{t("composite.moreExpensive")}</span>
-                  ) : null}
-                </p>
-              ) : null}
-            </div>
-          </FormField>
-
-          <div className="flex items-center gap-2">
-            <Checkbox
-              id="product-composite-schedule"
-              checked={value.hasSchedule}
-              onCheckedChange={(checked) => onChange({ ...value, hasSchedule: checked === true })}
-            />
-            <Label
-              htmlFor="product-composite-schedule"
-              className="cursor-pointer font-normal normal-case tracking-normal text-text"
-            >
-              {t("composite.scheduleToggle")}
-            </Label>
+                    onRemove={() =>
+                      onChange({ components: components.filter((component) => component.productId !== productId) })
+                    }
+                  />
+                );
+              })}
+            </ul>
+            <PackageComparison form={form} productById={productById} />
+          </FormCard>
+        ) : error ? null : (
+          <CardNote>{t("products.noComponents")}</CardNote>
+        )}
+        {error ? (
+          <div className="px-4 py-2">
+            <FieldError id={fieldErrorId("product-components")} message={error} />
           </div>
+        ) : null}
+      </FormSection>
 
-          {value.hasSchedule ? (
-            <ScheduleEditor
-              idPrefix="product-composite-schedule"
-              value={value.schedule}
-              onChange={(schedule) => onChange({ ...value, schedule })}
-            />
-          ) : null}
-        </>
+      <FormCard>
+        <SwitchRow
+          id="product-composite-schedule"
+          label={t("products.priceSchedule")}
+          hint={form.hasSchedule ? t("products.priceScheduleHint") : null}
+          checked={form.hasSchedule}
+          onCheckedChange={(hasSchedule) => onChange({ hasSchedule })}
+        />
+      </FormCard>
+
+      {form.hasSchedule ? (
+        <ScheduleEditor
+          idPrefix="product"
+          value={form.schedule}
+          errorOf={errorOf}
+          onChange={(schedule) => onChange({ schedule })}
+        />
       ) : null}
+    </>
+  );
+}
+
+interface PackageComparisonProps {
+  form: ProductForm;
+  productById: ReadonlyMap<string, Product>;
+}
+
+function PackageComparison({ form, productById }: PackageComparisonProps) {
+  const { t } = useTranslation("catalog");
+  const separately = form.components.reduce(
+    (total, { productId, quantity }) => total + (productById.get(productId)?.price ?? 0) * quantity,
+    0,
+  );
+  const price = parseProductPriceInput(form.price);
+  const savings = price === null ? 0 : separately - price;
+
+  return (
+    <div className="grid gap-2 border-t border-border-strong pb-1.5 pt-3 wide:pr-11">
+      <AmountList className="gap-2">
+        <AmountRow label={t("products.separately")} value={formatPosCurrency(separately)} />
+        {savings > 0 ? (
+          <AmountRow
+            label={t("products.savings")}
+            value={formatPosCurrency(savings)}
+            valueClassName="font-semibold text-success"
+          />
+        ) : null}
+      </AmountList>
+      {savings < 0 ? <FieldError message={t("products.moreExpensive")} /> : null}
     </div>
   );
 }

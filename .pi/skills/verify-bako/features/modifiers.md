@@ -10,8 +10,8 @@ Modifier groups let the cashier choose variants and extras, and paid options rai
 
 ## How to get to it (user POV)
 
-- Turn on **Opciones de producto** in **Configuración → Características**.
-- Maintain groups in **Administración → Grupos de modificadores**.
+- Turn on **Opciones de producto** in **Configuración → Funciones**.
+- Maintain groups in **Administración → Modificadores**.
 - Choose a product with options in the POS.
 
 ## Driving it with macOS Accessibility
@@ -21,15 +21,17 @@ Preconditions: fresh run, doctor passes, POS visible.
 - **Create:** The query returns `Salsa|1|Roja|0` and `Salsa|1|Queso extra|1500`.
   ```bash
   features on 'Opciones de producto'
-  admin 'Grupos de modificadores'
-  bako fill NOMBRE Salsa
-  bako press AXCheckBox REQUERIDO
+  admin Modificadores
+  bako press AXButton 'Nuevo grupo'
+  bako fill Nombre Salsa
+  bako toggle Obligatorio on
   bako press AXButton 'Agregar opción'
   bako fill 'Nombre de la opción' Roja
   bako press AXButton 'Agregar opción'
-  bako fill 'Nombre de la opción' 'Queso extra' --nth 2
-  bako fill 'Precio adicional' 15 --nth 2
-  bako press AXButton 'CREAR GRUPO'
+  bako fill 'Nombre de la opción' 'Queso extra'
+  bako fill 'Precio extra' 15
+  bako press AXButton 'Crear grupo'
+  bako wait 'Salsa Selección única'
   bako query 'SELECT g.name,g.required,o.name,o.price_delta FROM modifier_groups g JOIN modifier_options o ON o.group_id=g.id ORDER BY o.sort_order'
   ```
 - **Assign:** The assignment saves at once and the query returns `taco-asada`.
@@ -40,7 +42,7 @@ Preconditions: fresh run, doctor passes, POS visible.
   ```
 - **Sell:** The dialog offers both options and the $50.00 product is charged at $65.00.
   ```bash
-  bako press AXButton POS
+  bako press AXButton Caja
   bako press AXButton 'Agregar Taco de asada'
   bako press AXRadioButton 'Queso extra*' --in 'Taco de asada'
   bako press AXButton Agregar --in 'Taco de asada'
@@ -53,5 +55,6 @@ Preconditions: fresh run, doctor passes, POS visible.
 
 ## Gotchas
 
+- Only one option is open at a time in the group form. Choose another to edit it.
 - The options dialog is named after the product.
 - A product without options goes straight to the ticket.

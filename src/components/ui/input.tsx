@@ -9,11 +9,10 @@ function Input({ className, type, ref, ...props }: ComponentProps<"input">) {
       type={type}
       data-slot="input"
       className={cn(
-        "h-9 w-full rounded-card border border-border bg-surface-raised px-3",
-        "text-sm text-text outline-none",
+        "h-11 w-full rounded-control border border-input bg-pane px-3",
+        "text-base text-text",
         "placeholder:text-text-dim",
-        "transition-colors duration-200",
-        "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-surface",
+        "transition-colors duration-150 hover:border-text-dim",
         "disabled:cursor-not-allowed disabled:opacity-50",
         "file:border-0 file:bg-transparent file:text-sm file:font-medium file:text-text",
         className,

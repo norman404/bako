@@ -1,55 +1,36 @@
 {
   "productGrid": {
-    "emptyTitle": "La carta está vacía en esta sección",
-    "emptyHint": "Probá otra categoría",
     "popularBadge": "Popular",
     "priceLabel": "Precio",
     "addAriaLabel": "Agregar {{productName}}",
-    "timeUnit": "m"
+    "timeUnit": "m",
+    "loading": "Cargando productos"
   },
   "categoryNav": {
     "ariaLabel": "Filtrar productos por categoría",
     "all": "Todo"
   },
   "menuSelector": {
-    "label": "Menú",
-    "placeholder": "Seleccionar menú",
-    "ariaLabel": "Seleccionar menú",
-    "default": "Por defecto"
+    "label": "Menú"
   },
   "sectionTitles": {
-    "menu": "Menú",
-    "categories": "Categorías",
-    "products": "Artículos"
+    "products": "Productos"
   },
   "customizationDialog": {
-    "title": "Personalizar",
     "addButton": "Agregar",
     "cancelButton": "Cancelar",
-    "commentsPlaceholder": "Escribí un comentario…",
+    "commentsPlaceholder": "Comentario",
     "requiredLabel": "Obligatorio",
-    "optionalLabel": "Opcional",
-    "missingSelectionHint": "Falta seleccionar {{groupName}}",
-    "summaryTotal": "Total",
     "decreaseOption": "Quitar uno de {{optionName}}",
-    "increaseOption": "Agregar otro {{optionName}}"
+    "increaseOption": "Agregar otro {{optionName}}",
+    "total": "Total",
+    "basePrice": "Precio base",
+    "missingGroup": "Falta elegir {{groupName}}"
   },
   "modifierBadge": {
     "label": "Personalizable"
   },
   "composite": {
-    "toggle": "Producto compuesto (paquete)",
-    "hint": "Al venderlo se registran los productos incluidos. Dentro de su horario se cobra el precio de este producto; fuera de horario se agregan los productos por separado a su precio normal.",
-    "componentsLabel": "Productos incluidos",
-    "componentPlaceholder": "Elige un producto",
-    "add": "Agregar",
-    "remove": "Quitar",
-    "quantityLabel": "Cantidad",
-    "missing": "Producto eliminado",
-    "separately": "Por separado: {{amount}}",
-    "savings": "Ahorro: {{amount}}",
-    "moreExpensive": "El paquete cuesta más que por separado",
-    "scheduleToggle": "Precio de paquete solo en un horario",
     "badge": "Paquete",
     "outsideSchedule": "Fuera de horario: se agrega por separado"
   }

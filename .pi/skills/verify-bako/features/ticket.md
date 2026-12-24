@@ -12,7 +12,7 @@ The cashier finds products, adjusts the open ticket before charging, and can nam
 ## How to get to it (user POV)
 
 - Type in **Buscar productos** above the catalog.
-- Open the ticket with **Abrir cuenta** and use the buttons on each line, **Nombre del pedido** or **Vaciar comanda**.
+- In the ticket on the right, choose a line to open its buttons, or use **Nombre del pedido** and **Vaciar**.
 
 ## Driving it with macOS Accessibility
 
@@ -29,13 +29,14 @@ Preconditions: fresh run, doctor passes, POS visible, empty ticket.
   ```bash
   bako press AXButton 'Agregar Taco al pastor'
   bako press AXButton 'Agregar Coca Cola'
-  open_ticket
+  bako press AXButton '1 Taco al pastor*'
   bako press AXButton 'Aumentar Taco al pastor'
   bako wait '$115.00'
   bako press AXButton 'Disminuir Taco al pastor'
   bako wait '$70.00'
+  bako press AXButton '1 Coca Cola*'
   bako press AXButton 'Eliminar Coca Cola'
-  bako wait 'Aumentar Coca Cola' --gone
+  bako wait '1 Coca Cola' --gone
   ```
 - **Name and charge:** The query returns `Mesa 4|4500|1`.
   ```bash
@@ -47,13 +48,13 @@ Preconditions: fresh run, doctor passes, POS visible, empty ticket.
 - **Empty:** The ticket shows its empty state and the query still returns `1`.
   ```bash
   bako press AXButton 'Agregar Taco al pastor'
-  open_ticket
-  bako press AXButton 'Vaciar comanda'
-  bako wait 'AÚN NO HAY PRODUCTOS'
+  bako press AXButton Vaciar
+  bako wait 'Aún no hay productos'
   bako query 'SELECT count(*) FROM orders'
   ```
 
 ## Gotchas
 
 - Emptying asks for no confirmation.
-- Product toasts mention the same names as the ticket lines. Assert on the line buttons, not on the product name.
+- Only one line is open at a time: the last product added or the line chosen. The others have no quantity buttons.
+- The name of a line starts with its quantity, so `1 Taco al pastor*` stops matching after **Aumentar**.

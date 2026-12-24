@@ -1,5 +1,6 @@
 // Components
 export { CheckoutModal } from "./components/CheckoutModal";
+export { PaymentFields } from "./components/PaymentFields";
 
 // Domain — print ticket
 export type { PrintOrderOptions, PrintOrderPayment } from "./print-ticket";

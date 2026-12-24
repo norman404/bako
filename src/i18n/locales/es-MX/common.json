@@ -1,16 +1,38 @@
 {
   "confirm": "Confirmar",
   "cancel": "Cancelar",
+  "close": "Cerrar",
+  "loading": "Cargando",
+  "loadFailed": "No pudimos cargar esta lista.",
+  "retry": "Reintentar",
+  "increase": "Aumentar {{name}}",
+  "decrease": "Disminuir {{name}}",
+  "remove": "Quitar {{name}}",
+  "units_one": "{{count}} ud",
+  "units_other": "{{count}} uds",
+  "color": {
+    "choose": "Elegir color",
+    "option": "Color {{color}}"
+  },
   "schedule": {
+    "title": "Horario",
     "daysLabel": "Días",
     "startLabel": "Hora de inicio",
     "endLabel": "Hora de fin",
     "until": "a",
     "removeWindow": "Quitar horario",
     "addWindow": "Agregar horario",
-    "midnightHint": "Un fin a las 00:00 significa hasta la medianoche. Si el fin es antes del inicio (22:00 a 02:00), el horario cruza la medianoche.",
-    "validFrom": "Vigente desde (opcional)",
-    "validUntil": "Vigente hasta (opcional)",
+    "validFrom": "Vigente desde",
+    "validUntil": "Vigente hasta",
+    "allDay": "Todo el día",
+    "untilMidnight": "Hasta la medianoche",
+    "endsNextDay": "Termina al día siguiente",
+    "errors": {
+      "daysRequired": "Elige al menos un día.",
+      "timeRequired": "Escribe las dos horas.",
+      "sameTime": "El inicio y el fin deben ser distintos.",
+      "endsBeforeStart": "Debe ser después de Vigente desde."
+    },
     "weekdays": {
       "0": "Dom",
       "1": "Lun",

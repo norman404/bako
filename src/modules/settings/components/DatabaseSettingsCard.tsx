@@ -1,10 +1,11 @@
-import { Copy, Database, Download, LoaderCircle, Upload } from "lucide-react";
+import { Copy, Download, Upload } from "lucide-react";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { toast } from "sonner";
 
 import { Button } from "@/components/ui/button";
 import { ConfirmDialog } from "@/components/ui/ConfirmDialog";
+import { ActionRow, FormCard, FormSection } from "@/components/ui/EditorFields";
 
 import { useSettingsWindowDatabaseBackup } from "../use-settings-window-database-backup";
 
@@ -21,6 +22,7 @@ export function DatabaseSettingsCard() {
     info,
     isInfoLoading,
     isBusy,
+    isRestoring,
     chooseRestoreSource,
     requestExport,
     requestRestore,
@@ -78,84 +80,67 @@ export function DatabaseSettingsCard() {
     }
   }
 
-  const operationLabel = isBusy
-    ? t("database.working")
-    : t("database.description");
-
   return (
-    <div className="rounded-card border border-border bg-surface-raised p-4 shadow-card">
-      <div className="flex items-start gap-3">
-        <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-card border border-primary/20 bg-primary/10 text-primary">
-          <Database className="h-4 w-4" aria-hidden="true" />
-        </div>
-        <div className="min-w-0">
-          <h3 className="text-sm font-medium text-text">{t("database.title")}</h3>
-          <p className="mt-1 text-xs leading-relaxed text-text-muted">{operationLabel}</p>
-        </div>
-      </div>
-
-      <div className="mt-3 rounded-card border border-border bg-surface-sunken/50 p-3">
-        <div className="flex items-start justify-between gap-3">
-          <div className="min-w-0">
-            <p className="text-2xs font-medium uppercase tracking-[0.12em] text-text-dim">
+    <FormSection as="h2" title={t("database.title")}>
+      <FormCard>
+        <ActionRow
+          label={
+            <>
               {t("database.locationLabel")}
-            </p>
-            {isInfoLoading ? (
-              <LoaderCircle
-                className="mt-2 h-4 w-4 animate-spin text-text-muted"
-                aria-label={t("database.loading")}
-              />
-            ) : (
-              <code className="mt-2 block break-all text-2xs text-text-muted" title={info?.path}>
-                {info?.path ?? t("database.locationUnavailable")}
-              </code>
-            )}
-          </div>
+              <span className="block select-text break-all text-sm font-[450] text-text-dim">
+                {info?.path ?? t(isInfoLoading ? "database.loading" : "database.locationUnavailable")}
+              </span>
+            </>
+          }
+        >
           <Button
             variant="ghost"
             size="icon"
+            className="-mr-3"
             aria-label={t("database.copyPathAriaLabel")}
-            onClick={handleCopyPath}
+            onClick={() => void handleCopyPath()}
             disabled={isBusy || !info?.path}
           >
-            <Copy className="h-4 w-4" />
+            <Copy className="size-[18px]" aria-hidden="true" />
           </Button>
-        </div>
-      </div>
-
-      <div className="mt-3 flex flex-wrap gap-2">
-        <Button
-          variant="secondary"
-          size="small"
-          onClick={() => void handleExport()}
-          disabled={isBusy || isInfoLoading}
-          data-testid="database-export-button"
-        >
-          <Download className="h-3.5 w-3.5" />
-          {t("database.exportButton")}
-        </Button>
-        <Button
-          variant="danger"
-          size="small"
-          onClick={() => void handleChooseRestoreSource()}
-          disabled={isBusy}
-          data-testid="database-restore-button"
-        >
-          <Upload className="h-3.5 w-3.5" />
-          {t("database.restoreButton")}
-        </Button>
-      </div>
+        </ActionRow>
+        <ActionRow label={t("database.exportLabel")}>
+          <Button
+            variant="secondary"
+            size="medium"
+            onClick={() => void handleExport()}
+            disabled={isBusy || isInfoLoading}
+          >
+            <Download className="size-[18px]" aria-hidden="true" />
+            {t("database.exportButton")}
+          </Button>
+        </ActionRow>
+        <ActionRow label={t("database.restoreLabel")}>
+          <Button
+            variant="danger-ghost"
+            size="medium"
+            className="-mr-4"
+            aria-label={isRestoring ? undefined : t("database.restoreAriaLabel")}
+            onClick={() => void handleChooseRestoreSource()}
+            disabled={isBusy}
+          >
+            <Upload className="size-[18px]" aria-hidden="true" />
+            {t(isRestoring ? "database.restoring" : "database.restoreButton")}
+          </Button>
+        </ActionRow>
+      </FormCard>
 
       <ConfirmDialog
         open={isConfirmOpen}
         onOpenChange={setIsConfirmOpen}
         title={t("database.restoreConfirmTitle")}
         description={t("database.restoreConfirmDescription")}
-        confirmLabel={t("database.restoreConfirmButton")}
+        confirmLabel={t("database.restoreButton")}
         confirmVariant="danger"
+        confirmIcon={Upload}
         isLoading={isBusy}
         onConfirm={() => void handleRestore()}
       />
-    </div>
+    </FormSection>
   );
 }

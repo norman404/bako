@@ -1,40 +1,34 @@
 import { useState } from "react";
-import { CreditCard, Trash2, Wallet, X } from "lucide-react";
+import { Trash2 } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { toast } from "sonner";
 
+import { AmountList, AmountRow } from "@/components/ui/AmountList";
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import { Dialog, DialogContent, DialogTitle } from "@/components/ui/dialog";
+import { DialogActions } from "@/components/ui/DialogActions";
+import { HeadlineAmount } from "@/components/ui/HeadlineAmount";
+import { SplitDialogAside, SplitDialogContent, SplitDialogMain } from "@/components/ui/SplitDialog";
+import { Stepper } from "@/components/ui/Stepper";
+import { formatPosCurrency } from "@/lib/currency";
 import {
   buildPaymentInputs,
-  CHECKOUT_PAYMENT_MODE,
   calculatePaymentBreakdown,
+  CHECKOUT_PAYMENT_MODE,
   formatPaymentAmountInput,
   getPaymentValidationMessage,
+  PaymentFields,
   sanitizePaymentAmountInput,
   type CheckoutPaymentMode,
 } from "@/modules/checkout";
-import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
-import { SegmentedControl } from "@/components/ui/SegmentedControl";
-import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogTitle,
-} from "@/components/ui/dialog";
-import { formatPosCurrency } from "@/lib/currency";
-import { useOrderDetail, useUpdateOrder } from "../use-order-management";
-import type { OrderDetail, OrderDetailItem, UpdateOrderInput } from "../order-management";
 import { priceEditedOrder } from "../lib/edit-order-pricing";
+import type { OrderDetail, OrderDetailItem, UpdateOrderInput } from "../order-management";
+import { useOrderDetail, useUpdateOrder } from "../use-order-management";
+import { OrderDetailFallback } from "./OrderDetailFallback";
 
 interface EditOrderModalProps {
-  orderId: string | null;
-  open: boolean;
-  onClose: () => void;
-}
-
-interface ModalHeaderProps {
-  title: string;
+  orderId: string;
   onClose: () => void;
 }
 
@@ -52,109 +46,83 @@ function getCashInput(orderDetail: OrderDetail): string {
   return formatPaymentAmountInput(cashPayment?.cashReceived ?? cashPayment?.amount ?? orderDetail.total);
 }
 
-function ModalHeader({ title, onClose }: ModalHeaderProps) {
+export function EditOrderModal({ orderId, onClose }: EditOrderModalProps) {
+  const { t } = useTranslation("shift");
+  const { data: orderDetail, isError, refetch } = useOrderDetail(orderId);
+
   return (
-    <header className="flex items-center justify-between border-b border-border-strong px-5 py-3">
-      <span className="font-display text-xl text-primary-strong">{title}</span>
-      <Button
-        variant="ghost"
-        size="icon"
-        onClick={onClose}
-        className="h-8 w-8 rounded-card text-text-muted hover:bg-surface-sunken hover:text-text"
-        aria-label="Close"
-      >
-        <X className="h-4 w-4" />
-      </Button>
-    </header>
+    <Dialog
+      open
+      onOpenChange={(isOpen) => {
+        if (!isOpen) onClose();
+      }}
+    >
+      {orderDetail && !orderDetail.isVoided ? (
+        <SplitDialogContent asideSize="large">
+          <EditOrderForm key={orderDetail.id} orderDetail={orderDetail} onClose={onClose} />
+        </SplitDialogContent>
+      ) : (
+        <DialogContent aria-describedby={undefined} className="grid max-w-[420px] gap-5 p-6">
+          {orderDetail ? (
+            <VoidedOrder orderDetail={orderDetail} onClose={onClose} />
+          ) : (
+            <OrderDetailFallback
+              title={t("editOrder")}
+              isError={isError}
+              onRetry={() => void refetch()}
+              onClose={onClose}
+            />
+          )}
+        </DialogContent>
+      )}
+    </Dialog>
   );
 }
 
-interface VoidedOrderNoticeProps {
+interface OrderDetailViewProps {
   orderDetail: OrderDetail;
   onClose: () => void;
-  title: string;
-  voidedLabel: string;
 }
 
-function VoidedOrderNotice({
-  orderDetail,
-  onClose,
-  title,
-  voidedLabel,
-}: VoidedOrderNoticeProps) {
+function VoidedOrder({ orderDetail, onClose }: OrderDetailViewProps) {
+  const { t } = useTranslation(["shift", "common"]);
+
   return (
     <>
-      <ModalHeader title={title} onClose={onClose} />
-      <div className="p-5">
-        <p className="mb-3 inline-flex items-center rounded-card border border-danger/40 bg-danger/10 px-2 py-1 text-2xs font-semibold uppercase tracking-wider text-danger">
-          {voidedLabel}
-        </p>
-        <div className="grid gap-2">
-          {orderDetail.items.map((item) => (
-            <div key={item.id} className="flex items-center justify-between text-sm">
-              <span className="text-text">
-                {item.productName}
-                <span className="ml-1 text-text-muted">× {item.quantity}</span>
-              </span>
-              <span className="font-mono-tabular text-text-muted">
-                {formatPosCurrency(item.unitPrice * item.quantity - item.discountAmount)}
-              </span>
-            </div>
-          ))}
-        </div>
-        <div className="mt-4 flex items-center justify-end border-t border-border pt-3">
-          <span className="font-mono-tabular text-lg font-semibold text-text">
-            {formatPosCurrency(orderDetail.total)}
-          </span>
-        </div>
-      </div>
+      <header className="flex items-center justify-between gap-3">
+        <DialogTitle>{t("editOrderTitle", { ticketNumber: orderDetail.ticketNumber })}</DialogTitle>
+        <Badge variant="destructive">{t("orderVoidedBadge")}</Badge>
+      </header>
+      <AmountList className="gap-2.5">
+        {orderDetail.items.map((item) => (
+          <AmountRow
+            key={item.id}
+            label={`${item.quantity} ${item.productName}`}
+            value={formatPosCurrency(item.unitPrice * item.quantity - item.discountAmount)}
+          />
+        ))}
+        <AmountRow variant="strong" label={t("orderTotal")} value={formatPosCurrency(orderDetail.total)} />
+      </AmountList>
+      <Button variant="secondary" size="medium" className="justify-self-end" onClick={onClose}>
+        {t("common:close")}
+      </Button>
     </>
   );
 }
 
-interface EditOrderFormProps {
-  orderDetail: OrderDetail;
-  onClose: () => void;
-  title: string;
-}
-
-function EditOrderForm({ orderDetail, onClose, title }: EditOrderFormProps) {
+function EditOrderForm({ orderDetail, onClose }: OrderDetailViewProps) {
   const { t } = useTranslation("shift");
-  const [items, setItems] = useState<OrderDetailItem[]>(() =>
-    orderDetail.items.map((item) => ({ ...item })),
-  );
-  const [paymentMode, setPaymentMode] = useState<CheckoutPaymentMode>(() =>
-    getPaymentMode(orderDetail),
-  );
+  const [items, setItems] = useState<OrderDetailItem[]>(orderDetail.items);
+  const [paymentMode, setPaymentMode] = useState<CheckoutPaymentMode>(() => getPaymentMode(orderDetail));
   const [cashAmountInput, setCashAmountInput] = useState(() => getCashInput(orderDetail));
-  const [removeError, setRemoveError] = useState(false);
+  const updateOrder = useUpdateOrder();
 
-  const updateOrderMutation = useUpdateOrder();
-  const isSaving = updateOrderMutation.isPending;
   const pricing = priceEditedOrder(orderDetail, items);
-  const total = pricing.total;
-  const paymentValidationMessage = getPaymentValidationMessage(
-    paymentMode,
-    cashAmountInput,
-    total,
-  );
-  const breakdown = calculatePaymentBreakdown(paymentMode, cashAmountInput, total);
+  const { total } = pricing;
+  const isPaymentValid = getPaymentValidationMessage(paymentMode, cashAmountInput, total) === null;
 
-  function handleQuantityChange(itemId: string, rawValue: string) {
-    const parsed = Number.parseInt(rawValue, 10);
-    const quantity = Number.isFinite(parsed) && parsed > 0 ? parsed : 1;
-    setItems((current) =>
-      current.map((item) => (item.id === itemId ? { ...item, quantity } : item)),
-    );
-  }
-
-  function handleRemoveItem(itemId: string) {
-    if (items.length <= 1) {
-      setRemoveError(true);
-      return;
-    }
-    setRemoveError(false);
-    setItems((current) => current.filter((item) => item.id !== itemId));
+  function handleQuantityChange(itemId: string, quantity: number) {
+    setItems((current) => current.map((item) => (item.id === itemId ? { ...item, quantity } : item)));
   }
 
   function handlePaymentModeChange(nextMode: CheckoutPaymentMode) {
@@ -169,9 +137,7 @@ function EditOrderForm({ orderDetail, onClose, title }: EditOrderFormProps) {
     }
   }
 
-  function handleSave() {
-    if (paymentValidationMessage !== null) return;
-
+  async function handleSave() {
     const payments = buildPaymentInputs(paymentMode, cashAmountInput, total);
     if (!payments) return;
 
@@ -185,194 +151,106 @@ function EditOrderForm({ orderDetail, onClose, title }: EditOrderFormProps) {
       })),
     };
 
-    updateOrderMutation.mutate(
-      { orderId: orderDetail.id, input },
-      {
-        onSuccess: () => {
-          toast.success(t("orderUpdated", { ticketNumber: orderDetail.ticketNumber }));
-          onClose();
-        },
-        onError: () => {
-          toast.error(t("updateFailed"));
-        },
-      },
-    );
+    try {
+      await updateOrder.mutateAsync({ orderId: orderDetail.id, input });
+      toast.success(t("orderUpdated", { ticketNumber: orderDetail.ticketNumber }));
+      onClose();
+    } catch {
+      toast.error(t("updateFailed"));
+    }
   }
 
   return (
     <>
-      <ModalHeader title={title} onClose={onClose} />
-
-      <div className="scrollbar-thin max-h-[32rem] overflow-y-auto p-5">
-        <div className="grid gap-3">
+      <SplitDialogAside>
+        <DialogTitle className="text-md">
+          {t("editOrderTitle", { ticketNumber: orderDetail.ticketNumber })}
+        </DialogTitle>
+        <HeadlineAmount label={t("orderTotal")} value={formatPosCurrency(total)} className="mb-3 mt-5" />
+        <ul className="scrollbar-thin min-h-0 overflow-y-auto overscroll-contain">
           {items.map((item) => (
-            <div
+            <EditableLine
               key={item.id}
-              className="flex items-center gap-3 rounded-card border border-border bg-surface-sunken p-3"
-            >
-              <div className="min-w-0 flex-1">
-                <p className="truncate text-sm font-medium text-text">{item.productName}</p>
-                <p className="font-mono-tabular text-2xs text-text-muted">
-                  {formatPosCurrency(item.unitPrice * item.quantity - (pricing.discountByItemId.get(item.id) ?? 0))}
-                  {(pricing.discountByItemId.get(item.id) ?? 0) > 0 ? (
-                    <span className="ml-1.5 text-success">
-                      {t("promotions.discountLine")} −{formatPosCurrency(pricing.discountByItemId.get(item.id) ?? 0)}
-                    </span>
-                  ) : null}
-                </p>
-              </div>
-              <Input
-                type="number"
-                min={1}
-                value={item.quantity}
-                aria-label={`${t("quantity")} ${item.productName}`}
-                onChange={(event) => handleQuantityChange(item.id, event.target.value)}
-                className="h-9 w-16 text-center"
-              />
-              <Button
-                variant="ghost"
-                size="icon"
-                onClick={() => handleRemoveItem(item.id)}
-                aria-label={`${t("removeItem")} ${item.productName}`}
-                className="h-9 w-9 shrink-0 text-text-muted hover:bg-danger/10 hover:text-danger"
-              >
-                <Trash2 className="h-3.5 w-3.5" />
-              </Button>
-            </div>
+              item={item}
+              discount={pricing.discountByItemId.get(item.id) ?? 0}
+              onQuantityChange={(quantity) => handleQuantityChange(item.id, quantity)}
+              onRemove={
+                items.length > 1
+                  ? () => setItems((current) => current.filter((line) => line.id !== item.id))
+                  : undefined
+              }
+            />
           ))}
-        </div>
-
-        {removeError ? (
-          <p role="alert" className="mt-2 text-sm text-danger">
-            {t("itemsEmptyError")}
-          </p>
-        ) : null}
-
-        <div className="mt-5 rounded-card border border-primary/30 bg-surface-sunken p-3">
-          <Label className="mb-2 block">{t("paymentMethodLabel")}</Label>
-          <SegmentedControl
-            options={[
-              { value: CHECKOUT_PAYMENT_MODE.CASH, label: t("cashTotal"), icon: Wallet },
-              { value: CHECKOUT_PAYMENT_MODE.CARD, label: t("cardTotal"), icon: CreditCard },
-              { value: CHECKOUT_PAYMENT_MODE.MIXED, label: t("mixedTotal"), icon: Wallet },
-            ]}
-            activeValue={paymentMode}
-            onSelect={(value) => handlePaymentModeChange(value as CheckoutPaymentMode)}
-            className="sm:grid-cols-3"
-          />
-
-          {paymentMode !== CHECKOUT_PAYMENT_MODE.CARD ? (
-            <div className="mt-3 grid gap-1.5">
-              <Label htmlFor="edit-cash-amount">
-                {paymentMode === CHECKOUT_PAYMENT_MODE.MIXED
-                  ? t("cashAppliedLabel")
-                  : t("cashReceivedLabel")}
-              </Label>
-              <Input
-                id="edit-cash-amount"
-                value={cashAmountInput}
-                onInput={(event) =>
-                  setCashAmountInput(sanitizePaymentAmountInput(event.currentTarget.value))
-                }
-                inputMode="decimal"
-                className="h-11 font-mono-tabular text-lg"
-              />
-              {paymentMode === CHECKOUT_PAYMENT_MODE.MIXED ? (
-                <p className="flex items-center justify-between text-xs text-text-muted">
-                  <span>{t("cardRemainingLabel")}</span>
-                  <span className="font-mono-tabular font-semibold text-primary-strong">
-                    {breakdown.cardAmount === null
-                      ? "—"
-                      : formatPosCurrency(breakdown.cardAmount)}
-                  </span>
-                </p>
-              ) : null}
-            </div>
-          ) : null}
-
-          {paymentMode === CHECKOUT_PAYMENT_MODE.CARD ? (
-            <p className="mt-3 flex items-center justify-between text-xs text-text-muted">
-              <span>{t("cardTotal")}</span>
-              <span className="font-mono-tabular font-semibold text-text">
-                {formatPosCurrency(total)}
-              </span>
-            </p>
-          ) : null}
-
-          {paymentMode === CHECKOUT_PAYMENT_MODE.CASH ? (
-            <p className="mt-3 flex items-center justify-between text-xs text-text-muted">
-              <span>{t("changeLabel")}</span>
-              <span className="font-mono-tabular font-semibold text-primary-strong">
-                {breakdown.changeAmount === null
-                  ? "—"
-                  : formatPosCurrency(breakdown.changeAmount)}
-              </span>
-            </p>
-          ) : null}
-
-          {paymentValidationMessage ? (
-            <p role="alert" className="mt-3 text-xs text-danger">
-              {paymentValidationMessage}
-            </p>
-          ) : null}
-        </div>
-      </div>
-
-      <footer className="flex items-center justify-between border-t border-border-strong px-5 py-3">
-        <span data-testid="edit-order-total" className="font-mono-tabular text-lg font-semibold text-text">
-          {formatPosCurrency(total)}
-        </span>
-        <div className="flex items-center gap-2">
-          <Button variant="ghost" onClick={onClose} disabled={isSaving}>
-            {t("cancel")}
-          </Button>
-          <Button onClick={handleSave} disabled={isSaving || paymentValidationMessage !== null}>
-            {t("saveChanges")}
-          </Button>
-        </div>
-      </footer>
+        </ul>
+      </SplitDialogAside>
+      <SplitDialogMain>
+        <PaymentFields
+          total={total}
+          paymentMode={paymentMode}
+          cashAmountInput={cashAmountInput}
+          breakdown={calculatePaymentBreakdown(paymentMode, cashAmountInput, total)}
+          isPaymentValid={isPaymentValid}
+          cardTitle={t("cardTotal")}
+          onPaymentModeChange={handlePaymentModeChange}
+          onCashInputChange={(value) => setCashAmountInput(sanitizePaymentAmountInput(value))}
+        />
+        <DialogActions
+          cancelLabel={t("cancel")}
+          confirmLabel={t("saveChanges")}
+          isBusy={updateOrder.isPending}
+          isConfirmDisabled={!isPaymentValid}
+          onCancel={onClose}
+          onConfirm={() => void handleSave()}
+        />
+      </SplitDialogMain>
     </>
   );
 }
 
-export function EditOrderModal({ orderId, open, onClose }: EditOrderModalProps) {
-  const { t } = useTranslation("shift");
-  const { data: orderDetail, isLoading } = useOrderDetail(open ? orderId : null);
+interface EditableLineProps {
+  item: OrderDetailItem;
+  discount: number;
+  onQuantityChange: (quantity: number) => void;
+  onRemove?: () => void;
+}
 
-  const title = orderDetail
-    ? t("editOrderTitle", { ticketNumber: orderDetail.ticketNumber })
-    : t("editOrder");
+function EditableLine({ item, discount, onQuantityChange, onRemove }: EditableLineProps) {
+  const { t } = useTranslation(["shift", "order"]);
+  const { productName, quantity } = item;
 
   return (
-    <Dialog open={open} onOpenChange={(isOpen) => { if (!isOpen) onClose(); }}>
-      <DialogContent className="max-w-lg overflow-hidden p-0 max-h-[calc(100dvh-2rem)]">
-        <DialogTitle className="sr-only">{title}</DialogTitle>
-        <DialogDescription className="sr-only">{title}</DialogDescription>
-
-        {orderDetail ? (
-          orderDetail.isVoided ? (
-            <VoidedOrderNotice
-              orderDetail={orderDetail}
-              onClose={onClose}
-              title={title}
-              voidedLabel={t("orderVoidedBadge")}
-            />
-          ) : (
-            <EditOrderForm key={orderDetail.id} orderDetail={orderDetail} onClose={onClose} title={title} />
-          )
-        ) : (
-          <>
-            <ModalHeader title={title} onClose={onClose} />
-            {isLoading ? (
-              <div className="p-5">
-                <div className="animate-pulse rounded-card border border-border bg-surface-sunken p-4">
-                  <div className="h-6 w-1/3 rounded bg-surface-raised" />
-                </div>
-              </div>
-            ) : null}
-          </>
-        )}
-      </DialogContent>
-    </Dialog>
+    <li className="grid gap-2 py-2.5">
+      <p className="flex justify-between gap-3 font-[550]">
+        <span className="min-w-0 [overflow-wrap:anywhere]">{productName}</span>{" "}
+        <span className="shrink-0">{formatPosCurrency(item.unitPrice * quantity - discount)}</span>
+      </p>
+      <div className="flex items-center gap-3">
+        <Stepper
+          className="bg-tile"
+          value={quantity}
+          min={1}
+          decreaseLabel={t("order:cart.decreaseAriaLabel", { productName })}
+          increaseLabel={t("order:cart.increaseAriaLabel", { productName })}
+          onDecrease={() => onQuantityChange(quantity - 1)}
+          onIncrease={() => onQuantityChange(quantity + 1)}
+        />
+        {discount > 0 ? (
+          <span className="text-xs font-medium text-success">
+            {t("promotions.discountLine")} −{formatPosCurrency(discount)}
+          </span>
+        ) : null}
+        {onRemove ? (
+          <Button
+            variant="ghost"
+            size="icon"
+            className="ml-auto hover:text-danger"
+            onClick={onRemove}
+            aria-label={t("order:cart.removeAriaLabel", { productName })}
+          >
+            <Trash2 className="size-[18px]" aria-hidden="true" />
+          </Button>
+        ) : null}
+      </div>
+    </li>
   );
 }

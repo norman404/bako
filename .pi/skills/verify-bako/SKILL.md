@@ -54,7 +54,7 @@ Read [the feature map](features/README.md) and follow the matching recipe, step 
 
 - A name must match exactly one control. `*` at either end matches the rest of a name: `'Coca Cola*'`, `'*Turno activo*'`.
 - `--in NAME` limits the search to one window, dialog or group. `--nth N` chooses among repeated names. `--timeout SECONDS` replaces the default of 8.
-- Names follow what the screen shows, including uppercase: `GUARDAR CAMBIOS`.
+- Names follow what the screen shows, including case: `Guardar cambios`.
 
 ## Evidence
 
@@ -82,7 +82,7 @@ test ! -e "$RUN/scratch"
 ## Helpers
 
 - `scripts/bako-verify` is the executable entry point. Run it without arguments to list its commands.
-- `scripts/recipes.sh` defines `V`, `CFG` (the Settings window), `bako`, `await_ready` and the steps the recipes share: `settings TAB`, `features on|off NAME…`, `admin TAB`, `open_shift CASH`, `open_payment`, `collect TOTAL ORDER`, `charge TOTAL ORDER`, `add_printer NAME ROLE ADDRESS` and `assign_comanda CATEGORY PRINTER`.
+- `scripts/recipes.sh` defines `V`, `CFG` (the Settings window), `bako`, `await_ready` and the steps the recipes share: `settings TAB`, `features on|off NAME…`, `admin SECTION`, `open_shift CASH`, `open_payment`, `collect TOTAL ORDER`, `charge TOTAL ORDER`, `add_printer NAME ROLE ADDRESS` and `assign_comanda CATEGORY PRINTER`.
 - `scripts/bako-ax.swift` is compiled by `start` into the run's scratch directory. Do not point it at another app or a Bako process that the harness did not start.
 
 Use `/skill:maintain-verification-skill` when a feature changes an entry point, an accessible name, or a fixture the map depends on.

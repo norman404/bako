@@ -10,7 +10,7 @@ The operator can save a copy of the database and later replace all current data 
 
 ## How to get to it (user POV)
 
-- Open **Configuración → Sistema** and choose **Descargar copia** or **Restaurar base de datos**.
+- Open **Configuración → Sistema** and choose **Descargar copia** or **Restaurar**.
 
 ## Driving it with macOS Accessibility
 
@@ -19,7 +19,7 @@ Preconditions: fresh run, doctor passes, POS visible.
 - **Export:** The file contains a healthy database: `ok` and `0` orders.
   ```bash
   settings Sistema
-  bako press AXButton 'DESCARGAR COPIA' --in "$CFG"
+  bako press AXButton 'Descargar copia' --in "$CFG"
   bako pick "$RUN/export.sqlite"
   bako wait 'Copia de seguridad descargada'
   /usr/bin/sqlite3 -readonly "$RUN/export.sqlite" 'PRAGMA quick_check; SELECT count(*) FROM orders'
@@ -34,10 +34,10 @@ Preconditions: fresh run, doctor passes, POS visible.
 - **Restore:** Bako warns about the replacement, closes, and comes back with `0` orders.
   ```bash
   settings Sistema
-  bako press AXButton 'RESTAURAR BASE DE DATOS' --in "$CFG"
+  bako press AXButton 'Restaurar base de datos' --in "$CFG"
   bako pick "$RUN/export.sqlite"
-  bako wait 'Bako se reiniciará'
-  bako press AXButton 'RESTAURAR BASE DE DATOS' --in 'Restaurar base de datos'
+  bako wait 'después se reinicia'
+  bako press AXButton Restaurar --in '¿Restaurar base de datos?'
   sleep 5
   bako restart
   await_ready

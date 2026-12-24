@@ -1,5 +1,5 @@
 // Components
-export { Cart } from "./Cart";
+export { Cart, CartDiscounts } from "./Cart";
 
 // Domain
 export type { CartCompositeComponent, CartItem, CartTotals } from "./cart-operations";

@@ -1,5 +1,6 @@
 @import "tailwindcss";
 @import "tw-animate-css";
+@import "@fontsource-variable/geist";
 
 @theme {
   /* === Paleta: Catppuccin Macchiato === */
@@ -8,13 +9,16 @@
   --color-surface: #24273A;
   --color-surface-raised: #282B3E; /* base + 20% surface0: en oscuro la elevación se lee por luminosidad, no por sombra */
   --color-surface-sunken: #181926; /* crust */
+  --color-pane: color-mix(in srgb, var(--color-surface-sunken) 62%, var(--color-surface));
+  --color-tile: #2F3247;
+  --color-fill: #363A4F;
+  --color-hover: color-mix(in srgb, var(--color-text) 7%, transparent);
 
   /* === Marca === */
   --color-primary: #C6A0F6; /* mauve */
   --color-primary-strong: #D4B8F9; /* mauve aclarado — en dark el hover ACLARA */
-  /* shadcn usa `bg-secondary` como FONDO de botón secundario (sutil/oscuro), no como
-     color de texto. El subtext1 que vivía aquí se movió a --color-text-secondary. */
-  --color-secondary: var(--color-surface-sunken);
+  --color-primary-pressed: color-mix(in srgb, var(--color-primary) 84%, var(--color-surface-sunken));
+  --color-secondary: var(--color-fill);
   --color-cta: #C6A0F6; /* mauve — accent del tema */
   --color-cta-strong: #D4B8F9;
 
@@ -31,6 +35,8 @@
   --color-border-strong: #494D64; /* surface1 */
   --color-ring: #C6A0F6;
   --color-danger: #EE99A0; /* maroon */
+  --color-danger-strong: color-mix(in srgb, var(--color-danger) 82%, var(--color-text));
+  --color-danger-pressed: color-mix(in srgb, var(--color-danger) 84%, var(--color-surface-sunken));
 
   /* === Estado === */
   --color-success: #A6DA95;
@@ -40,36 +46,34 @@
   --color-scrim: #181926; /* crust — velo oscuro para modales */
 
   /* === Tipografía === */
-  --font-sans: "Karla", "Segoe UI", system-ui, sans-serif;
-  --font-display: "Playfair Display SC", Georgia, serif;
-  --font-mono: "JetBrains Mono", ui-monospace, monospace;
+  --font-sans: "Geist Variable", system-ui, sans-serif;
 
   /* === Escala tipográfica === */
-  --text-2xs: 11px;
-  --text-xs: 12px;
-  --text-sm: 13px;
-  --text-base: 14px;
-  --text-md: 16px;
+  --text-2xs: 12px;
+  --text-xs: 13px;
+  --text-sm: 14px;
+  --text-base: 15px;
+  --text-md: 17px;
   --text-lg: 18px;
-  --text-xl: 24px;
-  --text-display: 32px;
-  --text-display-lg: 60px;
+  --text-xl: 20px;
+  --text-display: 36px;
+  --text-display-lg: 44px;
 
-  /* === Radios block-based === */
-  --radius-sharp: 0px;
-  --radius-card: 6px;
-  --radius-modal: 12px;
+  --breakpoint-wide: 69rem;
+  --breakpoint-roomy: 87.5rem;
+
+  --radius-control: 9px;
+  --radius-card: 14px;
+  --radius-modal: 18px;
 
   /* Escala nombrada que consume el registry de shadcn (rounded-sm|md|lg|xl) */
-  --radius-sm: 4px;
-  --radius-md: 6px; /* == --radius-card */
-  --radius-lg: 8px;
-  --radius-xl: 12px; /* == --radius-modal */
+  --radius-sm: 6px;
+  --radius-md: 9px;
+  --radius-lg: 11px;
+  --radius-xl: 14px;
 
-  /* === Sombras dark tintadas (crust Macchiato) — en dark necesitan más fuerza === */
-  --shadow-card: 0 1px 3px rgba(24, 25, 38, 0.40), 0 1px 2px rgba(24, 25, 38, 0.30);
-  --shadow-raised: 0 8px 24px -8px rgba(24, 25, 38, 0.50);
-  --shadow-modal: 0 24px 64px -16px rgba(24, 25, 38, 0.60);
+  --shadow-raised: 0 16px 32px -8px rgba(24, 25, 38, 0.70);
+  --shadow-modal: 0 32px 64px -20px rgba(24, 25, 38, 0.90);
 
   /* === Puente shadcn/ui — alias semánticos sobre la paleta Catppuccin ===
      Permiten que los componentes del registry de shadcn funcionen sin editar
@@ -81,19 +85,36 @@
   --color-popover: var(--color-surface-raised);
   --color-popover-foreground: var(--color-text);
   --color-primary-foreground: var(--color-on-primary);
-  --color-secondary-foreground: var(--color-on-primary);
+  --color-secondary-foreground: var(--color-text);
   --color-muted: var(--color-surface-sunken);
   --color-muted-foreground: var(--color-text-dim);
   --color-accent: var(--color-surface-sunken);
   --color-accent-foreground: var(--color-text);
   --color-destructive: var(--color-danger);
   --color-destructive-foreground: var(--color-on-primary);
-  --color-input: var(--color-border-strong);
+  --color-input: #8087A2;
 }
+
+@custom-variant short (@media (max-height: 640px));
 
 @layer base {
   :root {
     color-scheme: dark;
+  }
+
+  :root:has([data-workspace="pos"]) {
+    --toaster-center: calc(50% - 120px);
+    --toaster-width: calc(100vw - 416px);
+  }
+
+  @media (width >= 69rem) {
+    :root:has([data-workspace="pos"]) {
+      --toaster-center: calc(50% - 74px);
+    }
+  }
+
+  :root:has([data-settings-section="printers"]) {
+    --toaster-bottom: 92px;
   }
 
   html {
@@ -105,6 +126,9 @@
     min-height: 100vh;
     color: var(--color-text);
     font-family: var(--font-sans);
+    font-size: var(--text-base);
+    font-weight: 450;
+    font-variant-numeric: tabular-nums;
     background-color: var(--color-surface);
     -webkit-font-smoothing: antialiased;
     text-rendering: optimizeLegibility;
@@ -122,34 +146,41 @@
     border-color: var(--color-border);
   }
 
+  :focus-visible {
+    outline: 2px solid var(--color-ring);
+    outline-offset: 2px;
+  }
+
   ::selection {
     background: color-mix(in srgb, var(--color-primary) 28%, transparent);
     color: var(--color-text);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+      animation-duration: 1ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 1ms !important;
+    }
   }
 }
 
 @layer utilities {
 
-  /* Display = serif block-based. Carácter via familia, sin tracking negativo. */
-  .font-display {
-    font-family: var(--font-display);
-    font-weight: 700;
-    letter-spacing: normal;
-  }
-
-  .font-mono-tabular {
-    font-family: var(--font-mono);
-    font-variant-numeric: tabular-nums;
-    font-feature-settings: "tnum", "zero";
+  .heading {
+    font-size: var(--text-xl);
+    font-weight: 620;
+    letter-spacing: -0.012em;
+    line-height: 1.2;
+    color: var(--color-text);
   }
 
   .eyebrow {
-    font-family: var(--font-sans);
-    text-transform: uppercase;
-    letter-spacing: 0.15em;
-    font-size: 11px;
-    font-weight: 700;
-    color: var(--color-text-muted);
+    font-size: var(--text-sm);
+    font-weight: 500;
+    color: var(--color-text-secondary);
   }
 
   .dotted-leader {
@@ -191,22 +222,8 @@
   }
 
   .modal-shell-solid {
-    /* Un pelo más claro que surface para despegar el modal del fondo oscuro */
-    background: var(--color-surface-raised);
     box-shadow: var(--shadow-modal);
     border: 1px solid var(--color-border-strong);
-  }
-
-  .segmented-option-active {
-    background: var(--color-primary);
-    color: var(--color-on-primary);
-    border-color: var(--color-primary);
-  }
-
-  .segmented-option-inactive {
-    background: var(--color-surface-raised);
-    color: var(--color-text-muted);
-    border-color: var(--color-border);
   }
 
   .scrollbar-thin::-webkit-scrollbar {
@@ -230,27 +247,5 @@
 
   .scrollbar-none::-webkit-scrollbar {
     display: none;
-  }
-
-  /* Named shadow utilities — centralizan los rgba de box-shadow */
-  /* Glow mauve sutil sobre fondo oscuro, no neón */
-  .shadow-primary {
-    box-shadow: 0 8px 20px -8px rgba(198, 160, 246, 0.30);
-  }
-
-  .shadow-primary-raised {
-    box-shadow: 0 12px 28px -10px rgba(198, 160, 246, 0.38);
-  }
-
-  .shadow-cta {
-    box-shadow: 0 10px 28px -10px rgba(198, 160, 246, 0.35);
-  }
-
-  .shadow-inset-subtle {
-    box-shadow: var(--shadow-card);
-  }
-
-  .shadow-inset-subtle-sm {
-    box-shadow: 0 1px 2px rgba(24, 25, 38, 0.30);
   }
 }

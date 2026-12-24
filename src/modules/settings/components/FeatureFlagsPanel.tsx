@@ -2,129 +2,97 @@ import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { toast } from "sonner";
 
-import { Label } from "@/components/ui/label";
-import { Switch } from "@/components/ui/switch";
+import { FormCard, FormSection, SwitchRow } from "@/components/ui/EditorFields";
 
 import { summarizeFeatureFlags } from "../lib/feature-flag-summary";
-import { splitModulesIntoColumns } from "../lib/module-columns";
 import { requestSettingsOperation } from "../settings-window-client";
 import { SETTINGS_RPC_OPERATION } from "../settings-window-protocol";
 import { useSettingsWindowStore } from "../settings-window-store";
+import { SettingsPane } from "./SettingsPane";
 
-type SettingsFeatureFlagKey = string;
+interface FeatureFlagConfig {
+  key: string;
+  hasHint?: boolean;
+}
 
 interface ModuleConfig {
   id: string;
-  flags: SettingsFeatureFlagKey[];
+  flags: FeatureFlagConfig[];
 }
 
 const MODULES: ModuleConfig[] = [
   {
     id: "menu",
-    flags: ["categories_enabled", "multiple_menus_enabled", "modifier_groups_enabled", "promotions_enabled"],
+    flags: [
+      { key: "categories_enabled" },
+      { key: "multiple_menus_enabled" },
+      { key: "modifier_groups_enabled", hasHint: true },
+      { key: "promotions_enabled", hasHint: true },
+    ],
   },
   {
     id: "shift",
-    flags: ["shift_management_enabled"],
+    flags: [{ key: "shift_management_enabled", hasHint: true }],
   },
   {
     id: "printer",
-    flags: ["comandas_enabled", "receipt_printing_enabled"],
+    flags: [
+      { key: "comandas_enabled", hasHint: true },
+      { key: "receipt_printing_enabled", hasHint: true },
+    ],
   },
 ];
 
-const FLAG_KEYS = MODULES.flatMap((module) => module.flags);
-
-const MODULE_COLUMNS = splitModulesIntoColumns(MODULES).filter(
-  (column) => column.modules.length > 0,
-);
+const FLAG_KEYS = MODULES.flatMap((module) => module.flags.map((flag) => flag.key));
 
 export function FeatureFlagsPanel() {
   const { t } = useTranslation("settings");
   const flags = useSettingsWindowStore((state) => state.snapshot?.flags);
-  const [pendingKey, setPendingKey] = useState<SettingsFeatureFlagKey | null>(null);
+  const [isSaving, setIsSaving] = useState(false);
 
   if (!flags) return null;
 
   const summary = summarizeFeatureFlags(FLAG_KEYS, flags);
 
-  async function handleToggle(key: SettingsFeatureFlagKey) {
-    const currentFlags = useSettingsWindowStore.getState().snapshot?.flags;
-    if (pendingKey || !currentFlags) return;
-
-    const value = !currentFlags[key];
-    setPendingKey(key);
+  async function saveFlag(key: string, value: boolean) {
+    setIsSaving(true);
     try {
-      const updated = await requestSettingsOperation(SETTINGS_RPC_OPERATION.UPDATE_FEATURE_FLAG, {
-        key,
-        value,
-      });
+      const updated = await requestSettingsOperation(SETTINGS_RPC_OPERATION.UPDATE_FEATURE_FLAG, { key, value });
       useSettingsWindowStore.getState().applySnapshot(updated);
-      toast.success(t("featureFlags.updateSuccess"), {
-        description: t(`featureFlags.flags.${key}.updated`, { value }),
-      });
+      toast.success(t("featureFlags.updateSuccess"));
     } catch {
       toast.error(t("featureFlags.updateError"));
     } finally {
-      setPendingKey(null);
+      setIsSaving(false);
     }
   }
 
   return (
-    <div>
-      <div className="mb-4 flex items-end justify-end gap-6">
-        <span className="shrink-0 rounded-card border border-border-strong px-2.5 py-0.5 text-2xs font-semibold uppercase tracking-[0.16em] text-text">
+    <SettingsPane
+      title={t("sections.features")}
+      detail={
+        <p className="shrink-0 text-xs text-text-dim">
           {t("featureFlags.activeCount", { count: summary.enabled, total: summary.total })}
-        </span>
-      </div>
-
-      <div className="grid items-start gap-4 md:grid-cols-2">
-        {MODULE_COLUMNS.map((column) => (
-          <div key={column.id} className="flex flex-col gap-4">
-            {column.modules.map((module) => (
-              <article
-                key={module.id}
-                className="rounded-card border border-border bg-surface-raised p-4 shadow-card"
-              >
-                <div className="grid gap-0.5 pb-3">
-                  <h3 className="text-sm font-semibold text-text">
-                    {t(`featureFlags.modules.${module.id}.name`)}
-                  </h3>
-                  <p className="text-xs text-text-dim">
-                    {t(`featureFlags.modules.${module.id}.description`)}
-                  </p>
-                </div>
-
-                {module.flags.map((flag) => (
-                  <div
-                    key={flag}
-                    className="flex items-center justify-between gap-4 border-t border-border py-3"
-                  >
-                    <div className="grid gap-0.5">
-                      <Label
-                        htmlFor={`flag-${flag}`}
-                        className="cursor-pointer text-sm normal-case tracking-normal text-text"
-                      >
-                        {t(`featureFlags.flags.${flag}.label`)}
-                      </Label>
-                      <p className="text-xs text-text-dim">
-                        {t(`featureFlags.flags.${flag}.description`)}
-                      </p>
-                    </div>
-                    <Switch
-                      id={`flag-${flag}`}
-                      aria-label={t(`featureFlags.flags.${flag}.label`)}
-                      checked={flags[flag]}
-                      onCheckedChange={() => void handleToggle(flag)}
-                      disabled={pendingKey !== null}
-                    />
-                  </div>
-                ))}
-              </article>
+        </p>
+      }
+    >
+      {MODULES.map((module) => (
+        <FormSection key={module.id} as="h2" title={t(`featureFlags.modules.${module.id}`)}>
+          <FormCard>
+            {module.flags.map((flag) => (
+              <SwitchRow
+                key={flag.key}
+                id={`flag-${flag.key}`}
+                label={t(`featureFlags.flags.${flag.key}.label`)}
+                hint={flag.hasHint ? t(`featureFlags.flags.${flag.key}.hint`) : null}
+                checked={flags[flag.key] === true}
+                disabled={isSaving}
+                onCheckedChange={(checked) => void saveFlag(flag.key, checked)}
+              />
             ))}
-          </div>
-        ))}
-      </div>
-    </div>
+          </FormCard>
+        </FormSection>
+      ))}
+    </SettingsPane>
   );
 }
