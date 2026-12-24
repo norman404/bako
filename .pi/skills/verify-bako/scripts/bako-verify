@@ -2,6 +2,8 @@
 import json
 import os
 from pathlib import Path
+import re
+import shlex
 import shutil
 import signal
 import socket
@@ -77,13 +79,126 @@ def start():
     with (directory / "launch.log").open("w") as log:
         subprocess.run(["swiftc", str(SCRIPT.with_name("bako-ax.swift")), "-o", str(scratch / "ax")], cwd=ROOT, check=True, stdout=log, stderr=log)
         subprocess.run(["bun", "install", "--frozen-lockfile"], cwd=ROOT, check=True, stdout=log, stderr=log)
-        revision = run("git", "rev-parse", "HEAD")
+    launch(directory, port)
+
+
+def launch(directory, port):
+    scratch = directory / "scratch"
+    revision = run("git", "rev-parse", "HEAD")
+    with (directory / "launch.log").open("a") as log:
         process = subprocess.Popen(
-            ["bun", "run", "tauri", "dev", "--no-watch", "--config", str(config), "--", "--locked"],
+            ["bun", "run", "tauri", "dev", "--no-watch", "--config", str(scratch / "tauri.json"), "--", "--locked"],
             cwd=ROOT, env={**os.environ, "CARGO_TARGET_DIR": str(scratch / "target")},
             start_new_session=True, stdin=subprocess.DEVNULL, stdout=log, stderr=log,
         )
-    (directory / "run.json").write_text(json.dumps({"group": process.pid, "port": port, "revision": revision}) + "\n")
+    state = {"group": process.pid, "port": port, "revision": revision}
+    (directory / "run.json").write_text(json.dumps(state) + "\n")
+    return state
+
+
+def terminate(directory, group):
+    if not owned_processes(directory, group):
+        return
+    os.killpg(group, signal.SIGTERM)
+    for _ in range(50):
+        if not processes(group):
+            return
+        time.sleep(0.2)
+    fail("Verification processes did not exit; scratch and evidence preserved.")
+
+
+def running(directory, state):
+    try:
+        return app_pid(directory, state) is not None
+    except SystemExit:
+        return False
+
+
+def restart(directory, state):
+    terminate(directory, state["group"])
+    relaunched = launch(directory, state["port"])
+    for _ in range(120):
+        if running(directory, relaunched):
+            return "restarted; run doctor before driving"
+        time.sleep(1)
+    fail("Bako did not come back; see launch.log.")
+
+
+def printer_command(pid):
+    listed = subprocess.run(["ps", "-ww", "-p", str(pid), "-o", "command="], capture_output=True, text=True)
+    return listed.stdout.strip()
+
+
+def owns_printer(directory, printer):
+    return printer_command(printer["pid"]).endswith(f"serve-printer {directory}")
+
+
+def start_printer(directory):
+    record = directory / "printer.json"
+    if record.exists() and owns_printer(directory, json.loads(record.read_text())):
+        fail("The loopback printer is already running for this run.")
+    process = subprocess.Popen(
+        [sys.executable, str(SCRIPT), "serve-printer", str(directory)],
+        start_new_session=True, stdin=subprocess.DEVNULL, stdout=subprocess.PIPE, stderr=subprocess.DEVNULL, text=True,
+    )
+    address = process.stdout.readline().strip()
+    if not address:
+        fail("The loopback printer did not start.")
+    record.write_text(json.dumps({"pid": process.pid, "address": address}) + "\n")
+    return address
+
+
+def stop_printer(directory):
+    record = directory / "printer.json"
+    if not record.exists():
+        return
+    printer = json.loads(record.read_text())
+    if owns_printer(directory, printer):
+        os.kill(printer["pid"], signal.SIGTERM)
+    record.unlink()
+
+
+def printed_text(payload):
+    feeds = re.sub(rb"\x1bd(.)", lambda feed: b"\n" * feed[1][0], payload, flags=re.DOTALL)
+    text = re.sub(rb"\x1b@|\x1b[tRaEMG!J{V-].|\x1dV[AB].|\x1d[!BHhwfLW].", b"", feeds, flags=re.DOTALL)
+    return text.decode("cp858").replace("\xad", "-").strip()
+
+
+def serve_printer(directory):
+    with socket.socket() as listener:
+        listener.bind(("127.0.0.1", 0))
+        listener.listen()
+        print(f"127.0.0.1:{listener.getsockname()[1]}", flush=True)
+        number = 0
+        while True:
+            connection, _ = listener.accept()
+            with connection:
+                payload = b"".join(iter(lambda: connection.recv(4096), b""))
+            if not payload:
+                continue
+            number += 1
+            (directory / f"print-{number}.bin").write_bytes(payload)
+            (directory / f"print-{number}.txt").write_text(printed_text(payload))
+
+
+def printed(directory, expected, count="1"):
+    if not count.isdigit() or int(count) < 1:
+        fail("COUNT must be a positive number.")
+    for _ in range(50):
+        jobs = sorted(directory.glob("print-*.txt"), key=lambda job: int(job.stem.split("-")[1]))
+        matches = [job for job in jobs if expected in job.read_text()]
+        if len(matches) >= int(count):
+            return "\n\n".join(f"{job.name}\n{job.read_text()}" for job in matches)
+        time.sleep(0.2)
+    fail(f"Expected {count} print jobs containing {expected}, found {len(matches)}.")
+
+
+def query(directory, statement):
+    try:
+        with sqlite3.connect(database(directory).as_uri() + "?mode=ro", uri=True) as conn:
+            return "\n".join("|".join("" if column is None else str(column) for column in row) for row in conn.execute(statement))
+    except sqlite3.Error as error:
+        fail(f"Query failed: {error}")
 
 
 def app_pid(directory, state):
@@ -99,7 +214,10 @@ def app_pid(directory, state):
 
 
 def ax(directory, pid, *args):
-    return run(str(directory / "scratch/ax"), str(pid), *args)
+    result = subprocess.run([str(directory / "scratch/ax"), str(pid), *args], capture_output=True, text=True)
+    if result.returncode != 0:
+        fail(result.stderr.strip() or "The accessibility helper failed.")
+    return result.stdout.strip()
 
 
 def doctor(directory, state):
@@ -112,33 +230,78 @@ def doctor(directory, state):
         fail("Loopback port is not owned by this run yet; see launch.log.")
     url = f'http://127.0.0.1:{state["port"]}/'
     opener = urllib.request.build_opener(urllib.request.ProxyHandler({}))
-    with opener.open(url, timeout=3) as response:
-        if response.status != 200:
-            fail("Vite did not serve the app.")
+    try:
+        opener.open(url, timeout=3).close()
+    except OSError as error:
+        fail(f"Vite did not serve the app: {error}")
     pid = app_pid(directory, state)
     snapshot = ax(directory, pid, "snapshot")
     if "AXButton\tAbrir configuración\t" not in snapshot or "AXButton\tAgregar Taco al pastor\t" not in snapshot:
         fail("Point of sale is not visible with its seeded catalog. Return to the POS or check launch.log.")
     with sqlite3.connect(database(directory).as_uri() + "?mode=ro", uri=True) as conn:
         applied = conn.execute("SELECT COUNT(*) FROM _sqlx_migrations WHERE success = 1").fetchone()[0]
-        print(f"ready revision={state['revision']} pid={pid} url={url} migrations={applied} db={database(directory)}")
+        return f"ready revision={state['revision']} pid={pid} url={url} migrations={applied} db={database(directory)}"
 
 
 def stop(directory, state):
+    stop_printer(directory)
     if state is not None:
-        group = state["group"]
-        if owned_processes(directory, group):
-            os.killpg(group, signal.SIGTERM)
-            for _ in range(50):
-                if not processes(group):
-                    break
-                time.sleep(0.2)
-            else:
-                fail("Verification processes did not exit; scratch and evidence preserved.")
+        terminate(directory, state["group"])
     for path in (directory / "scratch", database(directory).parent):
         if path.exists():
             shutil.rmtree(path)
-    print(f"stopped; evidence retained in {directory}")
+    return f"stopped; evidence retained in {directory}"
+
+
+COMMANDS = {
+    "doctor": "", "snapshot": "[--in NAME]", "pick": "PATH", "toggle": "NAME on|off [--in NAME] [--nth N]", "press": "ROLE NAME [--in NAME] [--nth N]", "fill": "NAME TEXT [--in NAME] [--nth N]",
+    "choose": "NAME OPTION [--in NAME] [--nth N]", "wait": "TEXT [--in NAME] [--gone] [--timeout SECONDS]", "close": "WINDOW", "screenshot": "FILE [--in WINDOW]",
+    "query": "SQL", "printer": "", "printed": "TEXT [COUNT]", "db-path": "", "restart": "", "stop": "",
+}
+
+
+def resolve_run(raw_directory):
+    directory = Path(raw_directory).resolve()
+    if directory.parent != STATE or len(directory.name) != 12 or any(c not in "0123456789abcdef" for c in directory.name) or not directory.is_dir():
+        fail("Not a verify-bako run directory.")
+    return directory
+
+
+def screenshot(directory, state, name, *options):
+    if Path(name).name != name or not name.endswith(".png"):
+        fail("Pass a .png file name without a path.")
+    window = ax(directory, app_pid(directory, state), "window-id", *options)
+    subprocess.run(["screencapture", "-x", "-l", window, str(directory / name)], check=True)
+    return f"saved {directory / name}"
+
+
+def perform(command, directory, state, extra):
+    if command == "stop" and not extra:
+        return stop(directory, state)
+    if command == "db-path" and not extra:
+        return str(database(directory))
+    if state is None:
+        fail("Run did not start; see launch.log and run stop.")
+    if command == "doctor" and not extra:
+        return doctor(directory, state)
+    if command == "restart" and not extra:
+        return restart(directory, state)
+    if command == "printer" and not extra:
+        return start_printer(directory)
+    if command == "printed" and len(extra) in (1, 2):
+        return printed(directory, *extra)
+    if command == "query" and len(extra) == 1:
+        return query(directory, extra[0])
+    if command in {"snapshot", "press", "fill", "choose", "toggle", "pick", "wait", "close"}:
+        return ax(directory, app_pid(directory, state), command, *extra)
+    if command == "screenshot" and extra:
+        return screenshot(directory, state, *extra)
+    fail(f"Usage: bako-verify {command} RUN {COMMANDS[command]}".rstrip())
+
+
+def record(directory, command, extra, outcome):
+    with (directory / "actions.log").open("a") as log:
+        log.write(f"{time.strftime('%H:%M:%S')} $ {shlex.join([command, *extra])}\n{outcome}\n\n")
 
 
 def main():
@@ -146,31 +309,22 @@ def main():
     if args == ["start"]:
         start()
         return
-    if len(args) < 2 or args[0] not in {"doctor", "snapshot", "press", "screenshot", "db-path", "stop"}:
-        fail("Usage: bako-verify start | doctor RUN | snapshot RUN | press RUN ROLE NAME | screenshot RUN FILE | db-path RUN | stop RUN")
+    if len(args) == 2 and args[0] == "serve-printer":
+        serve_printer(resolve_run(args[1]))
+        return
+    if len(args) < 2 or args[0] not in COMMANDS:
+        fail("\n".join(["Usage: bako-verify start", *(f"       bako-verify {name} RUN {usage}".rstrip() for name, usage in COMMANDS.items())]))
     command, raw_directory, *extra = args
-    directory = Path(raw_directory).resolve()
-    if directory.parent != STATE or len(directory.name) != 12 or any(c not in "0123456789abcdef" for c in directory.name) or not directory.is_dir():
-        fail("Not a verify-bako run directory.")
+    directory = resolve_run(raw_directory)
     state_path = directory / "run.json"
     state = json.loads(state_path.read_text()) if state_path.exists() else None
-    if command == "stop" and not extra:
-        stop(directory, state)
-    elif command == "db-path" and not extra:
-        print(database(directory))
-    elif state is None:
-        fail("Run did not start; see launch.log and run stop.")
-    elif command == "doctor" and not extra:
-        doctor(directory, state)
-    elif command == "snapshot" and not extra:
-        print(ax(directory, app_pid(directory, state), "snapshot"))
-    elif command == "press" and len(extra) == 2:
-        print(ax(directory, app_pid(directory, state), "press", *extra))
-    elif command == "screenshot" and len(extra) == 1 and Path(extra[0]).name == extra[0] and extra[0].endswith(".png"):
-        window = ax(directory, app_pid(directory, state), "window-id")
-        subprocess.run(["screencapture", "-x", "-l", window, str(directory / extra[0])], check=True)
-    else:
-        fail("Invalid command arguments.")
+    try:
+        outcome = perform(command, directory, state, extra)
+    except SystemExit as error:
+        record(directory, command, extra, f"FAILED: {error}")
+        raise
+    record(directory, command, extra, outcome)
+    print(outcome)
 
 
 if __name__ == "__main__":
