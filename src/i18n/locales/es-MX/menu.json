@@ -17,16 +17,15 @@
     "products": "Productos"
   },
   "customizationDialog": {
-    "title": "Personalizar",
     "addButton": "Agregar",
     "cancelButton": "Cancelar",
-    "commentsPlaceholder": "Escribí un comentario…",
+    "commentsPlaceholder": "Comentario",
     "requiredLabel": "Obligatorio",
-    "optionalLabel": "Opcional",
-    "missingSelectionHint": "Falta seleccionar {{groupName}}",
-    "summaryTotal": "Total",
     "decreaseOption": "Quitar uno de {{optionName}}",
-    "increaseOption": "Agregar otro {{optionName}}"
+    "increaseOption": "Agregar otro {{optionName}}",
+    "total": "Total",
+    "basePrice": "Precio base",
+    "missingGroup": "Falta elegir {{groupName}}"
   },
   "modifierBadge": {
     "label": "Personalizable"
