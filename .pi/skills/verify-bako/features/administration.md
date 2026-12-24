@@ -8,6 +8,7 @@ The operator opens a separate workspace for sales statistics and returns to the 
 - `admin-empty` shows a period without sales.
 - `admin-sales` adds up the sales of the period.
 - `admin-period` changes the period.
+- `admin-range` reads a custom date range.
 - `admin-return` switches back to the POS.
 
 ## How to get to it (user POV)
@@ -46,6 +47,13 @@ Preconditions: fresh run, doctor passes, POS visible.
   bako wait '53%'
   bako snapshot
   ```
+- **Custom range:** The same days of 2025 have no sales.
+  ```bash
+  bako press AXCheckBox Personalizado
+  bako fill year 2025 --nth 1
+  bako fill year 2025 --nth 2
+  bako wait 'No hay ventas en este periodo'
+  ```
 - **Return:** The seeded catalog is visible again.
   ```bash
   bako press AXButton Caja
@@ -54,6 +62,5 @@ Preconditions: fresh run, doctor passes, POS visible.
 
 ## Gotchas
 
-- Do not type dates in **Personalizado**: it can crash the page and leave Bako on its splash screen with the database locked. Use `bako restart` to recover.
 - **Productos más vendidos** leaves delivery orders out by design.
 - While Administration is visible, the doctor does not find the POS catalog.

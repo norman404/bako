@@ -58,4 +58,4 @@ Read the index, then open the recipe for the changed user path. These journeys d
 
 ## Not verified here
 
-USB and label printers, finding and installing a signed update, custom date ranges, and the relaunch of an installed app after a restore.
+USB and label printers, finding and installing a signed update, and the relaunch of an installed app after a restore.
