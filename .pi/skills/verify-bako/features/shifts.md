@@ -37,7 +37,7 @@ Preconditions: fresh run, doctor passes, POS visible.
   bako fill 'Efectivo contado' 540
   bako press AXButton 'Cerrar turno' --in 'Cerrar turno'
   bako wait '$545.00' --in 'Reporte de turno'
-  bako press AXButton Close --in 'Reporte de turno'
+  bako press AXButton Cerrar --in 'Reporte de turno'
   bako wait 'Abrir turno'
   bako query 'SELECT s.status,s.opening_cash,s.counted_cash,s.cash_difference,o.ticket_number FROM shifts s JOIN orders o ON o.shift_id=s.id'
   ```

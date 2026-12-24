@@ -42,7 +42,7 @@ Preconditions: fresh run, doctor passes, POS visible.
 - **Reprint the comanda:** Products start selected, and a second comanda arrives.
   ```bash
   bako press AXButton 'Reimprimir comanda' --in 'Acciones del pedido'
-  bako press AXButton 'Imprimir seleccionados'
+  bako press AXButton Imprimir --in 'Reimprimir comanda #1'
   bako wait 'Comanda #1 reenviada a imprimir'
   bako printed COMANDA 2
   ```

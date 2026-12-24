@@ -28,7 +28,8 @@ Preconditions: fresh run, doctor passes, POS visible.
   bako press AXButton '*Turno activo*'
   bako press AXButton '#1*'
   bako press AXButton Editar --in 'Acciones del pedido'
-  bako fill 'Cantidad Taco al pastor' 3
+  bako press AXButton 'Aumentar Taco al pastor'
+  bako press AXButton 'Aumentar Taco al pastor'
   bako fill 'Efectivo recibido' 200
   bako wait '$65.00' --in 'Editar pedido #1'
   bako press AXButton 'Guardar cambios'
@@ -38,7 +39,7 @@ Preconditions: fresh run, doctor passes, POS visible.
 - **Void:** The sale stays in the database and the query returns `13500|1`.
   ```bash
   bako press AXButton 'Anular pedido' --in 'Acciones del pedido'
-  bako press AXButton 'Anular pedido' --in '¿Anular pedido?'
+  bako press AXButton 'Anular pedido' --in '¿Anular pedido #1?'
   bako wait 'Efectivo Anulado'
   bako query 'SELECT total,voided_at IS NOT NULL FROM orders'
   ```
