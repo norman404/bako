@@ -1,6 +1,6 @@
 # BAKO.md
 
-This document is Bako's living architecture guide and the single source of truth for architectural decisions. It is stated in the present tense because the code matches it: all eleven modules are in the flat shape described below, and every rule here is enforceable against the tree as it stands.
+This document is Bako's living architecture guide and the single source of truth for architectural decisions.
 
 ## Product
 
@@ -32,7 +32,7 @@ Every change is evaluated against:
 
 ### Verify before claiming done
 
-This is the canonical gate list; other documents link here instead of restating it. The two groups are not equivalent — one is enforced for you, the other is not.
+This is the canonical gate list; other documents link here instead of restating it.
 
 **CI gate** — `.github/workflows/ci.yml` runs exactly these four, in this order:
 
@@ -45,7 +45,7 @@ cargo test --manifest-path src-tauri/Cargo.toml
 
 Lint uses Bun's built-in linter. The frontend build runs `bun check` before bundling with Vite. Vitest runs under Bun.
 
-**Local gate** — CI does **not** run this. Run it yourself whenever a change reaches `src-tauri/src/print/`:
+**Focused print run** — the full `cargo test` above already covers these tests. While a change is in `src-tauri/src/print/`, run only them for a faster loop:
 
 ```bash
 cd src-tauri && cargo test --lib print::
@@ -56,7 +56,7 @@ Before a release, `.pi/skills/bako-release/SKILL.md` enforces `bun run lint`, `b
 ## Conventions
 
 - Imports use the `@/` alias; never a relative path across a module boundary (`../../modules/x`).
-- File names are **kebab-case** (`use-updater.ts`, `order-drizzle.repository.ts`) — this is a deliberate divergence from terax's camelCase, kept because renaming every existing file would be pure churn with no behavioral gain. See `docs/architecture/module-system.md` §6.
+- File names are **kebab-case** (`use-updater.ts`, `order-drizzle.repository.ts`). The reasoning is in `docs/architecture/module-system.md` §6.
 - Commits follow Conventional Commits. **Never** add `Co-Authored-By` or other AI-attribution trailers.
 - Default to no comments. Add one only when it explains a non-obvious _why_ — a workaround, an invariant, a constraint — never a _what_.
 - `bun run <script>`, never bare `npm`/`npx`/`yarn`/`vitest`.
@@ -65,7 +65,7 @@ Before a release, `.pi/skills/bako-release/SKILL.md` enforces `bun run lint`, `b
 
 ### Two-process model
 
-The webview never touches SQLite, the filesystem, or printer hardware directly — everything goes through `invoke()` calls to commands registered in `src-tauri/src/lib.rs` and implemented in `src-tauri/src/commands.rs`:
+The webview never touches SQLite, the filesystem, or printer hardware directly — everything goes through `invoke()` calls to commands registered in `src-tauri/src/lib.rs`. The `db_*` commands that carry every query are in `src-tauri/src/database.rs` (see [Database](#database)); the rest are in `src-tauri/src/commands.rs`:
 
 | Command                    | Purpose                                                                                                 |
 | -------------------------- | ------------------------------------------------------------------------------------------------------- |
@@ -94,15 +94,14 @@ src/
 ├── modules/           the feature modules (see below)
 ├── settings/          native Settings window composition and views
 ├── styles/
-├── assets/
 └── main.tsx
 ```
 
 There is no `shared/` folder. It is the name that lets anything end up in it, so it does not exist: the Drizzle client and schema live in `db/`, the i18n engine and locales in `i18n/`, reusable UI in `components/`. Every folder is named after what it holds.
 
-`src/lib/` is flat — `currency.ts`, `color.ts`, `utils.ts`, `platform.ts`, `app-version.ts`, `use-mount-effect.ts` — and stays that way. It holds small generic utilities, never a feature's code, and never subfolders.
+`src/lib/` is flat and stays that way. It holds small generic utilities, never a feature's code, and never subfolders.
 
-The reasoning behind each destination — including what `src/shared/` held before it was retired — is in [`docs/architecture/module-system.md`](docs/architecture/module-system.md) §1.
+The reasoning behind each destination is in [`docs/architecture/module-system.md`](docs/architecture/module-system.md) §1.
 
 ### Module system
 
@@ -140,9 +139,9 @@ Nothing else reaches past a barrel, and any additional exception is a decision t
 
 ### Database
 
-`src/db/client.ts` is the only thing that talks to SQLite. It wraps `drizzle-orm/sqlite-proxy` around `@tauri-apps/plugin-sql`'s `Database.load("sqlite:bako.db")` connection.
+`src/db/client.ts` is the only frontend code that talks to SQLite. It wraps `drizzle-orm/sqlite-proxy` around the `db_execute` and `db_select` commands, which run every query on one pinned connection in `src-tauri/src/database.rs`. `@tauri-apps/plugin-sql` only creates the file and applies pending migrations in `initDatabase()`, and its pool is closed right after: the pool spreads `BEGIN`, the statements and `COMMIT` across connections, which breaks transactions.
 
-Every operation — reads, writes, `closeDatabase()`, and everything inside `withTransaction()` — is funneled through `runExclusive()`, a hand-rolled promise chain backed by a module-level `databaseQueue: Promise<void>` (no mutex library involved). This exists because `withTransaction` issues raw `BEGIN`/`COMMIT`/`ROLLBACK` on the same shared connection every other query uses — without the queue, a concurrent query could execute inside another operation's transaction.
+Every query, `closeDatabase()` and each `withTransaction()` call is funneled through `runExclusive()`, a hand-rolled promise chain backed by a module-level `databaseQueue: Promise<void>` (no mutex library involved). `withTransaction()` opens the transaction with `db_begin`, passes its `transactionId` to every statement issued through the `tx` client it hands to the callback, and ends it with `db_commit` or `db_rollback`.
 
 `src/db/schema.ts` declares the tables. Migrations run **exclusively** through Tauri (`tauri_plugin_sql`, registered in `src-tauri/src/lib.rs` as a `Vec<Migration>`); there is no TypeScript migration runner, and an applied migration is immutable. `src-tauri/migrations/` has a filename gap — `0003_payments.sql` jumps to `0005_system_settings.sql`, no `0004_*.sql` — but the registered `version` field is fully sequential with no gap; nothing in the codebase explains the missing filename, and the sequence must not be "fixed" by renumbering shipped files. Full detail in [`docs/architecture/database.md`](docs/architecture/database.md).
 
@@ -174,7 +173,7 @@ Frontend tests are co-located as `*.test.ts` under `src/`; Rust tests normally l
 
 ## Migration strategy
 
-The migration to this structure is complete — all eleven modules are flat, no layer folders remain under `src/modules/`, and `src/shared/` is deleted. The rules below are what keeps it that way; they govern every future change, not a one-time move.
+These rules govern every structural change:
 
 1. New features use the flat module structure from day one. A module is never born with layer folders "to be flattened later".
 2. Existing modules are simplified when meaningful work already touches them — not as a standalone refactor. Restructuring without a reason is churn with a rollback risk.

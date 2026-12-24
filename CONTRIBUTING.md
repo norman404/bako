@@ -200,7 +200,6 @@ refactor/<short-description>
 ### Before opening a PR
 
 - [ ] The canonical gate in [`BAKO.md`](./BAKO.md#verify-before-claiming-done) passes — CI runs exactly that list and fails the PR otherwise
-- [ ] If the change reaches `src-tauri/src/print/`, the local Rust gate in that same section passes too — CI does **not** run it for you
 - [ ] New behavior is covered by tests written **first** (Red phase observed)
 - [ ] Commits follow Conventional Commits, no AI-attribution trailers
 - [ ] No unrelated formatting churn

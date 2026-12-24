@@ -8,7 +8,7 @@ A local-first desktop point-of-sale (POS) application for restaurants, cafeteria
 ![Node](https://img.shields.io/badge/node-%3E%3D20-green)
 ![Bun](https://img.shields.io/badge/Bun-%3E%3D1.5.0-black)
 
-Bako is a single-screen desktop POS built with **Tauri 2 + React 19 + TypeScript**. The UI runs on Vite and persists data locally in **SQLite** through `@tauri-apps/plugin-sql` and **Drizzle ORM**. No application backend is required for the core local workflow.
+Bako is a single-screen desktop POS built with **Tauri 2 + React 19 + TypeScript**. The UI runs on Vite and persists data locally in **SQLite** through Tauri commands in Rust and **Drizzle ORM**. No application backend is required for the core local workflow.
 
 The project is moving toward a flat, feature-oriented module architecture internally, with [`BAKO.md`](BAKO.md) as the living architecture document.
 
@@ -37,7 +37,7 @@ The project is moving toward a flat, feature-oriented module architecture intern
 | State & data | TanStack Query, Zustand, neverthrow |
 | Time & utilities | lucide-react, clsx, tailwind-merge |
 | Desktop | Tauri 2 |
-| Local database | SQLite via `@tauri-apps/plugin-sql` |
+| Local database | SQLite via Tauri commands (`sqlx`); migrations via `@tauri-apps/plugin-sql` |
 | ORM | Drizzle ORM + drizzle-kit |
 | Testing | Vitest + Rust `cargo test` |
 

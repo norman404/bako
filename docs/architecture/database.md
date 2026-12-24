@@ -5,15 +5,19 @@ This guide elaborates on [`BAKO.md`](../../BAKO.md). If anything here conflicts 
 ## Client (`src/db/client.ts`)
 
 The frontend never talks to SQLite directly. It goes through
-`drizzle-orm/sqlite-proxy`, wired to `@tauri-apps/plugin-sql`'s `Database.load("sqlite:bako.db")`
-connection. Drizzle only shapes queries and results; the actual SQL execution is a
-proxy function (`executeSql`) that forwards `run` / `all` / `values` / `get` calls to
-the Tauri SQL plugin over IPC.
+`drizzle-orm/sqlite-proxy`. Drizzle only shapes queries and results; the actual SQL
+execution is a proxy function (`executeSql`) that forwards `run` calls to the
+`db_execute` Tauri command and `all` / `values` / `get` calls to `db_select`. Both run on
+a single pinned connection held by `DatabaseState` in `src-tauri/src/database.rs`.
+
+`@tauri-apps/plugin-sql` only creates the file and applies pending migrations at startup.
+It does not carry queries: its pool can run `BEGIN`, the statements and `COMMIT` on
+different connections, which breaks transactions.
 
 ### Serialization: `runExclusive` + `databaseQueue`
 
-All database access — reads, writes, `closeDatabase()`, and every operation inside
-`withTransaction()` — is funneled through a single function:
+All database access — every query on `db`, `closeDatabase()`, and each `withTransaction()`
+call as a whole — is funneled through a single function:
 
 ```ts
 function runExclusive<T>(operation: () => Promise<T>): Promise<T> {
@@ -24,29 +28,27 @@ function runExclusive<T>(operation: () => Promise<T>): Promise<T> {
 ```
 
 `databaseQueue` is a module-level `Promise<void>` that each call chains onto. There is
-no mutex library and no `Mutex`/semaphore type involved — it's a hand-rolled promise
-chain that guarantees at most one operation is in flight against the shared SQLite
-connection at any time, in call order.
+no mutex library involved on the TypeScript side — it's a hand-rolled promise chain that
+guarantees at most one operation is in flight at any time, in call order. A whole
+transaction counts as one operation.
 
-This exists because `withTransaction()` issues raw `BEGIN` / `COMMIT` / `ROLLBACK`
-statements on the **same shared connection** (`sqlClient`) that every other query
-uses. There is no per-transaction connection or driver-level locking. Without
-`runExclusive` serializing every call, a second concurrent query could execute
-between another operation's `BEGIN` and `COMMIT` on that same connection, corrupting
-the transaction or interleaving unrelated statements inside it. The queue is what
-makes `withTransaction` safe to use at all.
+Transactions are also isolated in Rust. `db_begin` locks the pinned connection, runs
+`BEGIN IMMEDIATE` and returns a `transactionId`. Every statement issued through the `tx`
+client carries that id, and `db_commit` or `db_rollback` releases the connection. A query
+without the id waits until then, so it cannot run inside another operation's transaction.
 
 ### Exports
 
 - `db` — the Drizzle instance, created via `createDatabase(execute)`, where every
   `execute` call is wrapped in `runExclusive`.
-- `initDatabase()` — opens the Tauri SQL connection (`getSqlClient()`). Called once
-  from `src/main.tsx` at startup.
-- `closeDatabase()` — closes the connection through `runExclusive`; used by the database
-  backup/restore flow in `settings` before swapping the `bako.db` file.
-- `withTransaction(operation)` — runs `operation` inside `BEGIN`/`COMMIT`/`ROLLBACK`,
-  itself wrapped in `runExclusive`. Used today by the data access in `checkout` and in
-  `shift-reports`.
+- `initDatabase()` — loads `bako.db` through `@tauri-apps/plugin-sql`, which creates the
+  file and applies pending migrations, then closes that pool. Called once from
+  `src/main.tsx` at startup. The pinned connection opens on the first query.
+- `closeDatabase()` — closes the pinned connection (`db_close`) through `runExclusive`;
+  used by the database backup/restore flow in `settings` before swapping the `bako.db`
+  file. The next query reopens it.
+- `withTransaction(operation)` — runs `operation` between `db_begin` and `db_commit`, or
+  `db_rollback` if it throws, as a single `runExclusive` operation.
 - `DatabaseClient` — the type of `db`, used to type transaction callbacks.
 
 ## Schema (`src/db/schema.ts`)
@@ -56,7 +58,8 @@ The tables, all declared with `sqliteTable(...)`:
 `menus`, `categories`, `products`, `productMenus`, `modifierGroups`, `modifierOptions`,
 `categoryModifierGroups`, `productModifierGroups`, `orderItemModifiers`,
 `shifts`, `orders`, `payments`, `cashMovements`, `orderItems`, `printers`,
-`systemSettings`, `featureFlags`.
+`systemSettings`, `featureFlags`, `productComponents`, `promotions`, `promotionTargets`,
+`orderPromotions`.
 
 Delivery orders use `orders.channel`, `delivery_reference`, `confirmed_at`, and
 `financial_shift_id`. `shift_id` preserves the creation shift; money belongs to the
@@ -106,7 +109,7 @@ This adapter is unrelated to migrations. It opens a direct `bun:sqlite` connecti
 to an **already-migrated** `bako.db` file (located via the OS-specific app-data path
 in `scripts/seed.ts`) and exposes the minimal `exec` / `prepare` / `close` surface
 `scripts/seed.ts` needs to run `src-tauri/seeds/seed-menu.sql` from the CLI
-(`bun run seed`). It bypasses Drizzle and the Tauri SQL plugin entirely — it's a
+(`bun run seed`). It bypasses Drizzle and the Tauri commands entirely — it's a
 one-off seeding tool, not a second database client for the app.
 
 ## Invariant
