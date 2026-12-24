@@ -1,17 +1,18 @@
-import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import { QueryClientProvider } from "@tanstack/react-query";
 import { createRoot } from "react-dom/client";
 import { toast } from "sonner";
 
 import { App } from "./app/App";
 import { Toaster } from "@/components/ui/Toaster";
 import { initDatabase } from "@/db/client";
+import { createQueryClient } from "@/lib/create-query-client";
 import { consumeDatabaseRestoreFailure, useSettingsStore } from "@/modules/settings";
 import { useFeatureFlagsStore } from "@/modules/feature-flags";
 import { initI18n, I18nProvider, i18n } from "@/i18n";
 import { wireI18nWithSettings } from "@/i18n/sync-with-settings";
 import "./styles/app.css";
 
-const queryClient = new QueryClient();
+const queryClient = createQueryClient();
 const rootElement = document.getElementById("root");
 
 if (!rootElement) {
