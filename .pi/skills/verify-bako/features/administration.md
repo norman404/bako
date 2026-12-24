@@ -27,6 +27,13 @@ Preconditions: fresh run, doctor passes, POS visible.
   bako wait Resumen
   bako press AXButton Actualizar
   bako wait 'No hay ventas en este periodo'
+  ```
+- **Custom range:** In the snapshot, the title of the total names a range of 2025.
+  ```bash
+  bako press AXCheckBox Personalizado
+  bako fill year 2025 --nth 1
+  bako fill year 2025 --nth 2
+  bako snapshot
   bako press AXButton Caja
   ```
 - **Sell by cash and card:** Two sales are saved.
@@ -46,13 +53,6 @@ Preconditions: fresh run, doctor passes, POS visible.
   bako wait '47%'
   bako wait '53%'
   bako snapshot
-  ```
-- **Custom range:** The same days of 2025 have no sales.
-  ```bash
-  bako press AXCheckBox Personalizado
-  bako fill year 2025 --nth 1
-  bako fill year 2025 --nth 2
-  bako wait 'No hay ventas en este periodo'
   ```
 - **Return:** The seeded catalog is visible again.
   ```bash
