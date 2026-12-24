@@ -7,6 +7,8 @@ A buy N, pay M promotion discounts matching units automatically, and only while 
 - `promotion-create` defines the units and the product.
 - `promotion-sell` applies the discount in the ticket.
 - `promotion-schedule` stops the discount outside the chosen days.
+- `promotion-pause` turns a promotion off from the list.
+- `promotion-expire` marks a promotion whose dates have passed.
 
 ## How to get to it (user POV)
 
@@ -50,6 +52,25 @@ Preconditions: fresh run, doctor passes, POS visible.
 - **Prove persistence:** Expect `1|2500|2x1 en Coca|2500` and `2|5000||`.
   ```bash
   bako query 'SELECT o.ticket_number,o.total,p.name_snapshot,p.discount_amount FROM orders o LEFT JOIN order_promotions p ON p.order_id=o.id ORDER BY 1'
+  ```
+
+- **Pause:** The list reads `Pausada`, and saving the form keeps it paused: the query returns `0`.
+  ```bash
+  admin Promociones
+  bako toggle '2x1 en Coca activa' off
+  bako wait Pausada
+  bako press AXButton '2x1 en Coca*'
+  bako press AXButton 'Guardar cambios'
+  bako query 'SELECT is_active FROM promotions'
+  ```
+- **Expire:** With an end date in the past, the list reads `Vencida`.
+  ```bash
+  bako press AXButton '2x1 en Coca*'
+  bako fill month 1 --nth 2
+  bako fill day 1 --nth 2
+  bako fill year 2026 --nth 2
+  bako press AXButton 'Guardar cambios'
+  bako wait Vencida
   ```
 
 ## Gotchas
