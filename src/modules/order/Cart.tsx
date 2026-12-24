@@ -81,7 +81,7 @@ function Cart({
               if (isOrderChannel(value)) onChannelChange(value);
             }}
           />
-          <div className={cn("grid gap-2.5", isDelivery && "wide:grid-cols-2")}>
+          <div className="grid gap-2.5">
             {isDelivery ? (
               <InlineField
                 label={t("delivery.referenceShort")}
