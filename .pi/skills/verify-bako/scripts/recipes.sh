@@ -42,15 +42,15 @@ add_printer() {
 }
 
 admin() {
-  bako press AXButton Administración && bako press AXRadioButton "$1"
+  bako press AXButton Administración && bako press AXButton "$1"
 }
 
 assign_comanda() {
   admin Categorías &&
     bako press AXButton "$1*" &&
-    bako choose 'Impresora de comanda' "$2*" &&
+    bako choose Impresora "$2*" &&
     bako press AXButton 'Guardar cambios' &&
-    bako press AXButton POS
+    bako press AXButton Caja
 }
 
 open_shift() {

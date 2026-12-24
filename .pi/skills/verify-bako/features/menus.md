@@ -22,14 +22,15 @@ Preconditions: fresh run, doctor passes, POS visible.
   ```bash
   features on 'Múltiples menús'
   admin Menús
-  bako press AXButton 'Crear menú'
+  bako press AXButton 'Nuevo menú'
   bako fill Nombre Noche
-  bako press AXButton 'Crear menú' --nth 2
+  bako press AXButton 'Crear menú'
+  bako wait 'Guardar cambios'
   bako query 'SELECT name,is_default FROM menus ORDER BY 1'
   ```
 - **Assign:** The query returns `Default Menu` and `Noche`.
   ```bash
-  bako press AXRadioButton Productos
+  bako press AXButton Productos
   bako press AXButton 'Coca Cola*'
   bako toggle Noche on
   bako press AXButton 'Guardar cambios'
@@ -37,7 +38,7 @@ Preconditions: fresh run, doctor passes, POS visible.
   ```
 - **Filter:** Only the assigned product remains, then the default menu returns.
   ```bash
-  bako press AXButton POS
+  bako press AXButton Caja
   bako choose Menú Noche
   bako wait 'Agregar Taco al pastor' --gone
   bako wait 'Agregar Coca Cola'
@@ -47,4 +48,5 @@ Preconditions: fresh run, doctor passes, POS visible.
 
 ## Gotchas
 
-- `Crear menú` names both the button that opens the form and the one that submits it. The second is the submit.
+- A product without a menu never reaches the POS. Its form warns about it.
+- The default menu cannot be deleted. Choose another default first.

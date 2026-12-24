@@ -10,7 +10,7 @@ A composite product sells several catalog products together at its own price.
 ## How to get to it (user POV)
 
 - Turn on **Promociones** in **Configuración → Características**.
-- Open **Administración → Productos → Nuevo** and check **Producto compuesto (paquete)**.
+- Open **Administración → Productos → Nuevo** and turn on **Producto compuesto (paquete)**.
 - Choose the package in the POS like any product.
 
 ## Driving it with macOS Accessibility
@@ -21,22 +21,20 @@ Preconditions: fresh run, doctor passes, POS visible.
   ```bash
   features on Promociones
   admin Productos
-  bako press AXButton Nuevo
+  bako press AXButton 'Nuevo producto'
   bako fill Nombre 'Combo dulce'
   bako fill Precio 80
-  bako press AXCheckBox 'Producto compuesto (paquete)'
-  bako choose 'Productos incluidos' 'Churros con cajeta*'
-  bako press AXButton Agregar
-  bako choose 'Productos incluidos' 'Flan napolitano*'
-  bako press AXButton Agregar
+  bako toggle 'Producto compuesto (paquete)' on
+  bako choose 'Agregar producto' 'Churros con cajeta*'
+  bako choose 'Agregar producto' 'Flan napolitano*'
   bako wait '$15.00'
-  bako press AXButton 'Guardar producto'
-  bako wait 'Archivar Combo dulce'
+  bako press AXButton 'Crear producto'
+  bako wait 'Guardar cambios'
   bako query 'SELECT component_product_id,quantity FROM product_components ORDER BY 1'
   ```
 - **Sell:** The package is charged at $80.00.
   ```bash
-  bako press AXButton POS
+  bako press AXButton Caja
   bako press AXButton 'Agregar Combo dulce'
   charge 80.00 1
   ```

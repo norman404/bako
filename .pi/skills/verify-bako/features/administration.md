@@ -4,7 +4,7 @@ The operator opens a separate workspace for sales statistics and returns to the 
 
 ## Sub-features
 
-- `admin-open` switches from the POS to the dashboard.
+- `admin-open` switches from the POS to the summary.
 - `admin-empty` shows a period without sales.
 - `admin-sales` adds up the sales of the period.
 - `admin-period` changes the period.
@@ -14,19 +14,19 @@ The operator opens a separate workspace for sales statistics and returns to the 
 
 - Choose **Administración** in the POS sidebar. **Resumen** is the default view.
 - Choose **Hoy**, **Semana** or **Mes**, and **Actualizar** to refresh.
-- Choose **POS** to return to the catalog.
+- Choose **Caja** to return to the catalog.
 
 ## Driving it with macOS Accessibility
 
 Preconditions: fresh run, doctor passes, POS visible.
 
-- **Open without sales:** The dashboard opens on **Semana**, and `Actualizar` shows no sales, not an error.
+- **Open without sales:** **Resumen** opens on **Semana**, and `Actualizar` shows no sales, not an error.
   ```bash
   bako press AXButton Administración
-  bako wait 'Estadísticas de ventas'
+  bako wait Resumen
   bako press AXButton Actualizar
-  bako wait 'No hay ventas en este periodo.'
-  bako press AXButton POS
+  bako wait 'No hay ventas en este periodo'
+  bako press AXButton Caja
   ```
 - **Sell by cash and card:** Two sales are saved.
   ```bash
@@ -37,18 +37,18 @@ Preconditions: fresh run, doctor passes, POS visible.
   bako press AXCheckBox Tarjeta
   collect 50.00 2
   ```
-- **Read the statistics:** Sales add up to $95.00, split by payment method and by product.
+- **Read the statistics:** Sales add up to $95.00. In the snapshot, **Efectivo** has 47% and $45.00, **Tarjeta** 53% and $50.00, and each product 1 unit.
   ```bash
   bako press AXButton Administración
   bako press AXCheckBox Hoy
-  bako wait '$95.00' --in Resumen
-  bako wait '$45.00 · 47%' --in Resumen
-  bako wait '$50.00 · 53%' --in Resumen
-  bako snapshot --in Resumen
+  bako wait '$95.00'
+  bako wait '47%'
+  bako wait '53%'
+  bako snapshot
   ```
 - **Return:** The seeded catalog is visible again.
   ```bash
-  bako press AXButton POS
+  bako press AXButton Caja
   bako doctor
   ```
 

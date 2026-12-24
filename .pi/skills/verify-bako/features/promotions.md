@@ -21,15 +21,15 @@ Preconditions: fresh run, doctor passes, POS visible.
   ```bash
   features on Promociones
   admin Promociones
+  bako press AXButton 'Nueva promoción'
   bako fill Nombre '2x1 en Coca'
-  bako choose 'Aplica a' 'Coca Cola*'
-  bako press AXButton Agregar
+  bako choose Agregar 'Coca Cola'
   bako press AXButton 'Crear promoción'
   bako wait 'Activa ahora'
   ```
 - **Sell:** Two units are charged as one.
   ```bash
-  bako press AXButton POS
+  bako press AXButton Caja
   bako press AXButton 'Agregar Coca Cola'
   bako press AXButton 'Agregar Coca Cola'
   charge 25.00 1
@@ -42,7 +42,7 @@ Preconditions: fresh run, doctor passes, POS visible.
   bako toggle "${DAYS[$(date +%u)-1]}" off
   bako press AXButton 'Guardar cambios'
   bako wait Programada
-  bako press AXButton POS
+  bako press AXButton Caja
   bako press AXButton 'Agregar Coca Cola'
   bako press AXButton 'Agregar Coca Cola'
   charge 50.00 2
@@ -54,5 +54,5 @@ Preconditions: fresh run, doctor passes, POS visible.
 
 ## Gotchas
 
-- Options in **Aplica a** include the price. Match them with a trailing `*`.
+- **Agregar** also offers whole categories, as `Cualquier producto de Bebidas`.
 - Days follow the local clock, so do not run the schedule step around midnight.

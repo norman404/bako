@@ -11,7 +11,7 @@ The operator opens native Settings from either workspace, reads the database loc
 
 ## How to get to it (user POV)
 
-- Choose **Configuración** in the POS sidebar, or the gear with that name in the Administration header.
+- Choose **Configuración** in the POS sidebar, or in the Administration sidebar.
 - Choose **Sistema**.
 
 ## Driving it with macOS Accessibility
@@ -42,7 +42,7 @@ Preconditions: fresh run, doctor passes, POS visible.
   admin Resumen
   settings Sistema
   bako close "$CFG"
-  bako press AXButton POS
+  bako press AXButton Caja
   ```
 
 ## Gotchas

@@ -44,7 +44,7 @@ Preconditions: fresh run, doctor passes, POS visible.
 - **Read the history:** The closed shift shows one order and its total.
   ```bash
   admin Turnos
-  bako wait '1 Órdenes'
+  bako wait '1 orden'
   bako wait '$45.00'
   ```
 
