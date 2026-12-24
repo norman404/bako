@@ -67,7 +67,6 @@ function getDefaultCashInput(paymentMode: CheckoutPaymentMode, total: number): s
 function getPaymentSummary(breakdown: PaymentBreakdown) {
   return {
     cashAppliedAmount: breakdown.cashApplied,
-    cashReceivedAmount: breakdown.cashReceived,
     cardAmount: breakdown.cardAmount,
     changeAmount: breakdown.changeAmount,
   };

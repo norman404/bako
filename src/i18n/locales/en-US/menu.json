@@ -1,25 +1,19 @@
 {
   "productGrid": {
-    "emptyTitle": "The menu is empty in this section",
-    "emptyHint": "Try another category",
     "popularBadge": "Popular",
     "priceLabel": "Price",
     "addAriaLabel": "Add {{productName}}",
-    "timeUnit": "m"
+    "timeUnit": "m",
+    "loading": "Loading products"
   },
   "categoryNav": {
     "ariaLabel": "Filter products by category",
     "all": "All"
   },
   "menuSelector": {
-    "label": "Menu",
-    "placeholder": "Select a menu",
-    "ariaLabel": "Select menu",
-    "default": "Default"
+    "label": "Menu"
   },
   "sectionTitles": {
-    "menu": "Menu",
-    "categories": "Categories",
     "products": "Products"
   },
   "customizationDialog": {

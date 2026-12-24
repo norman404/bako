@@ -7,6 +7,7 @@ import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { NavItem } from "@/components/ui/NavItem";
 import { SegmentedControl } from "@/components/ui/SegmentedControl";
 import { formatPosCurrency } from "@/lib/currency";
 import { useCategories } from "@/modules/menu";
@@ -166,21 +167,21 @@ export function DeliveryPendingButton() {
 
   return (
     <>
-      <Button
-        variant="ghost"
-        size="small"
-        className="h-7 gap-2 rounded-card px-2 text-xs text-text-muted"
+      <NavItem
+        icon={Bike}
+        label={t("delivery.toolbar")}
         aria-label={isError ? t("delivery.loadFailed") : t("delivery.pendingButton", { count: pending.length })}
+        trailing={
+          isError ? (
+            <AlertCircle className="size-4 text-warning" aria-hidden="true" />
+          ) : pending.length > 0 ? (
+            <span className="inline-flex h-6 min-w-6 items-center justify-center rounded-[7px] bg-text-muted px-1.5 text-xs font-[550] text-surface-sunken max-wide:h-[18px] max-wide:min-w-[18px] max-wide:rounded-sm max-wide:px-1 max-wide:text-2xs">
+              {pending.length}
+            </span>
+          ) : null
+        }
         onClick={() => setOpen(true)}
-      >
-        <Bike className="h-3.5 w-3.5" aria-hidden="true" />
-        {t("delivery.toolbar")}
-        {isError ? <AlertCircle className="h-3.5 w-3.5 text-warning" aria-hidden="true" /> : (
-          <span className="inline-flex h-5 min-w-5 items-center justify-center rounded-sm bg-primary/10 px-1 text-2xs text-primary-strong">
-            {isLoading ? "…" : pending.length}
-          </span>
-        )}
-      </Button>
+      />
       <Dialog open={open} onOpenChange={setOpen}>
         <DialogContent className="flex max-h-[calc(100dvh-2rem)] w-[calc(100vw-2rem)] max-w-lg flex-col overflow-hidden p-0">
           <header className="flex shrink-0 items-start justify-between gap-3 border-b border-border p-4 sm:px-5">

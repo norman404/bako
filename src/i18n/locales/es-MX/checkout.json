@@ -5,35 +5,24 @@
     "saving": "Guardando"
   },
   "modal": {
-    "ariaLabel": "Confirmar cobro",
-    "eyebrow": "Nueva venta",
-    "title": "Cobro",
-    "closeAriaLabel": "Cerrar"
+    "title": "Cobro"
   },
   "payment": {
-    "eyebrow": "Medio de pago",
-    "title": "¿Cómo cobramos?",
+    "methodLabel": "Medio de pago",
     "cash": "Efectivo",
     "card": "Tarjeta",
     "mixed": "Mixto",
     "receivedLabel": "Efectivo recibido",
     "appliedLabel": "Efectivo aplicado",
-    "mixedHint": "La tarjeta completa automáticamente el saldo restante.",
-    "cashHint": "Podés recibir un monto mayor y calcular el cambio.",
-    "cardApplied": "Cobro exacto con tarjeta",
     "cardRemaining": "Tarjeta restante",
-    "complete": "El cobro está completo",
-    "summary": {
-      "total": "Total final",
-      "cashApplied": "Efectivo aplicado",
-      "cashReceived": "Efectivo recibido",
-      "cardPayment": "Cobro con tarjeta",
-      "change": "Cambio",
-      "dash": "—"
-    }
+    "terminal": "Cobra en la terminal",
+    "change": "Cambio",
+    "missing": "Faltan",
+    "mixedRequired": "Ingresa el efectivo aplicado",
+    "mixedTooHigh": "Debe ser menor a {{total}}"
   },
   "orderSummary": {
-    "title": "Cuenta"
+    "total": "Total"
   },
   "errors": {
     "invalidPaymentMethod": "El método de pago debe ser efectivo o tarjeta.",

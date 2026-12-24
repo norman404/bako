@@ -1,11 +1,11 @@
-import { LayoutDashboard, Menu, SearchX, Settings, X } from "lucide-react";
 import { toast } from "sonner";
 import { useShallow } from "zustand/react/shallow";
 import { useTranslation } from "react-i18next";
 import { useRef, useState } from "react";
 
+import { PosSidebar } from "@/app/pos-sidebar";
 import { Button } from "@/components/ui/button";
-
+import { EmptyState } from "@/components/ui/EmptyState";
 import {
   CheckoutModal,
   buildOrderItemsInput,
@@ -19,13 +19,16 @@ import {
 import { usePrinters } from "@/modules/printer";
 import { PRINTER_ROLE } from "@/modules/printer";
 import {
+  CATEGORY_NAV_LAYOUT,
   CategoryNav,
   MenuSelector,
   PRODUCT_KIND,
   ProductCustomizationDialog,
   ProductGrid,
+  ProductGridSkeleton,
   ProductSearch,
   useFilteredProducts,
+  useMenuStore,
   useMenus,
   useProductModifierGroupsMap,
   type Product,
@@ -43,15 +46,28 @@ import {
   type CartPricing,
 } from "@/modules/order";
 import { usePromotions } from "@/modules/promotions";
-import { ShiftButton, CashMovementsButton, DeliveryPendingButton, useActiveShift } from "@/modules/shift-reports";
+import { useActiveShift } from "@/modules/shift-reports";
 import { useFeatureFlagsStore } from "@/modules/feature-flags";
 import { POS_CATEGORY_FILTER, usePosStore } from "@/modules/pos";
-import { formatPosCurrency } from "@/lib/currency";
-import { IS_MAC } from "@/lib/platform";
 
 interface PosWorkspaceProps {
   onOpenAdmin: () => void;
   onOpenSettings: () => void;
+}
+
+function withCurrentProducts(item: CartItem, productsById: Map<string, Product>): CartItem {
+  const currentProduct = productsById.get(item.product.id);
+  const synced = currentProduct ? { ...item, product: currentProduct } : item;
+  if (!synced.composite) return synced;
+  return {
+    ...synced,
+    composite: {
+      components: synced.composite.components.map((component) => ({
+        product: productsById.get(component.product.id) ?? component.product,
+        quantity: component.quantity,
+      })),
+    },
+  };
 }
 
 export function PosWorkspace({ onOpenAdmin, onOpenSettings }: PosWorkspaceProps) {
@@ -70,33 +86,25 @@ export function PosWorkspace({ onOpenAdmin, onOpenSettings }: PosWorkspaceProps)
   const { data: activeShift } = useActiveShift();
 
   const {
-    selectedCategory,
     setSelectedCategory,
     checkoutSessionKey,
     isCheckoutOpen,
     openCheckoutModal,
     closeCheckoutModal,
-    isMobileCartOpen,
-    openMobileCart,
-    closeMobileCart,
-    toggleMobileCart,
   } = usePosStore(
     useShallow((state) => ({
-      selectedCategory: state.selectedCategory,
       setSelectedCategory: state.setSelectedCategory,
       checkoutSessionKey: state.checkoutSessionKey,
       isCheckoutOpen: state.isCheckoutOpen,
       openCheckoutModal: state.openCheckout,
       closeCheckoutModal: state.closeCheckout,
-      isMobileCartOpen: state.isMobileCartOpen,
-      openMobileCart: state.openMobileCart,
-      closeMobileCart: state.closeMobileCart,
-      toggleMobileCart: state.toggleMobileCart,
     })),
   );
 
   const {
     currentOrder,
+    activeLineId,
+    toggleLine,
     orderName,
     channel,
     deliveryReference,
@@ -112,6 +120,8 @@ export function PosWorkspace({ onOpenAdmin, onOpenSettings }: PosWorkspaceProps)
   } = useOrderStore(
     useShallow((state) => ({
       currentOrder: state.currentOrder,
+      activeLineId: state.activeLineId,
+      toggleLine: state.toggleLine,
       orderName: state.orderName,
       channel: state.channel,
       deliveryReference: state.deliveryReference,
@@ -139,11 +149,15 @@ export function PosWorkspace({ onOpenAdmin, onOpenSettings }: PosWorkspaceProps)
   // Sync selectedMenuId with defaultMenuId when it changes (only if not manually set)
   const activeMenuId = selectedMenuId ?? defaultMenuId;
 
-  const { products, categories, visibleProducts, productCountByCategory, isLoading } =
+  const { products, categories, activeCategoryId, visibleProducts, productCountByCategory, isLoading } =
     useFilteredProducts({
       menuId: multipleMenusEnabled ? activeMenuId : null,
       categoriesEnabled,
     });
+
+  const activeCategory = categories.find((category) => category.id === activeCategoryId);
+  const searchQuery = useMenuStore((state) => state.productSearch).trim();
+  const clearProductSearch = useMenuStore((state) => state.clearProductSearch);
 
   const modifierGroupsEnabled = flags.modifier_groups_enabled ?? false;
   const productModifierGroups = useProductModifierGroupsMap(products);
@@ -163,34 +177,11 @@ export function PosWorkspace({ onOpenAdmin, onOpenSettings }: PosWorkspaceProps)
   const { printCommands } = usePrintCommands({ enabled: comandasEnabled, categories });
 
   const productsById = new Map(products.map((product) => [product.id, product]));
-  const synchronizedCartItems = currentOrder.map((item) => {
-    const currentProduct = productsById.get(item.product.id);
-    const synced = currentProduct ? { ...item, product: currentProduct } : item;
-    if (!synced.composite) return synced;
-    return {
-      ...synced,
-      composite: {
-        components: synced.composite.components.map((component) => ({
-          product: productsById.get(component.product.id) ?? component.product,
-          quantity: component.quantity,
-        })),
-      },
-    };
-  });
+  const synchronizedCartItems = currentOrder.map((item) => withCurrentProducts(item, productsById));
   const { data: promotions = [] } = usePromotions({ enabled: promotionsEnabled });
   const cartPricing = priceCart(synchronizedCartItems, promotionsEnabled ? promotions : [], {
     applyDiscounts: promotionsEnabled && channel === ORDER_CHANNEL.LOCAL,
   });
-  const cartTotals = cartPricing;
-
-  const emptyStateTitle =
-    selectedCategory === POS_CATEGORY_FILTER.ALL
-      ? t('empty.noProducts')
-      : t('empty.noProductsInCategory');
-  const emptyStateHint =
-    selectedCategory === POS_CATEGORY_FILTER.ALL
-      ? t('empty.setupHint')
-      : t('empty.changeCategoryHint');
 
   const handleAddComposite = (product: Product) => {
     const components = product.components.flatMap((component) => {
@@ -204,9 +195,7 @@ export function PosWorkspace({ onOpenAdmin, onOpenSettings }: PosWorkspaceProps)
 
     const insideSchedule = isCompositeActive(product, Date.now());
     addComposite(product, components);
-    toast.success(t("toast.productAdded", { productName: product.name }), {
-      description: insideSchedule ? t("toast.readyToPay") : t("toast.compositeAddedSeparately"),
-    });
+    if (!insideSchedule) toast.info(t("toast.compositeAddedSeparately"));
   };
 
   const handleAddToCart = (product: Product, modifiers?: SelectedModifier[]) => {
@@ -218,9 +207,6 @@ export function PosWorkspace({ onOpenAdmin, onOpenSettings }: PosWorkspaceProps)
     if (modifiers && modifiers.length > 0) {
       addItem(product, modifiers);
       setCustomizationProduct(null);
-      toast.success(t('toast.productAdded', { productName: product.name }), {
-        description: t('toast.readyToPay'),
-      });
       return;
     }
 
@@ -232,11 +218,7 @@ export function PosWorkspace({ onOpenAdmin, onOpenSettings }: PosWorkspaceProps)
       }
     }
 
-    const currentItem = currentOrder.find((item) => item.product.id === product.id);
     addItem(product);
-    toast.success(t('toast.productAdded', { productName: product.name }), {
-      description: currentItem ? t('toast.quantityUpdated', { quantity: currentItem.quantity + 1 }) : t('toast.readyToPay'),
-    });
   };
 
   const handleCloseCustomizationDialog = () => {
@@ -247,9 +229,6 @@ export function PosWorkspace({ onOpenAdmin, onOpenSettings }: PosWorkspaceProps)
     if (!customizationProduct || checkoutInFlight.current) return;
     addItem(customizationProduct, modifiers);
     setCustomizationProduct(null);
-    toast.success(t('toast.productAdded', { productName: customizationProduct.name }), {
-      description: t('toast.readyToPay'),
-    });
   };
 
   const openCheckout = () => {
@@ -339,11 +318,8 @@ export function PosWorkspace({ onOpenAdmin, onOpenSettings }: PosWorkspaceProps)
 
       handleClearCart();
       closeCheckoutModal();
-      closeMobileCart();
 
-      toast.success(t('toast.orderSaved', { ticketNumber: createdOrder.ticketNumber }), {
-        description: t('toast.orderItemsCount', { itemsCount: cartTotals.itemsCount }),
-      });
+      toast.success(t('toast.orderSaved', { ticketNumber: createdOrder.ticketNumber }));
 
       if (receiptPrintingEnabled && createdOrder.channel === ORDER_CHANNEL.LOCAL) {
         void printReceiptTicket(createdOrder, cartPricing, synchronizedCartItems);
@@ -360,224 +336,110 @@ export function PosWorkspace({ onOpenAdmin, onOpenSettings }: PosWorkspaceProps)
     }
   };
 
+  const categoryNavProps = {
+    categories,
+    activeCategoryId,
+    onCategoryChange: (categoryId: string) => {
+      clearProductSearch();
+      setSelectedCategory(categoryId);
+    },
+    productCountByCategory,
+  };
+
   return (
-    <div className="flex h-dvh flex-col overflow-hidden bg-surface text-text">
-      <header className="border-b border-border bg-surface select-none" data-tauri-drag-region>
-        <div
-          className={`relative flex h-11 items-center pr-3 sm:pr-4 ${IS_MAC ? "pl-20" : "pl-4"}`}
+    <div
+      data-workspace="pos"
+      className="grid h-dvh grid-cols-[76px_minmax(0,1fr)_316px] grid-rows-[minmax(0,1fr)] overflow-hidden bg-surface text-text wide:grid-cols-[208px_minmax(0,1fr)_356px]"
+    >
+      <PosSidebar
+        shiftManagementEnabled={shiftManagementEnabled}
+        onOpenAdmin={() => {
+          setCustomizationProduct(null);
+          onOpenAdmin();
+        }}
+        onOpenSettings={onOpenSettings}
+      >
+        {categoriesEnabled ? (
+          <CategoryNav
+            {...categoryNavProps}
+            layout={CATEGORY_NAV_LAYOUT.LIST}
+            className="scrollbar-none -mx-1 -my-1 hidden min-h-0 content-start gap-0.5 overflow-y-auto p-1 wide:grid"
+          />
+        ) : null}
+      </PosSidebar>
+
+      <main className="flex min-h-0 min-w-0 flex-col">
+        <header
+          className="flex h-17 shrink-0 items-center gap-2 px-4 short:h-15 wide:gap-4 wide:px-5"
           data-tauri-drag-region
         >
-          {/* Title — absolute center */}
-          <span className="pointer-events-none absolute left-1/2 hidden -translate-x-1/2 text-base font-semibold text-text xl:block">
-            {t('header.title')}
-          </span>
-
-          {/* Search + actions — right */}
-          <div className="ml-auto flex items-center gap-1.5">
-            {shiftManagementEnabled ? (
-              <>
-                <ShiftButton />
-                <CashMovementsButton />
-              </>
-            ) : null}
-
-            <DeliveryPendingButton />
-
-            <Button
-              variant="ghost"
-              size="small"
-              onClick={() => {
-                closeMobileCart();
-                setCustomizationProduct(null);
-                onOpenAdmin();
-              }}
-              className="h-7 gap-1.5 px-2 text-text-muted hover:bg-surface-sunken hover:text-text"
-            >
-              <LayoutDashboard className="h-3.5 w-3.5" />
-              {t("headerActions.administration")}
-            </Button>
-
-            <Button
-              variant="ghost"
-              size="icon"
-              onClick={onOpenSettings}
-              className="h-7 w-7 text-text-muted hover:bg-surface-sunken hover:text-text"
-              aria-label={t("headerActions.settingsAriaLabel")}
-            >
-              <Settings className="h-3.5 w-3.5" />
-            </Button>
-
-            <Button
-              variant="ghost"
-              size="icon"
-              onClick={toggleMobileCart}
-              className="relative h-7 w-7 border border-border text-text-muted hover:border-border-strong hover:bg-surface-sunken hover:text-text lg:hidden"
-              aria-label={t('headerActions.cartAriaLabel')}
-            >
-              <Menu className="h-3.5 w-3.5" />
-              {cartTotals.itemsCount > 0 ? (
-                <span className="absolute -right-1 -top-1 flex h-4 min-w-4 items-center justify-center rounded-sm bg-primary px-0.5 text-2xs font-bold text-on-primary">
-                  {cartTotals.itemsCount}
-                </span>
-              ) : null}
-            </Button>
-          </div>
-        </div>
-      </header>
-
-      <main className="flex min-h-0 flex-1 overflow-hidden lg:flex-row">
-        <section className="flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden pb-24 lg:pb-0">
-          <div className="px-4 pt-3 sm:px-6 lg:px-8">
-            <ProductSearch className="w-full" />
-          </div>
-
-          {(multipleMenusEnabled && menus.length > 0) || categoriesEnabled ? (
-            <div className="px-4 py-3 sm:px-6 lg:px-8">
-              {multipleMenusEnabled && menus.length > 0 ? (
-                <div>
-                  <h2 className="eyebrow mb-2">
-                    {t("menu:sectionTitles.menu")}
-                  </h2>
-                  <MenuSelector
-                    menus={menus}
-                    selectedMenuId={activeMenuId}
-                    onSelect={setSelectedMenuId}
-                  />
-                </div>
-              ) : null}
-              {categoriesEnabled ? (
-                <div className={multipleMenusEnabled && menus.length > 0 ? "mt-3 -mx-1 px-1 sm:-mx-5 sm:px-5" : "-mx-1 px-1 sm:-mx-5 sm:px-5"}>
-                  <h2 className="eyebrow mb-2">
-                    {t("menu:sectionTitles.categories")}
-                  </h2>
-                  <CategoryNav
-                    categories={categories}
-                    activeCategoryId={selectedCategory}
-                    onCategoryChange={setSelectedCategory}
-                    productCountByCategory={productCountByCategory}
-                  />
-                </div>
-              ) : null}
-            </div>
+          <h1 className="heading pointer-events-none mr-auto truncate max-wide:sr-only">
+            {activeCategory?.name ?? t(categoriesEnabled ? "menu:categoryNav.all" : "menu:sectionTitles.products")}
+          </h1>
+          {multipleMenusEnabled ? (
+            <MenuSelector menus={menus} selectedMenuId={activeMenuId} onSelect={setSelectedMenuId} />
           ) : null}
+          <ProductSearch className="min-w-0 max-wide:flex-1 wide:w-75" />
+        </header>
 
-          <div className="scrollbar-thin min-h-0 flex-1 overflow-y-auto overscroll-contain px-2 py-4 sm:px-4 lg:px-6 lg:py-6">
-            <h2 className="eyebrow mb-4">
-              {t("menu:sectionTitles.products")}
-            </h2>
-            {isLoading ? (
-              <div className="grid gap-5 sm:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4">
-                {Array.from({ length: 8 }).map((_, i) => (
-                  <div
-                    key={i}
-                    className="animate-pulse rounded-card border border-border bg-surface-raised"
-                    style={{ minHeight: "140px" }}
-                  />
-                ))}
-              </div>
-            ) : visibleProducts.length === 0 ? (
-              <section className="relative flex min-h-[50vh] flex-col items-center justify-center py-12 text-center">
-                <SearchX className="h-12 w-12 text-text-dim" aria-hidden="true" />
-                <p className="mt-6 text-sm font-medium text-text-muted">
-                  {emptyStateTitle}
-                </p>
-                <p className="mt-2 eyebrow">{emptyStateHint}</p>
-              </section>
-            ) : (
-              <ProductGrid
-                products={visibleProducts}
-                categories={categories}
-                activeCategoryId={POS_CATEGORY_FILTER.ALL}
-                onAddToCart={handleAddToCart}
-                productModifierGroups={productModifierGroups}
-              />
-            )}
-          </div>
-        </section>
-
-        <aside className="hidden w-[30%] min-h-0 min-w-0 overflow-hidden border-l border-border bg-surface-raised lg:block">
-          <Cart
-            items={synchronizedCartItems}
-            pricing={cartPricing}
-            orderName={orderName}
-            channel={channel}
-            deliveryReference={deliveryReference}
-            onChannelChange={setChannel}
-            onDeliveryReferenceChange={setDeliveryReference}
-            isSubmitting={isProcessingCheckout}
-            onOrderNameChange={setOrderName}
-            onIncreaseQuantity={handleIncreaseQuantity}
-            onDecreaseQuantity={handleDecreaseQuantity}
-            onRemoveItem={handleRemoveItem}
-            onClearCart={handleClearCart}
-            onCheckout={openCheckout}
+        {categoriesEnabled ? (
+          <CategoryNav
+            {...categoryNavProps}
+            layout={CATEGORY_NAV_LAYOUT.CHIPS}
+            className="scrollbar-none -mt-1 grid max-h-44 shrink-0 grid-cols-[repeat(3,minmax(0,auto))] gap-1 overflow-y-auto px-4 pb-3 pt-1 wide:hidden"
           />
-        </aside>
+        ) : null}
+
+        <div
+          key={`${activeMenuId}-${activeCategoryId}`}
+          className="scrollbar-thin min-h-0 flex-1 overflow-y-auto overscroll-contain"
+        >
+          {isLoading ? (
+            <ProductGridSkeleton label={t("menu:productGrid.loading")} />
+          ) : visibleProducts.length > 0 ? (
+            <ProductGrid
+              products={visibleProducts}
+              categories={categoriesEnabled ? categories : []}
+              onAddToCart={handleAddToCart}
+              productModifierGroups={productModifierGroups}
+            />
+          ) : (
+            <EmptyState className="grid h-full place-content-center justify-items-center gap-3">
+              {searchQuery ? (
+                <>
+                  <p className="[overflow-wrap:anywhere]">{t("empty.noResults", { query: searchQuery })}</p>
+                  <Button variant="secondary" size="medium" onClick={clearProductSearch}>
+                    {t("search.clearAriaLabel")}
+                  </Button>
+                </>
+              ) : (
+                <p>
+                  {t(activeCategoryId === POS_CATEGORY_FILTER.ALL ? "empty.noProducts" : "empty.noProductsInCategory")}
+                </p>
+              )}
+            </EmptyState>
+          )}
+        </div>
       </main>
 
-      {cartTotals.itemsCount > 0 && !isMobileCartOpen ? (
-        <div className="fixed inset-x-0 bottom-0 z-30 border-t border-border bg-surface/95 px-4 pb-[calc(env(safe-area-inset-bottom)+10px)] pt-3 backdrop-blur lg:hidden">
-          <Button
-            variant="ghost"
-            onClick={openMobileCart}
-            className="group relative flex h-16 w-full items-center justify-between overflow-hidden rounded-sm border border-primary/30 bg-surface-raised px-4 text-text hover:border-primary/60"
-          >
-            <span className="flex items-center gap-3">
-              <span className="flex h-9 w-9 items-center justify-center rounded-sm bg-primary text-xs font-bold text-on-primary">
-                {String(cartTotals.itemsCount).padStart(2, "0")}
-              </span>
-              <span className="flex flex-col items-start leading-none">
-                <span className="eyebrow">{t('cart.viewTicket')}</span>
-                <span className="mt-1.5 text-base font-bold text-text">{t('cart.yourAccount')}</span>
-              </span>
-            </span>
-            <span className="text-lg font-medium tracking-tight text-primary-strong">
-              {formatPosCurrency(cartTotals.total)}
-            </span>
-          </Button>
-        </div>
-      ) : null}
-
-      {isMobileCartOpen ? (
-        <div className="fixed inset-0 z-40 lg:hidden">
-          <Button
-            variant="ghost"
-            aria-label={t('cart.closeAriaLabel')}
-            className="absolute inset-0 bg-scrim/70 backdrop-blur-sm animate-fade-in"
-            onClick={closeMobileCart}
-          />
-          <div className="absolute inset-x-2 bottom-2 top-12 animate-modal-in">
-            <Button
-              variant="ghost"
-              size="icon"
-              onClick={closeMobileCart}
-              className="absolute -top-10 right-0 z-10 rounded-sm border border-border-strong bg-surface-raised text-text"
-              aria-label={t('cart.closeButton')}
-            >
-              <X className="h-4 w-4" />
-            </Button>
-            <Cart
-              items={synchronizedCartItems}
-              pricing={cartPricing}
-              orderName={orderName}
-              channel={channel}
-              deliveryReference={deliveryReference}
-              onChannelChange={setChannel}
-              onDeliveryReferenceChange={setDeliveryReference}
-              isSubmitting={isProcessingCheckout}
-              onOrderNameChange={setOrderName}
-              onIncreaseQuantity={handleIncreaseQuantity}
-              onDecreaseQuantity={handleDecreaseQuantity}
-              onRemoveItem={handleRemoveItem}
-              onClearCart={handleClearCart}
-              onCheckout={() => {
-                closeMobileCart();
-                openCheckout();
-              }}
-            />
-          </div>
-        </div>
-      ) : null}
+      <Cart
+        items={synchronizedCartItems}
+        pricing={cartPricing}
+        activeLineId={activeLineId}
+        orderName={orderName}
+        channel={channel}
+        deliveryReference={deliveryReference}
+        isSubmitting={isProcessingCheckout}
+        onChannelChange={setChannel}
+        onDeliveryReferenceChange={setDeliveryReference}
+        onOrderNameChange={setOrderName}
+        onToggleLine={toggleLine}
+        onIncreaseQuantity={handleIncreaseQuantity}
+        onDecreaseQuantity={handleDecreaseQuantity}
+        onRemoveItem={handleRemoveItem}
+        onClearCart={handleClearCart}
+        onCheckout={openCheckout}
+      />
 
       <CheckoutModal
         key={checkoutSessionKey}
@@ -599,7 +461,6 @@ export function PosWorkspace({ onOpenAdmin, onOpenSettings }: PosWorkspaceProps)
           onClose={handleCloseCustomizationDialog}
         />
       ) : null}
-
     </div>
   );
 }

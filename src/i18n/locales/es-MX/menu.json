@@ -1,26 +1,20 @@
 {
   "productGrid": {
-    "emptyTitle": "La carta está vacía en esta sección",
-    "emptyHint": "Probá otra categoría",
     "popularBadge": "Popular",
     "priceLabel": "Precio",
     "addAriaLabel": "Agregar {{productName}}",
-    "timeUnit": "m"
+    "timeUnit": "m",
+    "loading": "Cargando productos"
   },
   "categoryNav": {
     "ariaLabel": "Filtrar productos por categoría",
     "all": "Todo"
   },
   "menuSelector": {
-    "label": "Menú",
-    "placeholder": "Seleccionar menú",
-    "ariaLabel": "Seleccionar menú",
-    "default": "Por defecto"
+    "label": "Menú"
   },
   "sectionTitles": {
-    "menu": "Menú",
-    "categories": "Categorías",
-    "products": "Artículos"
+    "products": "Productos"
   },
   "customizationDialog": {
     "title": "Personalizar",

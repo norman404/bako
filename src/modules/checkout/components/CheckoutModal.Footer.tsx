@@ -1,56 +1,29 @@
 import { LoaderCircle } from "lucide-react";
 import { useTranslation } from "react-i18next";
 
-import type { CartTotals } from "@/modules/order";
 import { Button } from "@/components/ui/button";
-import { formatPosCurrency } from "@/lib/currency";
 
-interface CheckoutModalFooterActionsProps {
-  onClose: () => void;
-  onConfirm: () => Promise<void> | void;
+interface CheckoutModalFooterProps {
   isDisabled: boolean;
   isSubmitting: boolean;
-  totals: CartTotals;
+  onClose: () => void;
+  onConfirm: () => Promise<void>;
 }
 
-function CheckoutModalFooterActions({
-  onClose,
-  onConfirm,
-  isDisabled,
-  isSubmitting,
-  totals,
-}: CheckoutModalFooterActionsProps) {
-  const { t } = useTranslation('checkout');
-  
+function CheckoutModalFooter({ isDisabled, isSubmitting, onClose, onConfirm }: CheckoutModalFooterProps) {
+  const { t } = useTranslation("checkout");
+
   return (
-    <footer className="shrink-0 grid grid-cols-[1fr_1.45fr] gap-2.5 border-t border-border px-4 py-3 sm:px-5">
-      <Button
-        type="button"
-        variant="secondary"
-        size="medium"
-        onClick={onClose}
-        disabled={isSubmitting}
-        className="h-12 text-2xs"
-      >
-        {t('footer.cancel')}
+    <footer className="mt-auto grid grid-cols-[1fr_1.6fr] gap-2.5">
+      <Button variant="secondary" size="large" onClick={onClose} disabled={isSubmitting}>
+        {t("footer.cancel")}
       </Button>
-      <Button
-        type="button"
-        variant="cta"
-        size="medium"
-        onClick={() => void onConfirm()}
-        disabled={isDisabled}
-        aria-disabled={isDisabled}
-        className="h-12 justify-between gap-3 px-4 text-xs"
-      >
-        {isSubmitting ? <LoaderCircle className="h-4 w-4 animate-spin" /> : null}
-        <span>{isSubmitting ? t('footer.saving') : t('footer.pay')}</span>
-        <span className="text-md font-bold tracking-tight">
-          {formatPosCurrency(totals.total)}
-        </span>
+      <Button variant="cta" size="large" onClick={() => void onConfirm()} disabled={isDisabled} aria-busy={isSubmitting}>
+        {isSubmitting ? <LoaderCircle className="size-[18px] animate-spin" aria-hidden="true" /> : null}
+        {t(isSubmitting ? "footer.saving" : "footer.pay")}
       </Button>
     </footer>
   );
 }
 
-export { CheckoutModalFooterActions };
+export { CheckoutModalFooter };

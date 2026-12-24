@@ -59,6 +59,9 @@
   --text-display: 36px;
   --text-display-lg: 44px;
 
+  --breakpoint-wide: 69rem;
+  --breakpoint-roomy: 87.5rem;
+
   --radius-control: 9px;
   --radius-card: 14px;
   --radius-modal: 18px;
@@ -92,9 +95,22 @@
   --color-input: #8087A2;
 }
 
+@custom-variant short (@media (max-height: 640px));
+
 @layer base {
   :root {
     color-scheme: dark;
+  }
+
+  :root:has([data-workspace="pos"]) {
+    --toaster-center: calc(50% - 120px);
+    --toaster-width: calc(100vw - 416px);
+  }
+
+  @media (width >= 69rem) {
+    :root:has([data-workspace="pos"]) {
+      --toaster-center: calc(50% - 74px);
+    }
   }
 
   html {

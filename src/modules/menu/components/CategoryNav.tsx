@@ -1,107 +1,112 @@
-import type { Category } from "../category";
-import { categoryAccent } from "@/lib/color";
-import { Button } from "@/components/ui/button";
-import { cn } from "@/lib/utils";
 import { useTranslation } from "react-i18next";
 
+import { categoryAccent } from "@/lib/color";
+import { cn } from "@/lib/utils";
+import type { Category } from "../category";
+import { CategoryMark } from "./CategoryMark";
+
+const CATEGORY_NAV_LAYOUT = {
+  LIST: "list",
+  CHIPS: "chips",
+} as const;
+
+type CategoryNavLayout = (typeof CATEGORY_NAV_LAYOUT)[keyof typeof CATEGORY_NAV_LAYOUT];
+
 interface CategoryNavProps {
+  layout: CategoryNavLayout;
   categories: Category[];
   activeCategoryId: string | "all";
   onCategoryChange: (categoryId: string | "all") => void;
-  productCountByCategory?: Record<string, number>;
+  productCountByCategory: Record<string, number>;
+  className?: string;
 }
 
 function CategoryNav({
+  layout,
   categories,
   activeCategoryId,
   onCategoryChange,
   productCountByCategory,
+  className,
 }: CategoryNavProps) {
-  const { t } = useTranslation('menu');
-  const totalCount = Object.values(productCountByCategory ?? {}).reduce((sum, n) => sum + n, 0);
+  const { t } = useTranslation("menu");
+  const totalCount = Object.values(productCountByCategory).reduce((sum, count) => sum + count, 0);
+  const Item = layout === CATEGORY_NAV_LAYOUT.LIST ? CategoryRow : CategoryChip;
 
   return (
-    <nav
-      aria-label={t('categoryNav.ariaLabel')}
-      className="scrollbar-none flex items-center gap-3 overflow-x-auto pb-1"
-    >
-      <CategoryItem
-        id="all"
-        label={t('categoryNav.all')}
+    <div role="group" aria-label={t("categoryNav.ariaLabel")} className={className}>
+      <Item
+        name={t("categoryNav.all")}
         count={totalCount}
-        active={activeCategoryId === "all"}
-        onSelect={onCategoryChange}
+        isActive={activeCategoryId === "all"}
+        onSelect={() => onCategoryChange("all")}
       />
       {categories.map((category) => (
-        <CategoryItem
+        <Item
           key={category.id}
-          id={category.id}
-          label={category.name}
-          count={productCountByCategory?.[category.id] ?? 0}
-          active={activeCategoryId === category.id}
-          onSelect={onCategoryChange}
-          color={category.color}
+          category={category}
+          name={category.name}
+          count={productCountByCategory[category.id] ?? 0}
+          isActive={activeCategoryId === category.id}
+          onSelect={() => onCategoryChange(category.id)}
         />
       ))}
-    </nav>
+    </div>
   );
 }
 
 interface CategoryItemProps {
-  id: string | "all";
-  label: string;
+  category?: Category;
+  name: string;
   count: number;
-  active: boolean;
-  onSelect: (categoryId: string | "all") => void;
-  color?: string | null;
+  isActive: boolean;
+  onSelect: () => void;
 }
 
-function CategoryItem({ id, label, count, active, onSelect, color }: CategoryItemProps) {
-  const accent = color ? categoryAccent(color) : null;
+const ITEM_CLASS_NAME =
+  "flex h-11 min-w-0 cursor-pointer items-center rounded-control text-left transition-colors duration-150 hover:text-text";
 
-  const dynamicStyles = accent
-    ? {
-        backgroundColor: accent.bg,
-        borderColor: active && color ? color : accent.border,
-        color: accent.text,
-      }
-    : undefined;
-
+function CategoryRow({ category, name, count, isActive, onSelect }: CategoryItemProps) {
   return (
-    <Button
-      variant="ghost"
-      onClick={() => onSelect(id)}
+    <button
+      type="button"
+      aria-pressed={isActive}
+      title={name}
+      onClick={onSelect}
       className={cn(
-        "relative shrink-0 select-none rounded-card border px-5 py-3 text-left transition-all duration-200",
-        "",
-        active
-          ? "font-bold"
-          : "font-medium",
-        accent
-          ? ""
-          : cn(
-              active
-                ? "border-primary bg-surface-sunken text-text"
-                : "border-border bg-surface-raised text-text-muted hover:border-border-strong hover:text-text"
-            ),
+        ITEM_CLASS_NAME,
+        "w-full gap-2.5 px-3 text-base",
+        isActive ? "bg-fill font-semibold text-text" : "font-medium text-text-secondary hover:bg-hover",
       )}
-      style={dynamicStyles}
     >
-      <span className="flex items-baseline gap-2">
-        <span className="whitespace-nowrap text-xs">
-          {label}
-        </span>
-        <span
-          className={cn(
-            " text-2xs tracking-wider",
-            active ? "opacity-100" : "opacity-60",
-          )}
-        >
-          {String(count).padStart(2, "0")}
-        </span>
-      </span>
-    </Button>
+      <CategoryMark name={category?.name} color={category?.color} />
+      <span className="truncate">{name}</span>{" "}
+      <span className={cn("ml-auto text-xs", isActive ? "text-text-muted" : "text-text-dim")}>{count}</span>
+    </button>
   );
 }
 
-export { CategoryNav };
+function CategoryChip({ category, name, isActive, onSelect }: CategoryItemProps) {
+  const swatch = category?.color ? categoryAccent(category.color).text : undefined;
+
+  return (
+    <button
+      type="button"
+      aria-pressed={isActive}
+      title={name}
+      onClick={onSelect}
+      className={cn(
+        ITEM_CLASS_NAME,
+        "gap-1.5 px-1.5 text-sm",
+        isActive
+          ? "bg-border-strong font-semibold text-text"
+          : "bg-surface-raised font-medium text-text-secondary hover:bg-fill",
+      )}
+    >
+      <span aria-hidden="true" className="size-2.5 shrink-0 rounded-[3px] bg-text-dim" style={{ backgroundColor: swatch }} />
+      <span className="truncate">{name}</span>
+    </button>
+  );
+}
+
+export { CATEGORY_NAV_LAYOUT, CategoryNav };

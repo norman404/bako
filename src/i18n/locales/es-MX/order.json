@@ -1,18 +1,17 @@
 {
   "cart": {
-    "eyebrow": "Comanda",
-    "headerLa": "La",
-    "headerCuenta": "Cuenta",
-    "clearAriaLabel": "Vaciar comanda",
+    "title": "Cuenta",
     "clearButton": "Vaciar",
     "orderNameLabel": "Nombre del pedido",
+    "orderNameShortLabel": "Nombre",
     "orderNamePlaceholder": "Opcional",
     "emptyTitle": "Aún no hay productos",
-    "emptyHint": "Seleccioná del menú",
     "decreaseAriaLabel": "Disminuir {{productName}}",
     "increaseAriaLabel": "Aumentar {{productName}}",
     "removeAriaLabel": "Eliminar {{productName}}",
-    "productsLabel": "Productos",
+    "unitPrice": "{{amount}} c/u",
+    "itemsCount_one": "{{count}} producto",
+    "itemsCount_other": "{{count}} productos",
     "totalLabel": "Total",
     "payButton": "Pagar"
   },
@@ -23,11 +22,8 @@
   },
   "delivery": {
     "origin": "Origen del pedido",
-    "reference": "Folio de la app (opcional)",
-    "referencePlaceholder": "Ej. A4582",
     "referenceValue": "Folio app: {{reference}}",
     "catalogReference": "Total de catálogo",
-    "saveHint": "Imprime las etiquetas sin registrar un pago.",
     "saveAndPrint": "Guardar e imprimir",
     "saving": "Guardando…",
     "saveFailed": "No se pudo guardar el pedido. Revisa el turno e intenta de nuevo.",
@@ -56,8 +52,8 @@
     "cancelOrder": "Anular pedido",
     "referenceShort": "Folio app",
     "toolbar": "Delivery",
-    "saveAndPrintAriaLabel": "Guardar pedido e imprimir etiquetas",
     "collectionHint": "Elige dónde se recibió el pago.",
-    "backToPending": "Volver a pendientes"
+    "backToPending": "Volver a pendientes",
+    "notCharged": "sin cobrar"
   }
 }

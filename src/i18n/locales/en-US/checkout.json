@@ -5,35 +5,24 @@
     "saving": "Saving"
   },
   "modal": {
-    "ariaLabel": "Confirm charge",
-    "eyebrow": "New sale",
-    "title": "Charge",
-    "closeAriaLabel": "Close"
+    "title": "Charge"
   },
   "payment": {
-    "eyebrow": "Payment method",
-    "title": "How are we charging?",
+    "methodLabel": "Payment method",
     "cash": "Cash",
     "card": "Card",
     "mixed": "Mixed",
     "receivedLabel": "Cash received",
     "appliedLabel": "Cash applied",
-    "mixedHint": "The card amount completes the remaining balance automatically.",
-    "cashHint": "You can receive more and calculate change.",
-    "cardApplied": "Exact card charge",
     "cardRemaining": "Card remaining",
-    "complete": "Payment is complete",
-    "summary": {
-      "total": "Final total",
-      "cashApplied": "Cash applied",
-      "cashReceived": "Cash received",
-      "cardPayment": "Card payment",
-      "change": "Change",
-      "dash": "—"
-    }
+    "terminal": "Charge on the terminal",
+    "change": "Change",
+    "missing": "Short by",
+    "mixedRequired": "Enter the cash applied",
+    "mixedTooHigh": "Must be less than {{total}}"
   },
   "orderSummary": {
-    "title": "Account"
+    "total": "Total"
   },
   "errors": {
     "invalidPaymentMethod": "Payment method must be cash or card.",

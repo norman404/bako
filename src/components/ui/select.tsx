@@ -21,7 +21,7 @@ function SelectTrigger({
       ref={ref}
       data-slot="select-trigger"
       className={cn(
-        "flex h-11 w-full cursor-pointer items-center justify-between gap-2 whitespace-nowrap rounded-control border border-input bg-pane px-3 py-2 text-base text-text transition-colors duration-150 hover:border-text-dim data-[placeholder]:text-text-dim disabled:cursor-not-allowed disabled:opacity-50 [&>span]:line-clamp-1",
+        "flex h-11 w-full cursor-pointer items-center justify-between gap-2 whitespace-nowrap rounded-control border border-input bg-pane px-3 py-2 text-base text-text transition-colors duration-150 hover:border-text-dim data-[placeholder]:text-text-dim disabled:cursor-not-allowed disabled:opacity-50 [&>span]:truncate",
         className,
       )}
       {...props}

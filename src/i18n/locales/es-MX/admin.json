@@ -2,7 +2,7 @@
   "header": {
     "title": "Bako",
     "pos": "POS",
-    "settingsAriaLabel": "Abrir configuración"
+    "settingsAriaLabel": "Configuración"
   },
   "sidebar": {
     "ariaLabel": "Navegación de administración",

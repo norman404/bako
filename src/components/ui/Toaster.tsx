@@ -2,6 +2,8 @@ import type { CSSProperties } from "react";
 import { Toaster as SonnerToaster } from "sonner";
 
 const TOASTER_STYLE: CSSProperties & Record<`--${string}`, string> = {
+  left: "var(--toaster-center, 50%)",
+  "--width": "min(356px, var(--toaster-width, 356px))",
   "--normal-bg": "var(--color-border-strong)",
   "--normal-text": "var(--color-text)",
   "--normal-border": "transparent",
