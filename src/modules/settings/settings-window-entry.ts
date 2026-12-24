@@ -15,7 +15,6 @@ export {
   type SettingsPrinterDto,
   type SettingsPrinterInput,
   type SettingsPrinterTestInput,
-  type SettingsUpdateInfoDto,
   type SettingsUsbPrinterDto,
 } from "./settings-window-protocol";
 export { useSettingsWindowStore } from "./settings-window-store";
