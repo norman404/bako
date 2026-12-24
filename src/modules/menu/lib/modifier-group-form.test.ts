@@ -60,6 +60,22 @@ describe("parseModifierGroupForm", () => {
     // Assert
     expect(result).toEqual({ success: false, errors });
   });
+
+  // CASE: A free text group, with no options or with some typed before changing the type
+  // VALIDATES: It is valid and is saved without options
+  it.each([
+    { typed: "no options", options: [] },
+    { typed: "a named and a blank option", options: [SAUCE.options[0], { ...SAUCE.options[1], name: " " }] },
+  ])("should save a text group without options when it has $typed", ({ options }) => {
+    // Arrange
+    const form: ModifierGroupForm = { ...SAUCE, type: "text", options };
+
+    // Act
+    const result = parseModifierGroupForm(form);
+
+    // Assert
+    expect(result).toMatchObject({ success: true, input: { name: "Salsa", type: "text", options: [] } });
+  });
 });
 
 describe("updateOption", () => {

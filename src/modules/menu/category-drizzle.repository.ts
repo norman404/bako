@@ -2,7 +2,7 @@ import { and, eq, inArray, isNull } from "drizzle-orm";
 import { errAsync, okAsync, ResultAsync } from "neverthrow";
 
 import type { Category } from "./category";
-import { CategoryNotFoundError, MenuDomainError } from "./errors";
+import { CategoryHasProductsError, CategoryNotFoundError, MenuDomainError } from "./errors";
 import type { CategoryCreateInput, CategoryRepository } from "./ports";
 import { db } from "@/db/client";
 import { categories, type CategoryRow, productMenus, products } from "@/db/schema";
@@ -13,7 +13,6 @@ function rowToCategory(row: CategoryRow): Category {
     name: row.name,
     description: row.description,
     color: row.color ?? null,
-    menuId: row.menuId ?? null,
     printerId: row.printerId ?? null,
     createdAt: row.createdAt,
     updatedAt: row.updatedAt,
@@ -42,7 +41,6 @@ function normalizeCategoryInput(input: CategoryCreateInput): CategoryCreateInput
     name: input.name.trim(),
     description: input.description.trim(),
     color: input.color?.trim() || null,
-    menuId: input.menuId ?? null,
     printerId: input.printerId?.trim() || null,
   };
 }
@@ -87,7 +85,7 @@ function ensureCategoryHasNoActiveProducts(categoryId: string): ResultAsync<void
     wrapDbError("Failed to check active products for category"),
   ).andThen((product) => {
     if (product) {
-      return errAsync(new MenuDomainError("Cannot archive category with active products"));
+      return errAsync(new CategoryHasProductsError(categoryId));
     }
 
     return okAsync(undefined);
@@ -152,7 +150,6 @@ export const categoryDrizzleRepository: CategoryRepository = {
           name: normalizedInput.name,
           description: normalizedInput.description,
           color: normalizedInput.color,
-          menuId: normalizedInput.menuId,
           printerId: normalizedInput.printerId,
           createdAt: now,
           updatedAt: now,
@@ -186,7 +183,6 @@ export const categoryDrizzleRepository: CategoryRepository = {
           name: normalizedInput.name,
           description: normalizedInput.description,
           color: normalizedInput.color,
-          menuId: normalizedInput.menuId,
           printerId: normalizedInput.printerId,
           updatedAt: now,
         })

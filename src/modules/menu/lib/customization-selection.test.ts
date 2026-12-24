@@ -152,6 +152,39 @@ describe("customization selection", () => {
     // Assert
     expect(texts).toEqual([null, null, "Al punto"]);
   });
+
+  // CASE: A comment is typed in a group with options, but none is chosen
+  // VALIDATES: The comment is kept as free text at no cost, and a blank one adds nothing
+  it("should keep the comment when no option is chosen", () => {
+    // Arrange
+    const group = buildGroup("single_text", [{ id: "rare", name: "Término medio", priceDelta: 500 }]);
+    const empty = createCustomizationSelection([group]);
+
+    // Act
+    const [typed, blank] = ["Al punto", "  "].map((text) =>
+      buildSelectedModifiers([group], setGroupText(empty, "group", text)),
+    );
+
+    // Assert
+    expect(typed).toEqual([
+      { groupId: "group", groupName: "Extras", optionId: null, optionName: null, priceDelta: 0, textValue: "Al punto" },
+    ]);
+    expect(blank).toEqual([]);
+  });
+
+  // CASE: A mandatory group with options only has a comment
+  // VALIDATES: The comment does not replace the mandatory option
+  it("should still require an option when a mandatory group only has a comment", () => {
+    // Arrange
+    const group = buildGroup("single_text", [{ id: "rare", name: "Término medio" }], { required: true });
+    const commented = setGroupText(createCustomizationSelection([group]), "group", "Al punto");
+
+    // Act
+    const missing = findMissingGroup([group], commented);
+
+    // Assert
+    expect(missing?.id).toBe("group");
+  });
 });
 
 describe("customization lines", () => {

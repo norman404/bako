@@ -5,6 +5,7 @@ import {
   applyFirstOptionFree,
   buildCartItemKey,
   collapseModifiersForPrint,
+  formatRepeatedModifierLabel,
   groupRepeatedModifiers,
   type ModifierGroup,
   type SelectedModifier,
@@ -118,5 +119,39 @@ describe("repeated modifier options", () => {
       { groupName: "Toppings", optionName: "Oreo ×2", textValue: null },
       { groupName: "Toppings", optionName: "Nuez", textValue: null },
     ]);
+  });
+});
+
+describe("modifier notes", () => {
+  // CASE: Options and notes, alone or together, once or repeated, new or read from a saved order
+  // VALIDATES: The label shows every part that has content
+  it.each([
+    { optionName: "Término medio", textValue: "Al punto", quantity: 1, label: "Término medio · Al punto" },
+    { optionName: "Queso", textValue: "Bien dorado", quantity: 2, label: "Queso ×2 · Bien dorado" },
+    { optionName: "Queso", textValue: null, quantity: 2, label: "Queso ×2" },
+    { optionName: null, textValue: "Sin sal", quantity: 1, label: "Sin sal" },
+    { optionName: "", textValue: "Sin sal", quantity: 1, label: "Sin sal" },
+  ])("should read $label", ({ optionName, textValue, quantity, label }) => {
+    // Arrange
+    const modifier = { ...pick("oreo"), optionName, textValue };
+
+    // Act
+    const result = formatRepeatedModifierLabel({ modifier, quantity, totalDelta: 0 });
+
+    // Assert
+    expect(result).toBe(label);
+  });
+
+  // CASE: A saved order stores the missing option of a note as empty text
+  // VALIDATES: The reprint gets no option instead of an empty one
+  it("should print no option when the saved option name is empty", () => {
+    // Arrange
+    const saved = { groupName: "Notas", optionId: null, optionName: "", textValue: "Sin sal" };
+
+    // Act
+    const printed = collapseModifiersForPrint([saved]);
+
+    // Assert
+    expect(printed).toEqual([{ groupName: "Notas", optionName: null, textValue: "Sin sal" }]);
   });
 });

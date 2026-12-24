@@ -228,7 +228,9 @@ function ModifierGroupEditor({ group, onDone }: ModifierGroupEditorProps) {
         ) : null}
       </FormCard>
 
-      <OptionsEditor form={form} errorOf={errorOf} onChange={(options) => patch({ options })} />
+      {form.type === "text" ? null : (
+        <OptionsEditor form={form} errorOf={errorOf} onChange={(options) => patch({ options })} />
+      )}
 
       {group ? <AssignmentSection groupId={group.id} /> : null}
     </EditorPane>

@@ -19,7 +19,7 @@ describe("parseCategoryForm", () => {
     });
   });
 
-  // CASE: A category without color, menu or printer
+  // CASE: A category without color or printer
   // VALIDATES: The empty optional fields are saved as missing, not as empty text
   it("should save missing optional fields as null when they are empty", () => {
     // Arrange
@@ -31,7 +31,7 @@ describe("parseCategoryForm", () => {
     // Assert
     expect(result).toEqual({
       success: true,
-      input: { name: "Desayunos", description: "Hasta las 12", color: null, menuId: null, printerId: null },
+      input: { name: "Desayunos", description: "Hasta las 12", color: null, printerId: null },
     });
   });
 });

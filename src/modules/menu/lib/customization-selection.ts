@@ -101,15 +101,18 @@ export function findMissingGroup(
   );
 }
 
-function buildTextModifier(group: ModifierGroup, text: string): SelectedModifier {
-  return {
-    groupId: group.id,
-    groupName: group.name,
-    optionId: null,
-    optionName: null,
-    priceDelta: 0,
-    textValue: text,
-  };
+function buildTextModifiers(group: ModifierGroup, text: string): SelectedModifier[] {
+  if (text.trim().length === 0) return [];
+  return [
+    {
+      groupId: group.id,
+      groupName: group.name,
+      optionId: null,
+      optionName: null,
+      priceDelta: 0,
+      textValue: text,
+    },
+  ];
 }
 
 function buildOptionModifiers(group: ModifierGroup, { quantities, text }: GroupSelection): SelectedModifier[] {
@@ -135,8 +138,10 @@ export function buildSelectedModifiers(
 ): SelectedModifier[] {
   return groups.flatMap((group) => {
     const groupSelection = getGroupSelection(selection, group.id);
-    if (group.type !== "text") return buildOptionModifiers(group, groupSelection);
-    return groupSelection.text.trim().length > 0 ? [buildTextModifier(group, groupSelection.text)] : [];
+    const hasOnlyText = group.type === "single_text" && groupSelection.quantities.size === 0;
+    return group.type === "text" || hasOnlyText
+      ? buildTextModifiers(group, groupSelection.text)
+      : buildOptionModifiers(group, groupSelection);
   });
 }
 
