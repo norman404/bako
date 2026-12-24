@@ -25,8 +25,12 @@ export const formatPosCurrency = (cents: number): string => {
   return getFormatter(locale, currency).format(amount);
 };
 
+export const formatSignedPosCurrency = (cents: number): string => {
+  const sign = cents > 0 ? "+" : cents < 0 ? "−" : "";
+  return `${sign}${formatPosCurrency(Math.abs(cents))}`;
+};
+
 export const sortStrings = (strings: string[]): string[] => {
   const { locale } = useSettingsStore.getState();
   return [...strings].sort((a, b) => a.localeCompare(b, locale, { sensitivity: "base" }));
 };
-

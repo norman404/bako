@@ -1,6 +1,8 @@
 import { useTranslation } from "react-i18next";
 
 import { DialogTitle } from "@/components/ui/dialog";
+import { HeadlineAmount } from "@/components/ui/HeadlineAmount";
+import { SplitDialogAside } from "@/components/ui/SplitDialog";
 import { formatPosCurrency } from "@/lib/currency";
 import { CartDiscounts, getLinePricing, type CartItem, type CartPricing } from "@/modules/order";
 
@@ -13,14 +15,13 @@ function CheckoutModalOrderSummary({ items, pricing }: CheckoutModalOrderSummary
   const { t } = useTranslation("checkout");
 
   return (
-    <section className="flex min-h-0 flex-col bg-pane px-5 py-6">
+    <SplitDialogAside>
       <DialogTitle className="text-md">{t("modal.title")}</DialogTitle>
-      <p className="mb-4 mt-5 grid gap-1">
-        <span className="text-text-secondary">{t("orderSummary.total")}</span>
-        <span className="text-display-lg font-[640] leading-none tracking-[-0.035em]">
-          {formatPosCurrency(pricing.total)}
-        </span>
-      </p>
+      <HeadlineAmount
+        label={t("orderSummary.total")}
+        value={formatPosCurrency(pricing.total)}
+        className="mb-4 mt-5"
+      />
       <ul className="scrollbar-thin -mx-1 min-h-0 overflow-y-auto overscroll-contain px-1 text-sm text-text-secondary">
         {items.map((item) => {
           const line = getLinePricing(pricing, item.lineId);
@@ -47,7 +48,7 @@ function CheckoutModalOrderSummary({ items, pricing }: CheckoutModalOrderSummary
         })}
       </ul>
       <CartDiscounts pricing={pricing} className="mt-3 border-t border-border pt-3" />
-    </section>
+    </SplitDialogAside>
   );
 }
 
