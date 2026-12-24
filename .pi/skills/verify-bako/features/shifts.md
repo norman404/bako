@@ -11,7 +11,7 @@ With shifts on, every sale belongs to an open shift, and closing it compares the
 
 ## How to get to it (user POV)
 
-- Turn on **Sistema de turnos** in **Configuración → Características**.
+- Turn on **Sistema de turnos** in **Configuración → Funciones**.
 - Choose **Abrir turno** in the POS sidebar. It becomes **Turno activo**, which closes the shift.
 - Open **Administración → Turnos** for the history.
 

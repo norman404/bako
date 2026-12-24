@@ -10,7 +10,7 @@ Categories organize the catalog, and the POS filters products by category when t
 
 ## How to get to it (user POV)
 
-- Turn on **Categorías** in **Configuración → Características**.
+- Turn on **Categorías** in **Configuración → Funciones**.
 - Use the category buttons in the POS sidebar, or above the catalog in a narrow window.
 - Maintain them in **Administración → Categorías**.
 

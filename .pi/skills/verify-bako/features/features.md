@@ -10,7 +10,7 @@ The operator turns optional areas of Bako on or off, and the POS and Administrat
 
 ## How to get to it (user POV)
 
-- Open **Configuración → Características**.
+- Open **Configuración → Funciones**.
 
 ## Driving it with macOS Accessibility
 
@@ -30,7 +30,7 @@ Preconditions: fresh run, doctor passes, POS visible.
   bako restart
   await_ready
   bako wait 'Abrir turno'
-  settings Características
+  settings Funciones
   bako wait '7 de 7 activas' --in "$CFG"
   bako close "$CFG"
   ```

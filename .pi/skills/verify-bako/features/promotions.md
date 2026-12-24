@@ -10,7 +10,7 @@ A buy N, pay M promotion discounts matching units automatically, and only while 
 
 ## How to get to it (user POV)
 
-- Turn on **Promociones** in **Configuración → Características**.
+- Turn on **Promociones** in **Configuración → Funciones**.
 - Maintain them in **Administración → Promociones**.
 
 ## Driving it with macOS Accessibility

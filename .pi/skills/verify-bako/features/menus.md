@@ -10,7 +10,7 @@ Several menus can share products, and the cashier switches between them in the P
 
 ## How to get to it (user POV)
 
-- Turn on **Múltiples menús** in **Configuración → Características**.
+- Turn on **Múltiples menús** in **Configuración → Funciones**.
 - Maintain them in **Administración → Menús** and assign them in each product.
 - Choose the menu in **Menú**, next to the POS search.
 

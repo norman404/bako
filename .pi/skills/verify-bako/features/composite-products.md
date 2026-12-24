@@ -9,7 +9,7 @@ A composite product sells several catalog products together at its own price.
 
 ## How to get to it (user POV)
 
-- Turn on **Promociones** in **Configuración → Características**.
+- Turn on **Promociones** in **Configuración → Funciones**.
 - Open **Administración → Productos → Nuevo** and turn on **Producto compuesto (paquete)**.
 - Choose the package in the POS like any product.
 
