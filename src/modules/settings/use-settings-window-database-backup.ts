@@ -36,6 +36,7 @@ interface SettingsWindowDatabaseBackupResult {
   info: SettingsDatabaseInfoDto | undefined;
   isInfoLoading: boolean;
   isBusy: boolean;
+  isRestoring: boolean;
   chooseRestoreSource: () => Promise<string | null>;
   requestExport: () => Promise<boolean>;
   requestRestore: (source: string) => Promise<boolean>;
@@ -92,6 +93,7 @@ export function useSettingsWindowDatabaseBackup(): SettingsWindowDatabaseBackupR
     info: infoQuery.data,
     isInfoLoading: infoQuery.isLoading,
     isBusy: operation !== null,
+    isRestoring: operation === DATABASE_OPERATION.RESTORE,
     chooseRestoreSource,
     requestExport,
     requestRestore,

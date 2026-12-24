@@ -1,19 +1,22 @@
 import { HardDrive } from "lucide-react";
+import { useTranslation } from "react-i18next";
 
 import {
   NAVIGATION_GROUP,
   NAVIGATION_SURFACE,
   type ModuleNavigationEntry,
 } from "@/app/module-manifest";
-import { DatabaseSettingsCard } from "@/modules/settings/settings-window-entry";
+import { DatabaseSettingsCard, SettingsPane } from "@/modules/settings/settings-window-entry";
 import { UpdateSettingsPanel } from "@/modules/updater/settings-window-entry";
 
 function SystemSettingsPanel() {
+  const { t } = useTranslation("settings");
+
   return (
-    <div className="grid items-start gap-4 md:grid-cols-2">
+    <SettingsPane title={t("sections.system")}>
       <DatabaseSettingsCard />
       <UpdateSettingsPanel />
-    </div>
+    </SettingsPane>
   );
 }
 
@@ -23,7 +26,6 @@ export const SYSTEM_SECTION: ModuleNavigationEntry = {
   group: NAVIGATION_GROUP.SYSTEM,
   order: 10,
   labelKey: "settings:sections.system",
-  descriptionKey: "settings:sections.systemDesc",
   icon: HardDrive,
   Component: SystemSettingsPanel,
 };

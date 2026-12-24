@@ -13,18 +13,17 @@
   },
   "panel": {
     "title": "Actualizaciones",
-    "manualDescription": "Busca e instala actualizaciones manualmente desde aquí.",
     "currentVersionLabel": "Versión instalada",
-    "checkButton": "Buscar actualizaciones ahora",
-    "checking": "Buscando...",
+    "checkButton": "Buscar actualizaciones",
+    "checking": "Buscando…",
     "upToDate": "Estás en la última versión",
     "updateAvailable": "Versión {{version}} disponible",
     "downloadAndInstall": "Descargar e instalar",
-    "downloading": "Descargando...",
-    "readyToRestart": "Listo para reiniciar",
+    "downloading": "Descargando…",
+    "readyToRestart": "Versión {{version}} lista",
     "restart": "Reiniciar ahora",
     "error": "Error: {{message}}",
-    "genericError": "No pudimos buscar actualizaciones. Intentá de nuevo.",
+    "genericError": "No pudimos buscar actualizaciones",
     "tryAgain": "Reintentar"
   }
 }

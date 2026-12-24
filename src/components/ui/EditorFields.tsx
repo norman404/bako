@@ -142,11 +142,14 @@ function SwitchRow({ id, label, hint = null, checked, disabled, onCheckedChange 
   return (
     <div className="relative flex min-h-14 items-center justify-between gap-4 py-1.5">
       <div className="min-w-0 flex-1">
-        <Label htmlFor={id} className="block cursor-pointer py-1 text-base leading-snug text-text-muted">
+        <Label
+          htmlFor={id}
+          className={cn("block cursor-pointer pt-1 text-base leading-snug text-text-muted", !hint && "pb-1")}
+        >
           {label}
         </Label>
         {hint ? (
-          <p id={hintId} className="text-sm text-text-secondary">
+          <p id={hintId} className="text-xs text-text-secondary">
             {hint}
           </p>
         ) : null}

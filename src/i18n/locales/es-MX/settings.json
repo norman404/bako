@@ -4,17 +4,14 @@
     "closeAriaLabel": "Cerrar configuración",
     "sectionsAriaLabel": "Secciones de configuración",
     "openError": "No se pudo abrir la configuración",
-    "bootstrapError": "No se pudo iniciar la configuración. Cerrá esta ventana e intentá nuevamente.",
+    "bootstrapError": "No se pudo iniciar la configuración. Cierra esta ventana e inténtalo de nuevo.",
     "closeButton": "Cerrar"
   },
   "sections": {
     "general": "General",
-    "generalDesc": "Idioma, moneda y orden de los listados",
     "turno": "Turno",
-    "features": "Características",
-    "featuresDesc": "Activa o desactiva funcionalidades",
+    "features": "Funciones",
     "system": "Sistema",
-    "systemDesc": "Respaldos y actualizaciones de Bako",
     "updater": "Actualizaciones",
     "updaterDesc": "Buscar e instalar actualizaciones"
   },
@@ -26,39 +23,36 @@
   },
   "system": {
     "title": "Sistema",
-    "localeLabel": "Idioma / Región (Locale)",
+    "localeLabel": "Idioma",
     "currencyLabel": "Moneda",
-    "localeHelp": "Cambia los textos de la app y el formato de las fechas.",
-    "currencyHelp": "Se aplica a los precios en todo el punto de venta.",
     "saveButton": "Guardar cambios",
     "saveSuccess": "Configuración regional actualizada",
-    "saveSuccessDesc": "Región: {{locale}} · Moneda: {{currency}}",
     "saveError": "No se pudo guardar la configuración",
     "listOrderLabel": "Orden de turnos y ventas",
-    "listOrderHelp": "Define cómo se muestran por fecha y hora el historial de turnos y sus ventas internas.",
-    "listOrderDescending": "Descendente (más reciente primero)",
-    "listOrderAscending": "Ascendente (más antiguo primero)",
+    "listOrderDescending": "Más reciente primero",
+    "listOrderAscending": "Más antiguo primero",
     "listOrderSaveSuccess": "Orden de listados actualizado",
     "listOrderSaveError": "No se pudo guardar el orden de los listados"
   },
   "database": {
     "title": "Base de datos",
-    "description": "Descarga una copia o restaura los datos de Bako desde un archivo SQLite.",
-    "locationLabel": "Ubicación de la base de datos",
+    "locationLabel": "Ubicación",
     "locationUnavailable": "No se pudo obtener la ubicación",
-    "loading": "Cargando ubicación",
+    "loading": "Cargando ubicación…",
     "copyPathAriaLabel": "Copiar ubicación de la base de datos",
     "copySuccess": "Ubicación copiada",
+    "exportLabel": "Copia de seguridad",
     "exportButton": "Descargar copia",
     "exportSuccess": "Copia de seguridad descargada",
-    "restoreButton": "Restaurar base de datos",
-    "restoreConfirmTitle": "Restaurar base de datos",
-    "restoreConfirmDescription": "Esta acción reemplazará productos, ventas, turnos, configuraciones e impresoras. Se creará una copia automática de los datos actuales y Bako se reiniciará.",
-    "restoreConfirmButton": "Restaurar base de datos",
+    "restoreLabel": "Restaurar desde un archivo",
+    "restoreButton": "Restaurar",
+    "restoreAriaLabel": "Restaurar base de datos",
+    "restoring": "Restaurando…",
+    "restoreConfirmTitle": "¿Restaurar base de datos?",
+    "restoreConfirmDescription": "Se reemplazarán productos, ventas, turnos, configuración e impresoras. Bako guarda antes una copia de los datos actuales y después se reinicia.",
     "restoreSuccess": "Base de datos restaurada",
     "restoreErrorAfterRestart": "No se pudo restaurar la base de datos. Tus datos anteriores se conservaron.",
-    "operationError": "No se pudo completar la operación",
-    "working": "Procesando base de datos..."
+    "operationError": "No se pudo completar la operación"
   },
   "locales": {
     "esMX": "Español (México)",
@@ -68,67 +62,47 @@
     "ptBR": "Português (Brasil)"
   },
   "currencies": {
-    "mxn": "MXN ($ - Peso Mexicano)",
+    "mxn": "Peso mexicano (MXN)",
     "ars": "ARS ($ - Peso Argentino)",
-    "usd": "USD ($ - Dólar Estadounidense)",
+    "usd": "Dólar estadounidense (USD)",
     "eur": "EUR (€ - Euro)",
     "brl": "BRL (R$ - Real Brasileño)"
   },
   "featureFlags": {
-    "title": "Módulos y funcionalidades",
-    "description": "Activa o desactiva funcionalidades de cada módulo",
     "updateSuccess": "Configuración actualizada",
     "updateError": "No se pudo guardar la configuración",
     "activeCount": "{{count}} de {{total}} activas",
     "modules": {
-      "menu": {
-        "name": "Menú",
-        "description": "Cómo se organizan y muestran los productos"
-      },
-      "shift": {
-        "name": "Turnos",
-        "description": "Gestión de turnos de venta"
-      },
-      "printer": {
-        "name": "Impresoras",
-        "description": "Imprimir comandas en cocina, barra u otras áreas"
-      }
+      "menu": "Menú",
+      "shift": "Turnos",
+      "printer": "Impresión"
     },
     "flags": {
       "categories_enabled": {
-        "label": "Categorías",
-        "description": "Organizar productos por categorías",
-        "updated": "Categorías {{value, select, true {habilitadas} other {deshabilitadas}}}"
+        "label": "Categorías"
       },
       "multiple_menus_enabled": {
-        "label": "Múltiples menús",
-        "description": "Gestionar varios menús (comidas, bebidas, etc.)",
-        "updated": "Múltiples menús {{value, select, true {habilitados} other {deshabilitados}}}"
-      },
-      "shift_management_enabled": {
-        "label": "Sistema de turnos",
-        "description": "Habilitar apertura y cierre de turnos de venta",
-        "updated": "Sistema de turnos {{value, select, true {habilitado} other {deshabilitado}}}"
+        "label": "Múltiples menús"
       },
       "modifier_groups_enabled": {
         "label": "Opciones de producto",
-        "description": "Personalizar productos con grupos de modificadores (nivel de hielo, comentarios, etc.)",
-        "updated": "Opciones de producto {{value, select, true {habilitadas} other {deshabilitadas}}}"
+        "hint": "Nivel de hielo, comentarios y otras"
       },
       "promotions_enabled": {
         "label": "Promociones",
-        "description": "Aplicar 2x1, paquetes y productos compuestos por horario de forma automática",
-        "updated": "Promociones {{value, select, true {habilitadas} other {deshabilitadas}}}"
+        "hint": "2x1, paquetes y productos compuestos por horario"
+      },
+      "shift_management_enabled": {
+        "label": "Sistema de turnos",
+        "hint": "Hay que abrir turno para cobrar"
       },
       "comandas_enabled": {
         "label": "Comandas",
-        "description": "Imprimir tickets de preparación por área (cocina, barra, etc.)",
-        "updated": "Comandas {{value, select, true {habilitadas} other {deshabilitadas}}}"
+        "hint": "Tickets de preparación para cocina, barra u otras áreas"
       },
       "receipt_printing_enabled": {
         "label": "Ticket de venta",
-        "description": "Imprimir el recibo con precios y totales al cobrar",
-        "updated": "Ticket de venta {{value, select, true {habilitado} other {deshabilitado}}}"
+        "hint": "Se imprime al cobrar"
       }
     }
   },

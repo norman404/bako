@@ -9,12 +9,9 @@
   },
   "sections": {
     "general": "General",
-    "generalDesc": "System language, currency, and list order",
     "turno": "Shift",
     "features": "Features",
-    "featuresDesc": "Enable or disable features",
     "system": "System",
-    "systemDesc": "Backups and updates",
     "updater": "Updates",
     "updaterDesc": "Check for and install updates"
   },
@@ -26,39 +23,36 @@
   },
   "system": {
     "title": "System",
-    "localeLabel": "Language / Region (Locale)",
+    "localeLabel": "Language",
     "currencyLabel": "Currency",
-    "localeHelp": "Changes app text and date formatting.",
-    "currencyHelp": "Applies to prices across the point of sale.",
     "saveButton": "Save changes",
     "saveSuccess": "Regional settings updated",
-    "saveSuccessDesc": "Region: {{locale}} · Currency: {{currency}}",
     "saveError": "Could not save settings",
     "listOrderLabel": "Shift and sales order",
-    "listOrderHelp": "Choose how shift history and internal sales are shown by date and time.",
-    "listOrderDescending": "Descending (newest first)",
-    "listOrderAscending": "Ascending (oldest first)",
+    "listOrderDescending": "Newest first",
+    "listOrderAscending": "Oldest first",
     "listOrderSaveSuccess": "List order updated",
     "listOrderSaveError": "Could not save the list order"
   },
   "database": {
     "title": "Database",
-    "description": "Download a backup or restore Bako data from a SQLite file.",
-    "locationLabel": "Database location",
+    "locationLabel": "Location",
     "locationUnavailable": "Could not determine the location",
-    "loading": "Loading location",
+    "loading": "Loading location…",
     "copyPathAriaLabel": "Copy database location",
     "copySuccess": "Location copied",
+    "exportLabel": "Backup",
     "exportButton": "Download backup",
     "exportSuccess": "Backup downloaded",
-    "restoreButton": "Restore database",
-    "restoreConfirmTitle": "Restore database",
-    "restoreConfirmDescription": "This will replace products, sales, shifts, settings, and printers. A safety backup of the current data will be created and Bako will restart.",
-    "restoreConfirmButton": "Restore database",
+    "restoreLabel": "Restore from a file",
+    "restoreButton": "Restore",
+    "restoreAriaLabel": "Restore database",
+    "restoring": "Restoring…",
+    "restoreConfirmTitle": "Restore database?",
+    "restoreConfirmDescription": "Products, sales, shifts, settings and printers will be replaced. Bako first saves a copy of the current data and then restarts.",
     "restoreSuccess": "Database restored",
     "restoreErrorAfterRestart": "The database could not be restored. Your previous data was preserved.",
-    "operationError": "The operation could not be completed",
-    "working": "Processing database..."
+    "operationError": "The operation could not be completed"
   },
   "locales": {
     "esMX": "Español (México)",
@@ -68,67 +62,47 @@
     "ptBR": "Português (Brasil)"
   },
   "currencies": {
-    "mxn": "MXN ($ - Mexican Peso)",
+    "mxn": "Mexican peso (MXN)",
     "ars": "ARS ($ - Argentine Peso)",
-    "usd": "USD ($ - US Dollar)",
+    "usd": "US dollar (USD)",
     "eur": "EUR (€ - Euro)",
     "brl": "BRL (R$ - Brazilian Real)"
   },
   "featureFlags": {
-    "title": "Modules and features",
-    "description": "Enable or disable features for each module",
     "updateSuccess": "Settings updated",
     "updateError": "Could not save settings",
     "activeCount": "{{count}} of {{total}} active",
     "modules": {
-      "menu": {
-        "name": "Menu",
-        "description": "How products are organized and displayed"
-      },
-      "shift": {
-        "name": "Shifts",
-        "description": "Shift management for sales"
-      },
-      "printer": {
-        "name": "Printers",
-        "description": "Print command tickets by area (kitchen, bar, etc.)"
-      }
+      "menu": "Menu",
+      "shift": "Shifts",
+      "printer": "Printing"
     },
     "flags": {
       "categories_enabled": {
-        "label": "Categories",
-        "description": "Organize products by categories",
-        "updated": "Categories {{value, select, true {enabled} other {disabled}}}"
+        "label": "Categories"
       },
       "multiple_menus_enabled": {
-        "label": "Multiple menus",
-        "description": "Manage multiple menus (food, drinks, etc.)",
-        "updated": "Multiple menus {{value, select, true {enabled} other {disabled}}}"
-      },
-      "shift_management_enabled": {
-        "label": "Shift Management",
-        "description": "Enable opening and closing of sales shifts",
-        "updated": "Shift Management {{value, select, true {enabled} other {disabled}}}"
+        "label": "Multiple menus"
       },
       "modifier_groups_enabled": {
         "label": "Product Options",
-        "description": "Customize products with modifier groups (ice level, comments, etc.)",
-        "updated": "Product Options {{value, select, true {enabled} other {disabled}}}"
+        "hint": "Ice level, comments and more"
       },
       "promotions_enabled": {
         "label": "Promotions",
-        "description": "Automatically apply scheduled 2-for-1 deals, bundles and composite products",
-        "updated": "Promotions {{value, select, true {enabled} other {disabled}}}"
+        "hint": "Scheduled 2-for-1 deals, bundles and composite products"
+      },
+      "shift_management_enabled": {
+        "label": "Shift Management",
+        "hint": "A shift must be open to charge"
       },
       "comandas_enabled": {
         "label": "Command tickets",
-        "description": "Print preparation tickets by area (kitchen, bar, etc.)",
-        "updated": "Command tickets {{value, select, true {enabled} other {disabled}}}"
+        "hint": "Preparation tickets for the kitchen, bar or other areas"
       },
       "receipt_printing_enabled": {
         "label": "Sales receipt",
-        "description": "Print the receipt with prices and totals when checking out",
-        "updated": "Sales receipt {{value, select, true {enabled} other {disabled}}}"
+        "hint": "Printed at checkout"
       }
     }
   },

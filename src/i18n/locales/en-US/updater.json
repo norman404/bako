@@ -13,18 +13,17 @@
   },
   "panel": {
     "title": "Updates",
-    "manualDescription": "Check for and install updates manually from here.",
     "currentVersionLabel": "Installed version",
-    "checkButton": "Check for updates now",
-    "checking": "Checking...",
+    "checkButton": "Check for updates",
+    "checking": "Checking…",
     "upToDate": "You're on the latest version",
     "updateAvailable": "Version {{version}} available",
     "downloadAndInstall": "Download and install",
-    "downloading": "Downloading...",
-    "readyToRestart": "Ready to restart",
+    "downloading": "Downloading…",
+    "readyToRestart": "Version {{version}} ready",
     "restart": "Restart now",
     "error": "Error: {{message}}",
-    "genericError": "We couldn't check for updates. Please try again.",
+    "genericError": "We couldn't check for updates",
     "tryAgain": "Try again"
   }
 }

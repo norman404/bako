@@ -95,7 +95,7 @@ describe("selectSettingsSections", () => {
   });
 
   // CASE: The operator keeps an optional module switched off.
-  // VALIDATES: A section whose flag is false is excluded from the tab strip.
+  // VALIDATES: A section whose flag is false is excluded from the navigation.
   it("should exclude a section whose flag is disabled", () => {
     // Arrange
     const entries = [GENERAL_ENTRY, FLAGGED_FEATURES_ENTRY];
@@ -147,7 +147,7 @@ describe("selectSettingsSections", () => {
   });
 
   // CASE: Two sections share the same group and the same explicit order.
-  // VALIDATES: The identifier breaks the tie so the tab strip stays deterministic.
+  // VALIDATES: The identifier breaks the tie so the navigation stays deterministic.
   it("should break a group and order tie by identifier", () => {
     // Arrange
     const entries = [TIED_ZULU_ENTRY, TIED_ALPHA_ENTRY];

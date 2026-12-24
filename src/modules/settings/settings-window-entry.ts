@@ -1,6 +1,7 @@
 export { DatabaseSettingsCard } from "./components/DatabaseSettingsCard";
 export { FeatureFlagsPanel } from "./components/FeatureFlagsPanel";
 export { GeneralSettingsPanel } from "./components/general-settings-panel";
+export { SettingsPane } from "./components/SettingsPane";
 export {
   disposeSettingsWindowClient,
   initializeSettingsWindowClient,
