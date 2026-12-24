@@ -37,12 +37,17 @@ Transactions are also isolated in Rust. `db_begin` locks the pinned connection, 
 client carries that id, and `db_commit` or `db_rollback` releases the connection. A query
 without the id waits until then, so it cannot run inside another operation's transaction.
 
+If the webview reloads or dies mid-transaction, nobody sends that commit or rollback.
+`db_reset` runs at startup, rolls back every transaction the previous page left open and
+releases the connection; statements and waiting `db_begin` calls of that page fail.
+
 ### Exports
 
 - `db` — the Drizzle instance, created via `createDatabase(execute)`, where every
   `execute` call is wrapped in `runExclusive`.
-- `initDatabase()` — loads `bako.db` through `@tauri-apps/plugin-sql`, which creates the
-  file and applies pending migrations, then closes that pool. Called once from
+- `initDatabase()` — calls `db_reset`, then loads `bako.db` through
+  `@tauri-apps/plugin-sql`, which creates the file and applies pending migrations, then
+  closes that pool. Called once from
   `src/main.tsx` at startup. The pinned connection opens on the first query.
 - `closeDatabase()` — closes the pinned connection (`db_close`) through `runExclusive`;
   used by the database backup/restore flow in `settings` before swapping the `bako.db`

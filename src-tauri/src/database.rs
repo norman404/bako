@@ -22,9 +22,15 @@ type ConnectionSlot = Option<SqliteConnection>;
 type ConnectionGuard = OwnedMutexGuard<ConnectionSlot>;
 
 #[derive(Default)]
+struct OpenTransactions {
+    generation: u64,
+    guards: HashMap<u64, ConnectionGuard>,
+}
+
+#[derive(Default)]
 pub struct DatabaseState {
     connection: Arc<Mutex<ConnectionSlot>>,
-    transactions: Mutex<HashMap<u64, ConnectionGuard>>,
+    transactions: Mutex<OpenTransactions>,
     next_transaction_id: AtomicU64,
 }
 
@@ -134,17 +140,39 @@ async fn run_select(
     Ok(rows.iter().map(row_to_values).collect())
 }
 
+async fn roll_back_abandoned(mut guard: ConnectionGuard) {
+    if let Some(mut connection) = guard.take() {
+        if sqlx::query("ROLLBACK").execute(&mut connection).await.is_ok() {
+            *guard = Some(connection);
+        }
+    }
+}
+
 impl DatabaseState {
-    async fn take_transaction(&self, transaction_id: u64) -> Result<ConnectionGuard, String> {
-        self.transactions
-            .lock()
-            .await
+    async fn take_transaction(&self, transaction_id: u64) -> Result<(u64, ConnectionGuard), String> {
+        let mut open = self.transactions.lock().await;
+        let guard = open
+            .guards
             .remove(&transaction_id)
-            .ok_or_else(|| format!("Unknown transaction {transaction_id}"))
+            .ok_or_else(|| format!("Unknown transaction {transaction_id}"))?;
+        Ok((open.generation, guard))
     }
 
-    async fn return_transaction(&self, transaction_id: u64, guard: ConnectionGuard) {
-        self.transactions.lock().await.insert(transaction_id, guard);
+    async fn store_transaction(
+        &self,
+        transaction_id: u64,
+        generation: u64,
+        guard: ConnectionGuard,
+    ) -> Result<(), String> {
+        {
+            let mut open = self.transactions.lock().await;
+            if open.generation == generation {
+                open.guards.insert(transaction_id, guard);
+                return Ok(());
+            }
+        }
+        roll_back_abandoned(guard).await;
+        Err(format!("Transaction {transaction_id} was reset"))
     }
 
     pub async fn execute(
@@ -156,12 +184,12 @@ impl DatabaseState {
     ) -> Result<ExecuteResult, String> {
         match transaction_id {
             Some(id) => {
-                let mut guard = self.take_transaction(id).await?;
+                let (generation, mut guard) = self.take_transaction(id).await?;
                 let result = match connection_mut(&mut guard) {
                     Ok(connection) => run_execute(connection, sql, values).await,
                     Err(error) => Err(error),
                 };
-                self.return_transaction(id, guard).await;
+                self.store_transaction(id, generation, guard).await?;
                 result
             }
             None => {
@@ -181,12 +209,12 @@ impl DatabaseState {
     ) -> Result<Vec<Vec<JsonValue>>, String> {
         match transaction_id {
             Some(id) => {
-                let mut guard = self.take_transaction(id).await?;
+                let (generation, mut guard) = self.take_transaction(id).await?;
                 let result = match connection_mut(&mut guard) {
                     Ok(connection) => run_select(connection, sql, values).await,
                     Err(error) => Err(error),
                 };
-                self.return_transaction(id, guard).await;
+                self.store_transaction(id, generation, guard).await?;
                 result
             }
             None => {
@@ -200,6 +228,7 @@ impl DatabaseState {
     /// Locks the connection for the whole transaction: queries without the
     /// returned id wait until `commit` or `rollback` releases it.
     pub async fn begin(&self, path: &Path) -> Result<u64, String> {
+        let generation = self.transactions.lock().await.generation;
         let mut guard = self.connection.clone().lock_owned().await;
         ensure_open(path, &mut guard).await?;
         sqlx::query("BEGIN IMMEDIATE")
@@ -208,12 +237,12 @@ impl DatabaseState {
             .map_err(|error| error.to_string())?;
 
         let id = self.next_transaction_id.fetch_add(1, Ordering::Relaxed);
-        self.transactions.lock().await.insert(id, guard);
+        self.store_transaction(id, generation, guard).await?;
         Ok(id)
     }
 
     pub async fn commit(&self, transaction_id: u64) -> Result<(), String> {
-        let mut guard = self.take_transaction(transaction_id).await?;
+        let (_, mut guard) = self.take_transaction(transaction_id).await?;
         let connection = connection_mut(&mut guard)?;
         if let Err(error) = sqlx::query("COMMIT").execute(&mut *connection).await {
             // Never leave the pinned connection inside an open transaction.
@@ -224,12 +253,23 @@ impl DatabaseState {
     }
 
     pub async fn rollback(&self, transaction_id: u64) -> Result<(), String> {
-        let mut guard = self.take_transaction(transaction_id).await?;
+        let (_, mut guard) = self.take_transaction(transaction_id).await?;
         sqlx::query("ROLLBACK")
             .execute(connection_mut(&mut guard)?)
             .await
             .map_err(|error| error.to_string())?;
         Ok(())
+    }
+
+    pub async fn reset(&self) {
+        let abandoned = {
+            let mut open = self.transactions.lock().await;
+            open.generation += 1;
+            std::mem::take(&mut open.guards)
+        };
+        for guard in abandoned.into_values() {
+            roll_back_abandoned(guard).await;
+        }
     }
 
     /// Closes the pinned connection (used before restoring a backup).
@@ -297,6 +337,12 @@ pub async fn db_rollback(
     transaction_id: u64,
 ) -> Result<(), String> {
     state.rollback(transaction_id).await
+}
+
+#[tauri::command]
+pub async fn db_reset(state: State<'_, DatabaseState>) -> Result<(), String> {
+    state.reset().await;
+    Ok(())
 }
 
 #[tauri::command]
@@ -510,6 +556,133 @@ mod tests {
 
             assert!(late.is_err());
             assert_eq!(count_orders(&state, &path).await, 0);
+            state.close().await.expect("close");
+            cleanup(&path);
+        });
+    }
+
+    async fn count_orders_without_hanging(state: &DatabaseState, path: &Path) -> Option<i64> {
+        tokio::time::timeout(Duration::from_secs(10), count_orders(state, path))
+            .await
+            .ok()
+    }
+
+    // CASE: the page reloads after inserting an order and never commits.
+    // VALIDATES: reset undoes the insert and lets the new page use the connection.
+    #[test]
+    fn reset_rolls_back_the_transaction_left_by_the_previous_page() {
+        tauri::async_runtime::block_on(async {
+            // Arrange
+            let path = seeded_database().await;
+            let state = DatabaseState::default();
+            let orphan = state.begin(&path).await.expect("begin");
+            state
+                .execute(&path, insert_sql(), vec![json!("orphan"), json!(1), json!(1)], Some(orphan))
+                .await
+                .expect("insert order");
+
+            // Act
+            state.reset().await;
+
+            // Assert
+            assert_eq!(count_orders_without_hanging(&state, &path).await, Some(0));
+            let next = state.begin(&path).await.expect("begin after reset");
+            state.commit(next).await.expect("commit after reset");
+            state.close().await.expect("close");
+            cleanup(&path);
+        });
+    }
+
+    // CASE: a statement of the previous page arrives after the reset.
+    // VALIDATES: it fails and writes nothing.
+    #[test]
+    fn reset_rejects_late_statements_of_the_previous_page() {
+        tauri::async_runtime::block_on(async {
+            // Arrange
+            let path = seeded_database().await;
+            let state = DatabaseState::default();
+            let orphan = state.begin(&path).await.expect("begin");
+            state.reset().await;
+
+            // Act
+            let late = state
+                .execute(&path, insert_sql(), vec![json!("late"), json!(1), json!(1)], Some(orphan))
+                .await;
+
+            // Assert
+            assert!(late.is_err(), "late statement was accepted");
+            assert_eq!(count_orders_without_hanging(&state, &path).await, Some(0));
+            state.close().await.expect("close");
+            cleanup(&path);
+        });
+    }
+
+    // CASE: the page reloads while a slow statement of its transaction is running.
+    // VALIDATES: the transaction is rolled back when the statement ends and the
+    // connection is free again.
+    #[test]
+    fn reset_releases_the_connection_when_a_statement_is_in_flight() {
+        tauri::async_runtime::block_on(async {
+            // Arrange
+            let path = seeded_database().await;
+            let state = Arc::new(DatabaseState::default());
+            let orphan = state.begin(&path).await.expect("begin");
+            let in_flight = {
+                let state = Arc::clone(&state);
+                let path = path.clone();
+                tauri::async_runtime::spawn(async move {
+                    state
+                        .execute(
+                            &path,
+                            "INSERT INTO orders (id, ticket_number, total) \
+                             WITH RECURSIVE n(i) AS (SELECT 1 UNION ALL SELECT i + 1 FROM n WHERE i < 2000000) \
+                             SELECT 'in-flight', 1, COUNT(*) FROM n"
+                                .into(),
+                            vec![],
+                            Some(orphan),
+                        )
+                        .await
+                })
+            };
+            yield_to_other_tasks().await;
+            assert!(!in_flight.inner().is_finished(), "statement ended before the reset");
+
+            // Act
+            state.reset().await;
+
+            // Assert
+            assert!(in_flight.await.expect("join").is_err(), "statement kept its transaction");
+            assert_eq!(count_orders_without_hanging(&state, &path).await, Some(0));
+            state.close().await.expect("close");
+            cleanup(&path);
+        });
+    }
+
+    // CASE: the page reloads while a second transaction waits for the connection.
+    // VALIDATES: the waiting transaction is refused and the connection is free.
+    #[test]
+    fn reset_refuses_a_transaction_that_was_waiting_for_the_connection() {
+        tauri::async_runtime::block_on(async {
+            // Arrange
+            let path = seeded_database().await;
+            let state = Arc::new(DatabaseState::default());
+            state.begin(&path).await.expect("begin");
+            let waiting = {
+                let state = Arc::clone(&state);
+                let path = path.clone();
+                tauri::async_runtime::spawn(async move { state.begin(&path).await })
+            };
+            yield_to_other_tasks().await;
+
+            // Act
+            state.reset().await;
+
+            // Assert
+            let refused = tokio::time::timeout(Duration::from_secs(10), waiting)
+                .await
+                .is_ok_and(|joined| joined.expect("join").is_err());
+            assert!(refused, "waiting transaction was not refused");
+            assert_eq!(count_orders_without_hanging(&state, &path).await, Some(0));
             state.close().await.expect("close");
             cleanup(&path);
         });

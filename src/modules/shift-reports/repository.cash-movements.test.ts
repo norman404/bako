@@ -34,6 +34,7 @@ vi.mock("@tauri-apps/plugin-sql", () => ({
 
 vi.mock("@tauri-apps/api/core", () => ({
   async invoke(command: string, args: { sql: string; values: SQLQueryBindings[] }) {
+    if (command === "db_reset") return;
     if (!sqliteRef.db) throw new Error("Database not initialized");
 
     switch (command) {
