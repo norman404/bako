@@ -7,18 +7,16 @@ export interface CategoryForm {
   name: string;
   description: string;
   color: string;
-  menuId: string;
   printerId: string;
 }
 
-export const EMPTY_CATEGORY_FORM: CategoryForm = { name: "", description: "", color: "", menuId: "", printerId: "" };
+export const EMPTY_CATEGORY_FORM: CategoryForm = { name: "", description: "", color: "", printerId: "" };
 
 export function categoryToForm(category: Category): CategoryForm {
   return {
     name: category.name,
     description: category.description,
     color: category.color ?? "",
-    menuId: category.menuId ?? "",
     printerId: category.printerId ?? "",
   };
 }
@@ -38,7 +36,6 @@ export function parseCategoryForm(form: CategoryForm): ParsedForm<CategoryCreate
       name,
       description,
       color: form.color.trim() || null,
-      menuId: form.menuId || null,
       printerId: form.printerId || null,
     },
   };

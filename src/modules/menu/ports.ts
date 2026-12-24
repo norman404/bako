@@ -29,7 +29,6 @@ export interface CategoryCreateInput {
   name: string;
   description: string;
   color?: string | null;
-  menuId?: string | null;
   printerId?: string | null;
 }
 

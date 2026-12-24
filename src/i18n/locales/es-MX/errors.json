@@ -2,6 +2,7 @@
   "menu": {
     "productNotFound": "Producto no encontrado: {{productId}}",
     "categoryNotFound": "Categoría no encontrada: {{categoryId}}",
+    "categoryHasProducts": "Tiene productos activos. Archívalos o muévelos a otra categoría primero.",
     "modifierGroupNotFound": "Grupo de modificadores no encontrado: {{groupId}}",
     "generic": "Ocurrió un error inesperado",
     "compositeComponentsInvalid": "Un producto compuesto necesita al menos 2 productos incluidos, sin repetir, y solo productos normales activos.",

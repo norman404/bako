@@ -18,7 +18,6 @@ import type { Category } from "../category";
 import { categoryToForm, EMPTY_CATEGORY_FORM, parseCategoryForm } from "../lib/category-form";
 import { translateMenuError } from "../lib/translate-menu-error";
 import { useArchiveCategory, useCategories, useCreateCategory, useUpdateCategory } from "../use-categories";
-import { useMenus } from "../use-menus";
 import { CategoryMark } from "./CategoryMark";
 
 export function CategorySettingsPanel() {
@@ -62,9 +61,7 @@ interface CategoryEditorProps {
 
 function CategoryEditor({ category, onDone }: CategoryEditorProps) {
   const { t } = useTranslation(["catalog", "errors"]);
-  const multipleMenusEnabled = useFeatureFlagsStore((state) => state.flags.multiple_menus_enabled ?? false);
   const comandasEnabled = useFeatureFlagsStore((state) => state.flags.comandas_enabled ?? false);
-  const { data: menus = [] } = useMenus();
   const { data: printers = [] } = usePrinters();
   const createCategory = useCreateCategory();
   const updateCategory = useUpdateCategory();
@@ -137,41 +134,23 @@ function CategoryEditor({ category, onDone }: CategoryEditorProps) {
         </FormRow>
       </FormCard>
 
-      {multipleMenusEnabled || comandasEnabled ? (
+      {comandasEnabled ? (
         <FormCard>
-          {multipleMenusEnabled ? (
-            <FormRow id="category-menu" label={t("categories.menu")}>
-              <Select value={form.menuId} onValueChange={(menuId) => patch({ menuId })}>
-                <SelectTrigger id="category-menu">
-                  <SelectValue placeholder={t("categories.menuPlaceholder")} />
-                </SelectTrigger>
-                <SelectContent>
-                  {menus.map((menu) => (
-                    <SelectItem key={menu.id} value={menu.id}>
-                      {menu.name}
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
-            </FormRow>
-          ) : null}
-          {comandasEnabled ? (
-            <FormRow id="category-printer" label={t("categories.printer")}>
-              <Select value={form.printerId} onValueChange={(printerId) => patch({ printerId })}>
-                <SelectTrigger id="category-printer">
-                  <SelectValue placeholder={t("categories.noPrinter")} />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="">{t("categories.noPrinter")}</SelectItem>
-                  {printers.map((printer) => (
-                    <SelectItem key={printer.id} value={printer.id}>
-                      {printer.name}
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
-            </FormRow>
-          ) : null}
+          <FormRow id="category-printer" label={t("categories.printer")}>
+            <Select value={form.printerId} onValueChange={(printerId) => patch({ printerId })}>
+              <SelectTrigger id="category-printer">
+                <SelectValue placeholder={t("categories.noPrinter")} />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="">{t("categories.noPrinter")}</SelectItem>
+                {printers.map((printer) => (
+                  <SelectItem key={printer.id} value={printer.id}>
+                    {printer.name}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+          </FormRow>
         </FormCard>
       ) : null}
     </EditorPane>

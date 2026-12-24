@@ -1,11 +1,11 @@
-import { eq } from "drizzle-orm";
+import { and, eq, ne } from "drizzle-orm";
 import { errAsync, okAsync, ResultAsync } from "neverthrow";
 
 import type { Menu } from "./menu";
 import { MenuDomainError } from "./errors";
 import type { MenuCreateInput, MenuRepository } from "./ports";
-import { db } from "@/db/client";
-import { menus, type MenuRow } from "@/db/schema";
+import { db, withTransaction, type DatabaseClient } from "@/db/client";
+import { categories, menus, type MenuRow, products } from "@/db/schema";
 
 function rowToMenu(row: MenuRow): Menu {
   return {
@@ -36,6 +36,13 @@ function normalizeMenuInput(input: MenuCreateInput): MenuCreateInput {
   };
 }
 
+async function clearOtherDefaultMenus(tx: DatabaseClient, defaultMenuId: string, updatedAt: Date): Promise<void> {
+  await tx
+    .update(menus)
+    .set({ isDefault: false, updatedAt })
+    .where(and(eq(menus.isDefault, true), ne(menus.id, defaultMenuId)));
+}
+
 export const menuDrizzleRepository: MenuRepository = {
   list() {
     return ResultAsync.fromPromise(
@@ -55,19 +62,24 @@ export const menuDrizzleRepository: MenuRepository = {
     const now = new Date();
 
     return ResultAsync.fromPromise(
-      db
-        .insert(menus)
-        .values({
-          id: menuId,
-          name: normalizedInput.name,
-          isDefault: normalizedInput.isDefault,
-          createdAt: now,
-          updatedAt: now,
-        })
-        .returning(),
+      withTransaction(async (tx) => {
+        const [createdRow] = await tx
+          .insert(menus)
+          .values({
+            id: menuId,
+            name: normalizedInput.name,
+            isDefault: normalizedInput.isDefault,
+            createdAt: now,
+            updatedAt: now,
+          })
+          .returning();
+
+        if (createdRow?.isDefault) await clearOtherDefaultMenus(tx, menuId, now);
+
+        return createdRow;
+      }),
       wrapDbError("Failed to create menu"),
-    ).andThen((rows) => {
-      const [createdMenu] = rows;
+    ).andThen((createdMenu) => {
       if (!createdMenu) {
         return errAsync(new MenuDomainError("Failed to load created menu"));
       }
@@ -86,18 +98,23 @@ export const menuDrizzleRepository: MenuRepository = {
     const now = new Date();
 
     return ResultAsync.fromPromise(
-      db
-        .update(menus)
-        .set({
-          name: normalizedInput.name,
-          isDefault: normalizedInput.isDefault,
-          updatedAt: now,
-        })
-        .where(eq(menus.id, id))
-        .returning(),
+      withTransaction(async (tx) => {
+        const [updatedRow] = await tx
+          .update(menus)
+          .set({
+            name: normalizedInput.name,
+            isDefault: normalizedInput.isDefault,
+            updatedAt: now,
+          })
+          .where(eq(menus.id, id))
+          .returning();
+
+        if (updatedRow?.isDefault) await clearOtherDefaultMenus(tx, id, now);
+
+        return updatedRow;
+      }),
       wrapDbError("Failed to update menu"),
-    ).andThen((rows) => {
-      const [updatedMenu] = rows;
+    ).andThen((updatedMenu) => {
       if (!updatedMenu) {
         return errAsync(new MenuDomainError("Menu not found"));
       }
@@ -108,7 +125,12 @@ export const menuDrizzleRepository: MenuRepository = {
 
   delete(id: string) {
     return ResultAsync.fromPromise(
-      db.delete(menus).where(eq(menus.id, id)).returning({ id: menus.id }),
+      withTransaction(async (tx) => {
+        await tx.update(categories).set({ menuId: null }).where(eq(categories.menuId, id));
+        await tx.update(products).set({ menuId: null }).where(eq(products.menuId, id));
+
+        return tx.delete(menus).where(eq(menus.id, id)).returning({ id: menus.id });
+      }),
       wrapDbError("Failed to delete menu"),
     ).andThen((rows) => {
       if (rows.length === 0) {

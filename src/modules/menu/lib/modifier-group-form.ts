@@ -54,13 +54,14 @@ export function modifierGroupToForm(group: ModifierGroup): ModifierGroupForm {
 
 export function parseModifierGroupForm(form: ModifierGroupForm): ParsedForm<ModifierGroupDraft> {
   const name = form.name.trim();
-  const optionErrors = form.options.map((option, index) => [
+  const options = form.type === "text" ? [] : form.options;
+  const optionErrors = options.map((option, index) => [
     `option-${index}`,
     option.name.trim() === "" && "catalog:errors.nameRequired",
   ]);
   const errors = compactErrors({
     name: name === "" && "catalog:errors.nameRequired",
-    options: form.options.length === 0 && "catalog:errors.optionsRequired",
+    options: form.type !== "text" && options.length === 0 && "catalog:errors.optionsRequired",
     ...Object.fromEntries(optionErrors),
   });
   if (hasErrors(errors)) return { success: false, errors };
@@ -74,7 +75,7 @@ export function parseModifierGroupForm(form: ModifierGroupForm): ParsedForm<Modi
       firstOptionFree: form.isFirstOptionFree,
       allowRepeat: form.canRepeat,
       maxRepeat: form.maxRepeat,
-      options: form.options.map((option, index) => ({
+      options: options.map((option, index) => ({
         name: option.name.trim(),
         priceDelta: parseProductPriceInput(option.price) ?? 0,
         isDefault: option.isDefault,

@@ -76,7 +76,7 @@ function validateModifierGroupInput(input: ModifierGroupUpsertInput): MenuDomain
     return new MenuDomainError("Modifier group sortOrder must be a non-negative integer");
   }
 
-  if (input.options.length === 0) {
+  if (input.type !== "text" && input.options.length === 0) {
     return new MenuDomainError("Modifier group must have at least one option");
   }
 
@@ -310,7 +310,7 @@ export const modifierGroupDrizzleRepository: ModifierGroupRepository = {
           updatedAt: now,
         }));
 
-        await db.insert(modifierOptions).values(optionRows);
+        if (optionRows.length > 0) await db.insert(modifierOptions).values(optionRows);
 
         return {
           group: createdGroup,
@@ -378,7 +378,7 @@ export const modifierGroupDrizzleRepository: ModifierGroupRepository = {
           updatedAt: now,
         }));
 
-        await db.insert(modifierOptions).values(optionRows);
+        if (optionRows.length > 0) await db.insert(modifierOptions).values(optionRows);
 
         const options: ModifierOption[] = optionRows.map((row) => ({
           id: row.id,

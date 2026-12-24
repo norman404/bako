@@ -54,7 +54,15 @@ Preconditions: fresh run, doctor passes, POS visible.
   bako query "SELECT description,deleted_at IS NOT NULL FROM categories WHERE name='Desayunos'"
   ```
 
+- **Refuse to archive:** The form explains that the category still has active products, and the query returns `1`.
+  ```bash
+  bako press AXButton 'Tacos*'
+  bako press AXButton Archivar
+  bako press AXButton Archivar --in '¿Archivar Tacos?'
+  bako wait 'Tiene productos activos. Archívalos o muévelos a otra categoría primero.'
+  bako query "SELECT deleted_at IS NULL FROM categories WHERE name='Tacos'"
+  ```
+
 ## Gotchas
 
-- With **Múltiples menús** on, the form also offers a menu.
-- A category with active products cannot be archived.
+- A category has no menu of its own: each menu shows the categories of its products.

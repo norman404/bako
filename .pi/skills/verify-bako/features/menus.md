@@ -7,6 +7,8 @@ Several menus can share products, and the cashier switches between them in the P
 - `menu-create` adds a menu.
 - `menu-assign` places a product in it.
 - `menu-filter` narrows the POS to one menu.
+- `menu-default` changes the default menu.
+- `menu-delete` removes a menu and keeps its products.
 
 ## How to get to it (user POV)
 
@@ -43,6 +45,24 @@ Preconditions: fresh run, doctor passes, POS visible.
   bako wait 'Agregar Coca Cola'
   bako choose Menú 'Default Menu'
   bako wait 'Agregar Taco al pastor'
+  ```
+
+- **Change the default:** Only one menu is the default. The query returns `Default Menu|0` and `Noche|1`.
+  ```bash
+  admin Menús
+  bako press AXButton 'Noche*'
+  bako toggle 'Menú por defecto' on
+  bako press AXButton 'Guardar cambios'
+  bako wait 'Noche Por defecto'
+  bako query 'SELECT name,is_default FROM menus ORDER BY 1'
+  ```
+- **Delete:** The menu leaves the list and the query returns `10`: every product is still in the catalog.
+  ```bash
+  bako press AXButton 'Default Menu*'
+  bako press AXButton Eliminar
+  bako press AXButton Eliminar --in '¿Eliminar Default Menu?'
+  bako wait 'Default Menu' --gone
+  bako query 'SELECT count(*) FROM products WHERE deleted_at IS NULL'
   ```
 
 ## Gotchas

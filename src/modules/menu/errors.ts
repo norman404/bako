@@ -27,6 +27,16 @@ export class CategoryNotFoundError extends MenuDomainError implements MenuTransl
   }
 }
 
+export class CategoryHasProductsError extends MenuDomainError implements MenuTranslatableError {
+  readonly code = "categoryHasProducts" as const;
+  readonly params: { categoryId: string };
+
+  constructor(categoryId: string) {
+    super(`Cannot archive category with active products: ${categoryId}`);
+    this.params = { categoryId };
+  }
+}
+
 export class ModifierGroupNotFoundError extends MenuDomainError implements MenuTranslatableError {
   readonly code = "modifierGroupNotFound" as const;
   readonly params: { groupId: string };

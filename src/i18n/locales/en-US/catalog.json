@@ -55,8 +55,6 @@
     "create": "Create category",
     "empty": "No categories",
     "color": "Color",
-    "menu": "Menu",
-    "menuPlaceholder": "Choose a menu",
     "printer": "Printer",
     "noPrinter": "No printer",
     "archiveDescription": "Only possible when it has no active products."
@@ -70,7 +68,7 @@
     "default": "Default",
     "isDefault": "Default menu",
     "isDefaultHint": "To delete it, choose another default first",
-    "deleteDescription": "Its products and categories will be left without a menu."
+    "deleteDescription": "Its products will be left without a menu."
   },
   "modifiers": {
     "title": "Modifiers",

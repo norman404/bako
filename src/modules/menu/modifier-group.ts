@@ -130,9 +130,11 @@ export function groupRepeatedModifiers(modifiers: SelectedModifier[]): RepeatedM
   return [...groups.values()];
 }
 
-export function formatRepeatedModifierLabel(entry: RepeatedModifier): string {
-  const label = entry.modifier.optionName ?? entry.modifier.textValue ?? "";
-  return entry.quantity > 1 ? `${label} ×${entry.quantity}` : label;
+export function formatRepeatedModifierLabel({ modifier, quantity }: RepeatedModifier): string {
+  const { optionName, textValue } = modifier;
+  const choice = optionName || textValue || "";
+  const label = quantity > 1 ? `${choice} ×${quantity}` : choice;
+  return optionName && textValue ? `${label} · ${textValue}` : label;
 }
 
 export interface PrintableModifier {
@@ -157,7 +159,7 @@ export function collapseModifiersForPrint(modifiers: PrintableModifierSource[]):
 
   return [...collapsed.values()].map(({ modifier, quantity }) => ({
     groupName: modifier.groupName,
-    optionName: modifier.optionName !== null && quantity > 1 ? `${modifier.optionName} ×${quantity}` : modifier.optionName,
+    optionName: modifier.optionName && quantity > 1 ? `${modifier.optionName} ×${quantity}` : modifier.optionName || null,
     textValue: modifier.textValue,
   }));
 }

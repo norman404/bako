@@ -7,6 +7,7 @@ Modifier groups let the cashier choose variants and extras, and paid options rai
 - `modifier-create` defines a required group with free and paid options.
 - `modifier-assign` attaches it to a product.
 - `modifier-sell` asks for the choice and charges the extra.
+- `modifier-text` takes a written note.
 
 ## How to get to it (user POV)
 
@@ -51,6 +52,25 @@ Preconditions: fresh run, doctor passes, POS visible.
 - **Prove persistence:** Expect `6500|Salsa|Queso extra|1500`.
   ```bash
   bako query 'SELECT o.total,m.group_name,m.option_name,m.price_delta FROM orders o JOIN order_items i ON i.order_id=o.id JOIN order_item_modifiers m ON m.order_item_id=i.id'
+  ```
+
+- **Write a note:** A text group has no options. The ticket shows the note and the query returns `Notas|Sin cebolla`.
+  ```bash
+  admin Modificadores
+  bako press AXButton 'Nuevo grupo'
+  bako fill Nombre Notas
+  bako choose Tipo 'Texto libre'
+  bako press AXButton 'Crear grupo'
+  bako wait 'Notas Texto libre'
+  bako press AXButton 'Notas*'
+  bako press AXCheckBox 'Coca Cola'
+  bako press AXButton Caja
+  bako press AXButton 'Agregar Coca Cola'
+  bako fill Notas 'Sin cebolla' --in 'Coca Cola'
+  bako press AXButton Agregar --in 'Coca Cola'
+  bako wait '1 Coca Cola Notas: Sin cebolla $25.00'
+  charge 25.00 2
+  bako query 'SELECT group_name,text_value FROM order_item_modifiers WHERE text_value IS NOT NULL'
   ```
 
 ## Gotchas
