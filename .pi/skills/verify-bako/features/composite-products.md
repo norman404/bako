@@ -48,7 +48,6 @@ Preconditions: fresh run, doctor passes, POS visible.
 - **Turn Promociones off:** The package leaves the POS, its form warns about it, and other products do not offer the package switch.
   ```bash
   features off Promociones
-  bako press AXButton Caja
   bako wait 'Agregar Combo dulce' --gone
   admin Productos
   bako press AXButton 'Combo dulce*'
