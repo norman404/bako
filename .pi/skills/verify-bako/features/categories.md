@@ -47,6 +47,7 @@ Preconditions: fresh run, doctor passes, POS visible.
   ```
 - **Archive:** The category leaves the list and the query returns `Hasta las 13|1`.
   ```bash
+  bako press AXButton 'Desayunos*'
   bako press AXButton Archivar
   bako press AXButton Archivar --in '¿Archivar Desayunos?'
   bako wait Desayunos --gone

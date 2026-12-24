@@ -25,7 +25,6 @@ Preconditions: fresh run, doctor passes, POS visible.
   bako press AXButton 'Nuevo menú'
   bako fill Nombre Noche
   bako press AXButton 'Crear menú'
-  bako wait 'Guardar cambios'
   bako query 'SELECT name,is_default FROM menus ORDER BY 1'
   ```
 - **Assign:** The query returns `Default Menu` and `Noche`.

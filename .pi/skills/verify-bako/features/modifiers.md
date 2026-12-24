@@ -31,7 +31,7 @@ Preconditions: fresh run, doctor passes, POS visible.
   bako fill 'Nombre de la opción' 'Queso extra'
   bako fill 'Precio extra' 15
   bako press AXButton 'Crear grupo'
-  bako wait 'Guardar cambios'
+  bako wait 'Salsa Selección única'
   bako query 'SELECT g.name,g.required,o.name,o.price_delta FROM modifier_groups g JOIN modifier_options o ON o.group_id=g.id ORDER BY o.sort_order'
   ```
 - **Assign:** The assignment saves at once and the query returns `taco-asada`.

@@ -16,7 +16,7 @@ An administrator creates, edits and archives products, and the POS sells the cur
 
 Preconditions: fresh run, doctor passes, POS visible.
 
-- **Create:** The new product joins the list at $55.00 and stays open.
+- **Create:** The new product joins the list at $55.00.
   ```bash
   admin Productos
   bako press AXButton 'Nuevo producto'

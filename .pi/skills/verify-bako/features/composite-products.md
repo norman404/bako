@@ -29,7 +29,7 @@ Preconditions: fresh run, doctor passes, POS visible.
   bako choose 'Agregar producto' 'Flan napolitano*'
   bako wait '$15.00'
   bako press AXButton 'Crear producto'
-  bako wait 'Guardar cambios'
+  bako wait 'Combo dulce $80.00'
   bako query 'SELECT component_product_id,quantity FROM product_components ORDER BY 1'
   ```
 - **Sell:** The package is charged at $80.00.
