@@ -10,7 +10,7 @@ A local-first desktop point-of-sale (POS) application for restaurants, cafeteria
 
 Bako is a single-screen desktop POS built with **Tauri 2 + React 19 + TypeScript**. The UI runs on Vite and persists data locally in **SQLite** through Tauri commands in Rust and **Drizzle ORM**. No application backend is required for the core local workflow.
 
-The project is moving toward a flat, feature-oriented module architecture internally, with [`BAKO.md`](BAKO.md) as the living architecture document.
+Each feature is a flat module with one public entry point. [`BAKO.md`](BAKO.md) is the living architecture document.
 
 > **Note:** The checkout flow is local-only; it does not integrate a real payment gateway.
 
@@ -32,7 +32,7 @@ The project is moving toward a flat, feature-oriented module architecture intern
 
 | Layer | Technology |
 | --- | --- |
-| Frontend | React 19, TypeScript, Vite 7 |
+| Frontend | React 19, TypeScript, Vite 8 |
 | UI | Tailwind CSS 4, Radix UI, local components |
 | State & data | TanStack Query, Zustand, neverthrow |
 | Time & utilities | lucide-react, clsx, tailwind-merge |
@@ -143,22 +143,7 @@ Larger modules can introduce `components/`, `lib/`, or other cohesive subdirecto
 
 `src/app` composes modules and global providers — composition only, no business logic.
 
-The top-level structure is:
-
-```txt
-src/
-├── app/
-├── components/
-├── db/
-├── i18n/
-├── lib/
-├── modules/
-├── styles/
-├── assets/
-└── main.tsx
-```
-
-There is no `shared/` folder. It is the name that lets anything end up in it, so it does not exist: the Drizzle client and schema live in `db/`, the i18n engine and locales in `i18n/`, reusable UI in `components/`. Every folder is named after what it holds.
+The top-level folders of `src/`, and what each one holds, are in [`BAKO.md`](BAKO.md#project-structure).
 
 ### Local database
 
