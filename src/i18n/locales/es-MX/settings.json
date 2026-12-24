@@ -150,8 +150,8 @@
     "comandaHeaderPlaceholder": "COMANDA",
     "comandaHeaderSaveButton": "Guardar",
     "comandaHeaderSaveLabel": "Guardar texto de la comanda",
-    "comandaHeaderSaved": "Encabezado de comanda guardado",
-    "comandaHeaderError": "Error al guardar el encabezado de comanda",
+    "comandaHeaderSaved": "Texto de la comanda guardado",
+    "comandaHeaderError": "No se pudo guardar el texto de la comanda",
     "errors": {
       "nameRequired": "Escribe el nombre",
       "addressRequired": "Escribe la dirección",

@@ -35,7 +35,7 @@ Preconditions: fresh run, doctor passes, POS visible.
   bako printed 'Printer connection OK'
   bako fill 'Texto de la comanda' 'COCINA CENTRAL' --in "$CFG"
   bako press AXButton 'Guardar texto de la comanda' --in "$CFG"
-  bako wait 'Encabezado de comanda guardado'
+  bako wait 'Texto de la comanda guardado'
   bako close "$CFG"
   ```
 - **Assign the kitchen:** Tacos print in Cocina; the other categories print no comanda.
