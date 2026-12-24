@@ -22,7 +22,6 @@ import {
 import type { CartItem, CartPricing } from "@/modules/order";
 
 interface UseCheckoutFormOptions {
-  open: boolean;
   items: CartItem[];
   orderName: string;
   pricing: CartPricing;

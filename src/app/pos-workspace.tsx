@@ -87,14 +87,12 @@ export function PosWorkspace({ onOpenAdmin, onOpenSettings }: PosWorkspaceProps)
 
   const {
     setSelectedCategory,
-    checkoutSessionKey,
     isCheckoutOpen,
     openCheckoutModal,
     closeCheckoutModal,
   } = usePosStore(
     useShallow((state) => ({
       setSelectedCategory: state.setSelectedCategory,
-      checkoutSessionKey: state.checkoutSessionKey,
       isCheckoutOpen: state.isCheckoutOpen,
       openCheckoutModal: state.openCheckout,
       closeCheckoutModal: state.closeCheckout,
@@ -441,16 +439,16 @@ export function PosWorkspace({ onOpenAdmin, onOpenSettings }: PosWorkspaceProps)
         onCheckout={openCheckout}
       />
 
-      <CheckoutModal
-        key={checkoutSessionKey}
-        open={isCheckoutOpen}
-        items={synchronizedCartItems}
-        pricing={cartPricing}
-        orderName={orderName}
-        isSubmitting={isProcessingCheckout}
-        onClose={closeCheckoutModal}
-        onConfirmCheckout={handleConfirmCheckout}
-      />
+      {isCheckoutOpen ? (
+        <CheckoutModal
+          items={synchronizedCartItems}
+          pricing={cartPricing}
+          orderName={orderName}
+          isSubmitting={isProcessingCheckout}
+          onClose={closeCheckoutModal}
+          onConfirmCheckout={handleConfirmCheckout}
+        />
+      ) : null}
 
       {customizationProduct !== null ? (
         <ProductCustomizationDialog

@@ -8,7 +8,6 @@ import type { CreateOrderInput } from "../use-checkout";
 import { useCheckoutForm } from "../use-checkout-form";
 
 interface CheckoutModalProps {
-  open: boolean;
   items: CartItem[];
   pricing: CartPricing;
   orderName: string;
@@ -18,7 +17,6 @@ interface CheckoutModalProps {
 }
 
 function CheckoutModal({
-  open,
   items,
   pricing,
   orderName,
@@ -40,7 +38,6 @@ function CheckoutModal({
     handleCashInputChange,
     handleConfirm,
   } = useCheckoutForm({
-    open,
     items,
     orderName,
     pricing,
@@ -51,7 +48,7 @@ function CheckoutModal({
 
   return (
     <Dialog
-      open={open}
+      open
       onOpenChange={(isOpen) => {
         if (!isOpen && !isSubmitting) handleCloseRequest();
       }}

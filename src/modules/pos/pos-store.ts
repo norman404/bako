@@ -7,7 +7,6 @@ const POS_CATEGORY_FILTER = {
 interface PosUiState {
   selectedCategory: string;
   isCheckoutOpen: boolean;
-  checkoutSessionKey: number;
 }
 
 interface PosUiActions {
@@ -21,7 +20,6 @@ type PosStore = PosUiState & PosUiActions;
 const initialPosUiState: PosUiState = {
   selectedCategory: POS_CATEGORY_FILTER.ALL,
   isCheckoutOpen: false,
-  checkoutSessionKey: 0,
 };
 
 const usePosStore = create<PosStore>((set) => ({
@@ -29,11 +27,7 @@ const usePosStore = create<PosStore>((set) => ({
 
   setSelectedCategory: (selectedCategory) => set({ selectedCategory }),
 
-  openCheckout: () =>
-    set((state) => ({
-      isCheckoutOpen: true,
-      checkoutSessionKey: state.checkoutSessionKey + 1,
-    })),
+  openCheckout: () => set({ isCheckoutOpen: true }),
 
   closeCheckout: () => set({ isCheckoutOpen: false }),
 }));
