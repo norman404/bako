@@ -37,6 +37,7 @@
     "outOfMenus": "Sin menú no aparece en la caja",
     "popular": "Marcar como popular",
     "composite": "Producto compuesto (paquete)",
+    "compositeWithoutPromotions": "Sin Promociones no aparece en la caja",
     "components": "Productos incluidos",
     "addComponent": "Agregar producto",
     "noComponents": "Sin productos",

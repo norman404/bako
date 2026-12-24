@@ -37,6 +37,7 @@
     "outOfMenus": "Without a menu it does not show at the register",
     "popular": "Mark as popular",
     "composite": "Composite product (bundle)",
+    "compositeWithoutPromotions": "Without Promotions it is not shown in the register",
     "components": "Included products",
     "addComponent": "Add product",
     "noComponents": "No products",

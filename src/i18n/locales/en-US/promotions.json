@@ -27,7 +27,8 @@
   "status": {
     "runningNow": "Active now",
     "scheduled": "Scheduled",
-    "paused": "Paused"
+    "paused": "Paused",
+    "expired": "Expired"
   },
   "targets": {
     "nxmLabel": "Applies to",

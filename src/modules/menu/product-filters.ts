@@ -1,5 +1,5 @@
 import type { Category } from "./category";
-import type { Product } from "./product";
+import { PRODUCT_KIND, type Product } from "./product";
 
 export function filterProductsByCategory(
   products: Product[],
@@ -15,6 +15,10 @@ export function filterProductsByName(products: Product[], query: string): Produc
   const q = query.trim().toLowerCase();
   if (!q) return products;
   return products.filter((p) => p.name.toLowerCase().includes(q));
+}
+
+export function filterOfferedProducts<T extends Pick<Product, "kind">>(products: T[], compositesEnabled: boolean): T[] {
+  return compositesEnabled ? products : products.filter((product) => product.kind !== PRODUCT_KIND.COMPOSITE);
 }
 
 export function resolveActiveCategoryId(

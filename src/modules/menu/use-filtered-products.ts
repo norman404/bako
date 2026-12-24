@@ -1,6 +1,11 @@
 import { useCategories } from "./use-categories";
 import { useProducts } from "./use-products";
-import { filterProductsByCategory, filterProductsByName, resolveActiveCategoryId } from "./product-filters";
+import {
+  filterOfferedProducts,
+  filterProductsByCategory,
+  filterProductsByName,
+  resolveActiveCategoryId,
+} from "./product-filters";
 import { sortProductsForMenu } from "./product-order";
 import { useMenuStore } from "./menu-store";
 import { usePosStore } from "@/modules/pos";
@@ -8,6 +13,7 @@ import { usePosStore } from "@/modules/pos";
 interface UseFilteredProductsOptions {
   menuId?: string | null;
   categoriesEnabled?: boolean;
+  compositesEnabled?: boolean;
 }
 
 /**
@@ -19,6 +25,7 @@ interface UseFilteredProductsOptions {
 export function useFilteredProducts({
   menuId,
   categoriesEnabled = false,
+  compositesEnabled = false,
 }: UseFilteredProductsOptions = {}) {
   const productSearch = useMenuStore((state) => state.productSearch);
   const selectedCategory = usePosStore((state) => state.selectedCategory);
@@ -30,7 +37,8 @@ export function useFilteredProducts({
     menuId ?? undefined
   );
 
-  const orderedProducts = sortProductsForMenu(products, categories);
+  const offeredProducts = filterOfferedProducts(products, compositesEnabled);
+  const orderedProducts = sortProductsForMenu(offeredProducts, categories);
 
   const activeCategoryId = resolveActiveCategoryId(
     selectedCategory,
@@ -46,7 +54,7 @@ export function useFilteredProducts({
   const visibleProducts = filterProductsByName(categoryFilteredProducts, productSearch);
 
   const productCountByCategory: Record<string, number> = {};
-  for (const product of products) {
+  for (const product of offeredProducts) {
     productCountByCategory[product.categoryId] =
       (productCountByCategory[product.categoryId] ?? 0) + 1;
   }

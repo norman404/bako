@@ -151,6 +151,7 @@ export function PosWorkspace({ onOpenAdmin, onOpenSettings }: PosWorkspaceProps)
     useFilteredProducts({
       menuId: multipleMenusEnabled ? activeMenuId : null,
       categoriesEnabled,
+      compositesEnabled: promotionsEnabled,
     });
 
   const activeCategory = categories.find((category) => category.id === activeCategoryId);

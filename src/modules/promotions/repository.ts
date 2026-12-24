@@ -11,6 +11,7 @@ import {
   normalizePromotionInput,
   validatePromotionInput,
   type PromotionInput,
+  type PromotionUpdateInput,
 } from "./promotion-form";
 import { PROMOTION_TYPE, type Promotion, type PromotionType } from "./types";
 
@@ -46,7 +47,7 @@ function rowToPromotion(row: PromotionRow, targetRows: PromotionTargetRow[]): Pr
   };
 }
 
-async function replaceTargets(tx: DatabaseClient, promotionId: string, input: PromotionInput): Promise<void> {
+async function replaceTargets(tx: DatabaseClient, promotionId: string, input: PromotionUpdateInput): Promise<void> {
   await tx.delete(promotionTargets).where(eq(promotionTargets.promotionId, promotionId));
   await tx.insert(promotionTargets).values(
     input.targets.map((target) => ({
@@ -59,7 +60,7 @@ async function replaceTargets(tx: DatabaseClient, promotionId: string, input: Pr
   );
 }
 
-function prepareInput(input: PromotionInput): PromotionInput | PromotionError {
+function prepareInput(input: PromotionUpdateInput): PromotionUpdateInput | PromotionError {
   const normalized = normalizePromotionInput(input);
   const errorCode = validatePromotionInput(normalized);
   return errorCode ? new PromotionError(errorCode) : normalized;
@@ -102,7 +103,7 @@ export const promotionRepository = {
           payQuantity: prepared.payQuantity,
           bundlePrice: prepared.bundlePrice,
           schedule: prepared.schedule,
-          isActive: prepared.isActive,
+          isActive: input.isActive,
           createdAt: now,
           updatedAt: now,
         });
@@ -113,7 +114,7 @@ export const promotionRepository = {
     );
   },
 
-  update(id: string, input: PromotionInput): ResultAsync<void, PromotionError> {
+  update(id: string, input: PromotionUpdateInput): ResultAsync<void, PromotionError> {
     const prepared = prepareInput(input);
     if (prepared instanceof PromotionError) return errAsync(prepared);
 
@@ -128,7 +129,6 @@ export const promotionRepository = {
             payQuantity: prepared.payQuantity,
             bundlePrice: prepared.bundlePrice,
             schedule: prepared.schedule,
-            isActive: prepared.isActive,
             updatedAt: new Date(),
           })
           .where(and(eq(promotions.id, id), isNull(promotions.deletedAt)))
