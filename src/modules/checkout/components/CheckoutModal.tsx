@@ -33,7 +33,7 @@ function CheckoutModal({
     cashAmountInput,
     formError,
     breakdown,
-    paymentValidationMessage,
+    hasValidPayment,
     isDisabled,
     handleCloseRequest,
     handlePaymentModeChange,
@@ -68,10 +68,12 @@ function CheckoutModal({
               paymentMode={paymentMode}
               cashAmountInput={cashAmountInput}
               breakdown={breakdown}
-              isPaymentValid={paymentValidationMessage === null}
+              isPaymentValid={hasValidPayment}
               cardTitle={t("payment.terminal")}
               onPaymentModeChange={handlePaymentModeChange}
               onCashInputChange={handleCashInputChange}
+              autoFocusCash
+              onCashSubmit={() => void handleConfirm()}
             />
           </fieldset>
           <FormError message={formError} />

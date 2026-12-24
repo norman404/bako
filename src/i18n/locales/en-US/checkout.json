@@ -24,6 +24,25 @@
   "orderSummary": {
     "total": "Total"
   },
+  "receipt": {
+    "ticket": "Ticket",
+    "name": "Name",
+    "payment": "Payment",
+    "subtotal": "Subtotal",
+    "total": "Total",
+    "paid": "Paid",
+    "change": "Change",
+    "promo": "Promo",
+    "footer": "Thank you for your purchase",
+    "methods": {
+      "cash": "Cash",
+      "card": "Card",
+      "platform": "Delivery app"
+    }
+  },
+  "kitchenCommand": {
+    "name": "Name"
+  },
   "errors": {
     "invalidPaymentMethod": "Payment method must be cash or card.",
     "invalidPaymentAmount": "Payment amount must be a non-negative integer.",

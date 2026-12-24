@@ -4,7 +4,7 @@
   },
   "error": {
     "title": "Error Crítico de Inicialización",
-    "description": "No se pudo arrancar la base de datos o el sistema de almacenamiento local. Por favor, reiniciá la aplicación."
+    "description": "No se pudo arrancar la base de datos o el sistema de almacenamiento local. Por favor, reinicia la aplicación."
   },
   "empty": {
     "noProducts": "Agrega productos en Administración",

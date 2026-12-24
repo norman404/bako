@@ -1,9 +1,12 @@
+import { i18n } from "@/i18n/i18n-instance";
+
 import { archivePrinter } from "./archive-printer";
 import { createPrinter } from "./create-printer";
 import { listUsbPrinters, type UsbPrinterInfo } from "./list-usb-printers.adapter";
 import { listPrinters } from "./list-printers";
 import type { Printer, PrinterCreateInput, PrinterUpdateInput } from "./printer";
 import { printerDrizzleRepository } from "./repository";
+import { getTestPageLabels } from "./test-page-labels";
 import { testPrinter } from "./test-printer.adapter";
 import { updatePrinter } from "./update-printer";
 
@@ -45,7 +48,7 @@ const printerSettingsService = {
   update,
   archive,
   listUsb: (): Promise<UsbPrinterInfo[]> => listUsbPrinters(),
-  test: (input: PrinterTestInput): Promise<void> => testPrinter(input),
+  test: (input: PrinterTestInput): Promise<void> => testPrinter(input, getTestPageLabels(i18n.t)),
 };
 
 export { printerSettingsService };

@@ -28,7 +28,7 @@ interface ModuleNavigationEntry {
   labelKey: string;
   icon: LucideIcon;
   Component: ComponentType;
-  flagKey?: string;
+  flagKeys?: readonly string[];
 }
 
 interface ModuleManifest {
@@ -52,6 +52,13 @@ function validateModuleRegistry(registry: ModuleManifest[]): ModuleManifest[] {
   return registry;
 }
 
+function isNavigationEntryVisible(
+  { flagKeys }: Pick<ModuleNavigationEntry, "flagKeys">,
+  flags: Readonly<Record<string, boolean>> | undefined,
+): boolean {
+  return !flagKeys || flagKeys.some((flagKey) => flags?.[flagKey] === true);
+}
+
 function getVisibleNavigationEntries(
   registry: ModuleManifest[],
   surface: NavigationSurface,
@@ -60,12 +67,13 @@ function getVisibleNavigationEntries(
   return registry
     .flatMap((manifest) => manifest.navigation ?? [])
     .filter((entry) => entry.surface === surface)
-    .filter((entry) => !entry.flagKey || flags[entry.flagKey])
+    .filter((entry) => isNavigationEntryVisible(entry, flags))
     .sort((left, right) => left.order - right.order || left.id.localeCompare(right.id));
 }
 
 export {
   getVisibleNavigationEntries,
+  isNavigationEntryVisible,
   NAVIGATION_GROUP,
   NAVIGATION_SURFACE,
   validateModuleRegistry,

@@ -41,16 +41,12 @@ pub fn build_label_bytes(payload: &LabelPayload) -> Result<Vec<u8>, PrintError> 
         .map_err(map_err)?;
     y += 28;
 
-    if let Some(order_name) = payload
-        .order_name
-        .as_deref()
-        .filter(|order_name| !order_name.is_empty())
-    {
+    if let Some(name_line) = payload.name_line() {
         output
             .write_fmt(format_args!(
-                "^FO10,{}\r\n^ADN,16,8\r\n^FDName: {}^FS\r\n",
+                "^FO10,{}\r\n^ADN,16,8\r\n^FD{}^FS\r\n",
                 y,
-                escape_zpl(order_name)
+                escape_zpl(&name_line)
             ))
             .map_err(map_err)?;
         y += 20;
@@ -92,14 +88,14 @@ pub fn build_label_bytes(payload: &LabelPayload) -> Result<Vec<u8>, PrintError> 
     Ok(output.into_bytes())
 }
 
-pub fn build_test_label() -> Vec<u8> {
+pub fn build_test_label(title: &str) -> Vec<u8> {
     let mut output = String::new();
     output.push_str("^XA\r\n");
     output.push_str("^PW320\r\n");
     output.push_str("^LL240\r\n");
     output.push_str("^FO10,30\r\n");
     output.push_str("^ADN,24,12\r\n");
-    output.push_str("^FDBAKO TEST^FS\r\n");
+    output.push_str(&format!("^FDBAKO {}^FS\r\n", escape_zpl(title)));
     output.push_str("^XZ\r\n");
     output.into_bytes()
 }
@@ -112,6 +108,7 @@ mod tests {
     #[test]
     fn build_label_bytes_renders_order_name() {
         let payload = LabelPayload {
+            name_label: "Nombre".to_owned(),
             order_name: Some("Mesa 4".to_owned()),
             header_text: "COMANDA".to_owned(),
             items: vec![],
@@ -122,12 +119,13 @@ mod tests {
 
         let output = String::from_utf8(build_label_bytes(&payload).unwrap()).unwrap();
 
-        assert!(output.contains("Name: Mesa 4"));
+        assert!(output.contains("Nombre: Mesa 4"));
     }
 
     #[test]
     fn build_label_bytes_generates_zpl_command_structure() {
         let payload = LabelPayload {
+            name_label: "Nombre".to_owned(),
             order_name: None,
             header_text: "COMANDA".to_owned(),
             items: vec![CommandItem {
@@ -165,5 +163,31 @@ mod tests {
             "expected item text, got: {}",
             output
         );
+    }
+
+    // CASE: The translated labels contain a character that controls the ZPL language.
+    // VALIDATES: The labels are escaped like the rest of the text, on the kitchen label and on the test label.
+    #[test]
+    fn labels_are_escaped_like_the_other_text() {
+        // Arrange
+        let payload = LabelPayload {
+            name_label: "Nom^bre".to_owned(),
+            order_name: Some("Mesa^4~".to_owned()),
+            header_text: "COMANDA".to_owned(),
+            items: vec![],
+            width_mm: None,
+            height_mm: None,
+            gap_mm: None,
+        };
+
+        // Act
+        let label = String::from_utf8(build_label_bytes(&payload).unwrap()).unwrap();
+        let test_label = String::from_utf8(build_test_label("PRU~EBA")).unwrap();
+
+        // Assert
+        assert!(label.contains("Nom bre: Mesa 4 "), "{label}");
+        assert!(!label.contains("Name:"), "{label}");
+        assert!(test_label.contains("BAKO PRU EBA"), "{test_label}");
+        assert!(!test_label.contains("TEST"), "{test_label}");
     }
 }

@@ -19,7 +19,7 @@ export const shiftReportsManifest: ModuleManifest = {
       labelKey: "admin:navigation.shifts",
       icon: Clock,
       Component: ShiftControlPanel,
-      flagKey: "shift_management_enabled",
+      flagKeys: ["shift_management_enabled"],
     },
   ],
 };

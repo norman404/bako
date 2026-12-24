@@ -20,6 +20,10 @@ export interface PrintCommandDestination {
   labelOrientation?: string;
 }
 
+export interface PrintCommandLabels {
+  name: string;
+}
+
 export interface PrintCommandOptions {
   orderName: string | null;
   headerText: string;

@@ -21,6 +21,8 @@ interface PaymentFieldsProps {
   cardTitle: string;
   onPaymentModeChange: (mode: CheckoutPaymentMode) => void;
   onCashInputChange: (value: string) => void;
+  autoFocusCash?: boolean;
+  onCashSubmit?: () => void;
 }
 
 function formatAmount(amount: number | null): string | null {
@@ -36,6 +38,8 @@ function PaymentFields({
   cardTitle,
   onPaymentModeChange,
   onCashInputChange,
+  autoFocusCash = false,
+  onCashSubmit,
 }: PaymentFieldsProps) {
   const { t } = useTranslation("checkout");
   const isMixed = paymentMode === CHECKOUT_PAYMENT_MODE.MIXED;
@@ -74,7 +78,10 @@ function PaymentFields({
             id="cash-amount"
             label={t(isMixed ? "payment.appliedLabel" : "payment.receivedLabel")}
             value={cashAmountInput}
+            autoFocus={autoFocusCash}
+            selectOnFocus={autoFocusCash}
             onChange={onCashInputChange}
+            onSubmit={onCashSubmit}
             error={mixedError}
           />
           {isMixed ? (

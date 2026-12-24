@@ -10,4 +10,7 @@ pub mod usb_detection;
 pub use adapter::*;
 pub use label::{DEFAULT_LABEL_GAP_MM, DEFAULT_LABEL_HEIGHT_MM, DEFAULT_LABEL_WIDTH_MM};
 pub use shift_report::{ShiftReportPayload, ShiftReportSection};
-pub use ticket::{CommandItem, CommandPayload, TicketDiscount, TicketItem, TicketPayload, TicketPayment};
+pub use ticket::{
+    CommandItem, CommandLabels, CommandPayload, TicketDiscount, TicketItem, TicketLabels,
+    TicketPayload, TicketPayment,
+};

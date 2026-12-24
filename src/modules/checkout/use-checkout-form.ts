@@ -7,7 +7,7 @@ import { translateCheckoutError } from "./lib/translate-checkout-error";
 import {
   buildCreateOrderInput,
   CHECKOUT_PAYMENT_MODE,
-  getPaymentValidationMessage,
+  isPaymentValid,
   type CheckoutPaymentMode,
 } from "./lib/builders";
 import { calculatePaymentBreakdown, defaultCashAmountInput } from "./lib/payment";
@@ -45,9 +45,9 @@ export function computeChangeAmount(
 export function computeIsDisabled(
   items: CartItem[],
   isSubmitting: boolean,
-  paymentValidationMessage: string | null,
+  hasValidPayment: boolean,
 ): boolean {
-  return items.length === 0 || isSubmitting || paymentValidationMessage !== null;
+  return items.length === 0 || isSubmitting || !hasValidPayment;
 }
 
 function getDefaultCashInput(paymentMode: CheckoutPaymentMode, total: number): string {
@@ -80,17 +80,13 @@ export function useCheckoutForm({
 
   const isCashPayment = paymentMode !== CHECKOUT_PAYMENT_MODE.CARD;
   const isMixedPayment = paymentMode === CHECKOUT_PAYMENT_MODE.MIXED;
-  const paymentValidationMessage = getPaymentValidationMessage(
-    paymentMode,
-    cashAmountInput,
-    normalizedTotals.total,
-  );
+  const hasValidPayment = isPaymentValid(paymentMode, cashAmountInput, normalizedTotals.total);
   const breakdown = calculatePaymentBreakdown(
     paymentMode,
     cashAmountInput,
     normalizedTotals.total,
   );
-  const isDisabled = computeIsDisabled(items, isSubmitting, paymentValidationMessage);
+  const isDisabled = computeIsDisabled(items, isSubmitting, hasValidPayment);
 
   const handleCloseRequest = () => {
     if (isSubmitting) {
@@ -127,7 +123,7 @@ export function useCheckoutForm({
 
     const payload = buildCreateOrderInput(items, pricing, paymentMode, cashAmountInput, orderName);
     if (!payload) {
-      setFormError(paymentValidationMessage ?? t("errors.formEmptyCart"));
+      setFormError(t("errors.formEmptyCart"));
       return;
     }
 
@@ -145,7 +141,7 @@ export function useCheckoutForm({
     formError,
     isCashPayment,
     isMixedPayment,
-    paymentValidationMessage,
+    hasValidPayment,
     breakdown,
     isDisabled,
     handleCloseRequest,

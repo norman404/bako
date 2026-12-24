@@ -23,6 +23,15 @@ export interface CheckoutTranslatableError {
   readonly params?: Record<string, unknown>;
 }
 
+export class CommandPrinterNotConfiguredError extends Error {
+  readonly kind = "CommandPrinterNotConfiguredError";
+
+  constructor() {
+    super("No command printer configured for these products");
+    this.name = "CommandPrinterNotConfiguredError";
+  }
+}
+
 export class CheckoutPersistenceError extends Error implements CheckoutTranslatableError {
   readonly kind = "CheckoutPersistenceError";
   readonly code: CheckoutErrorCode;

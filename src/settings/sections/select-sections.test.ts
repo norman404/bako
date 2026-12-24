@@ -7,6 +7,7 @@ import {
   NAVIGATION_SURFACE,
   type ModuleNavigationEntry,
 } from "@/app/module-manifest";
+import { PRINTER_SETTINGS_WINDOW_ENTRY } from "@/modules/printer/settings-window-entry";
 import { selectSettingsSections } from "./select-sections";
 
 const GENERAL_ENTRY: ModuleNavigationEntry = {
@@ -47,7 +48,7 @@ const FLAGGED_FEATURES_ENTRY: ModuleNavigationEntry = {
   labelKey: "settings:sections.updater",
   icon: Globe,
   Component: () => null,
-  flagKey: "autoUpdate",
+  flagKeys: ["autoUpdate"],
 };
 
 const UNKNOWN_GROUP_ENTRY: ModuleNavigationEntry = {
@@ -118,6 +119,24 @@ describe("selectSettingsSections", () => {
 
     // Assert
     expect(result).toEqual([GENERAL_ENTRY, FLAGGED_FEATURES_ENTRY]);
+  });
+
+  // CASE: A shop prints only receipts, only kitchen tickets, both, or nothing.
+  // VALIDATES: The printers section is reachable while anything can be printed and hidden when nothing is.
+  it.each([
+    { receipt: true, comandas: false, ids: ["printers"] },
+    { receipt: false, comandas: true, ids: ["printers"] },
+    { receipt: true, comandas: true, ids: ["printers"] },
+    { receipt: false, comandas: false, ids: [] },
+  ])("should list $ids when receipts are $receipt and kitchen tickets are $comandas", ({ receipt, comandas, ids }) => {
+    // Arrange
+    const flags = { receipt_printing_enabled: receipt, comandas_enabled: comandas };
+
+    // Act
+    const result = selectSettingsSections([PRINTER_SETTINGS_WINDOW_ENTRY], flags);
+
+    // Assert
+    expect(result.map((entry) => entry.id)).toEqual(ids);
   });
 
   // CASE: Modules register their sections in arbitrary registration order.

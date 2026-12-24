@@ -15,7 +15,7 @@ export const promotionsManifest: ModuleManifest = {
       labelKey: "promotions:title",
       icon: BadgePercent,
       Component: PromotionSettingsPanel,
-      flagKey: "promotions_enabled",
+      flagKeys: ["promotions_enabled"],
     },
   ],
 };

@@ -1,7 +1,12 @@
 import type { Category } from "@/modules/menu";
 import { orderPrintName } from "@/modules/order";
 import type { Printer } from "@/modules/printer";
-import { buildKitchenCommands, printCommand, type CartLine } from "@/modules/checkout";
+import {
+  buildKitchenCommands,
+  printCommand,
+  type CartLine,
+  type PrintCommandLabels,
+} from "@/modules/checkout";
 import type { CommandItemSelection, OrderDetail, OrderDetailItem } from "../order-management";
 
 export interface ReprintCommandResult {
@@ -83,6 +88,7 @@ export async function reprintCommand(
   printers: Printer[],
   categories: Category[],
   headerText: string,
+  labels: PrintCommandLabels,
   selections?: CommandItemSelection[],
 ): Promise<ReprintCommandResult> {
   const cartLines = selectCartLines(orderDetail, selections);
@@ -97,7 +103,7 @@ export async function reprintCommand(
     headerText,
     orderPrintName(orderDetail.channel, orderDetail.deliveryReference, orderDetail.orderName, orderDetail.ticketNumber),
   );
-  const results = await Promise.all(commands.map((command) => printCommand(command)));
+  const results = await Promise.all(commands.map((command) => printCommand(command, labels)));
   const errors = results.filter((result) => result.isErr()).map((result) => result.error);
 
   return { printedCount: commands.length, errors };
