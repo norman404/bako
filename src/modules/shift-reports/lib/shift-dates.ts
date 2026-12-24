@@ -19,17 +19,35 @@ export function formatOrderMoment(createdAt: Date, now: Date, locale: string): s
   return `${createdAt.toLocaleDateString(locale, { day: "numeric", month: "short" })}, ${time}`;
 }
 
-function formatDay(date: Date, locale: string): string {
-  return date.toLocaleDateString(locale, { day: "numeric", month: "long" });
+const DAY_WIDTH = {
+  long: { weekday: "long", month: "long" },
+  short: { weekday: "short", month: "short" },
+} as const;
+
+export function describeShiftDay(
+  openedAt: Date,
+  now: Date,
+  locale: string,
+  width: keyof typeof DAY_WIDTH = "long",
+): Pick<ShiftPeriod, "weekday" | "day"> {
+  const { weekday, month } = DAY_WIDTH[width];
+  const weekdayName = openedAt.toLocaleDateString(locale, { weekday });
+  const year = openedAt.getFullYear() === now.getFullYear() ? undefined : "numeric";
+  return {
+    weekday: weekdayName.charAt(0).toLocaleUpperCase(locale) + weekdayName.slice(1),
+    day: openedAt.toLocaleDateString(locale, { day: "numeric", month, year }),
+  };
 }
 
-export function describeShiftPeriod(openedAt: Date, closedAt: Date, locale: string): ShiftPeriod {
-  const weekday = openedAt.toLocaleDateString(locale, { weekday: "long" });
+export function describeShiftHours(
+  openedAt: Date,
+  closedAt: Date | null,
+  locale: string,
+): { start: string; end: string | null } {
+  const start = formatTime(openedAt, locale);
+  if (closedAt === null) return { start, end: null };
   const closingTime = formatTime(closedAt, locale);
-  return {
-    weekday: weekday.charAt(0).toLocaleUpperCase(locale) + weekday.slice(1),
-    day: formatDay(openedAt, locale),
-    start: formatTime(openedAt, locale),
-    end: isSameDay(openedAt, closedAt) ? closingTime : `${formatDay(closedAt, locale)}, ${closingTime}`,
-  };
+  if (isSameDay(openedAt, closedAt)) return { start, end: closingTime };
+  const closingDay = closedAt.toLocaleDateString(locale, { day: "numeric", month: "long" });
+  return { start, end: `${closingDay}, ${closingTime}` };
 }

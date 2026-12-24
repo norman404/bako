@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { describeShiftPeriod, formatOrderMoment } from "./shift-dates";
+import { describeShiftDay, describeShiftHours, formatOrderMoment } from "./shift-dates";
 
 const NOON = new Date(2026, 11, 22, 12, 0);
 
@@ -23,32 +23,39 @@ describe("formatOrderMoment", () => {
   });
 });
 
-describe("describeShiftPeriod", () => {
-  // CASE: A shift that opens and closes on the same day
-  // VALIDATES: The day is said once and the end is only a time
-  it("should give only the closing time when the shift ends the same day", () => {
-    // Arrange
-    const openedAt = new Date(2026, 11, 21, 8, 2);
-    const closedAt = new Date(2026, 11, 21, 16, 10);
+describe("describeShiftDay", () => {
+  // CASE: A shift of this year and one of last year, in a wide and in a narrow list
+  // VALIDATES: The year is said only when it is not the current one
+  it.each([
+    { openedAt: new Date(2026, 11, 21, 8, 2), width: "long" as const, weekday: "Lunes", day: "21 de diciembre" },
+    { openedAt: new Date(2026, 11, 21, 8, 2), width: "short" as const, weekday: "Lun", day: "21 dic" },
+    { openedAt: new Date(2025, 11, 21, 8, 2), width: "long" as const, weekday: "Domingo", day: "21 de diciembre de 2025" },
+  ])("should say $weekday $day", ({ openedAt, width, weekday, day }) => {
+    // Arrange — today is December 22, 2026
 
     // Act
-    const period = describeShiftPeriod(openedAt, closedAt, "es-MX");
+    const description = describeShiftDay(openedAt, NOON, "es-MX", width);
 
     // Assert
-    expect(period).toEqual({ weekday: "Lunes", day: "21 de diciembre", start: "08:02", end: "16:10" });
+    expect(description).toEqual({ weekday, day });
   });
+});
 
-  // CASE: A night shift that closes after midnight
-  // VALIDATES: The end carries its own date
-  it("should include the closing date when the shift ends another day", () => {
+describe("describeShiftHours", () => {
+  // CASE: A shift still open, one closed the same day and one closed after midnight
+  // VALIDATES: An open shift has no end, and the closing date appears only when it is another day
+  it.each([
+    { closedAt: null, end: null },
+    { closedAt: new Date(2026, 11, 21, 23, 40), end: "23:40" },
+    { closedAt: new Date(2026, 11, 22, 2, 30), end: "22 de diciembre, 02:30" },
+  ])("should end at $end", ({ closedAt, end }) => {
     // Arrange
     const openedAt = new Date(2026, 11, 21, 20, 0);
-    const closedAt = new Date(2026, 11, 22, 2, 30);
 
     // Act
-    const period = describeShiftPeriod(openedAt, closedAt, "en-US");
+    const hours = describeShiftHours(openedAt, closedAt, "es-MX");
 
     // Assert
-    expect(period).toEqual({ weekday: "Monday", day: "December 21", start: "20:00", end: "December 22, 02:30" });
+    expect(hours).toEqual({ start: "20:00", end });
   });
 });
