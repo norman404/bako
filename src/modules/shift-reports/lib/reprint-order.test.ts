@@ -5,9 +5,9 @@ import { buildReprintOrderOptions } from "./reprint-order";
 const ORDER: OrderDetail = {
   id: "delivery", channel: "didi", deliveryReference: "APP-42", orderName: "Ana", ticketNumber: 42,
   createdAt: new Date("2026-08-01T15:00:00Z"), confirmedAt: new Date("2026-08-01T17:00:00Z"),
-  total: 5000, isVoided: false, voidedAt: null,
+  total: 5000, changes: [], isVoided: false, voidedAt: null,
   payments: [{ id: "payment", method: "platform", amount: 5000, cashReceived: null, createdAt: new Date("2026-08-01T17:00:00Z") }],
-  items: [{ id: "item", productId: "coffee", productName: "Café", categoryId: "drinks", quantity: 2, unitPrice: 7000, unitCost: 0, discountAmount: 0, orderPromotionId: null, promotionName: null, modifiers: [], children: [] }],
+  items: [{ id: "item", productId: "coffee", productName: "Café", categoryId: "drinks", quantity: 2, unitPrice: 7000, unitCost: 0, discountAmount: 0, orderPromotionId: null, promotionName: null, modifiers: [], children: [], createdAt: new Date(2026, 7, 1, 12, 0) }],
   promotions: [],
 };
 

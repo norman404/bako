@@ -1,5 +1,6 @@
 // Components
 export { Cart, CartDiscounts } from "./Cart";
+export { CartLine } from "./CartLine";
 
 // Domain
 export type { CartCompositeComponent, CartItem, CartTotals } from "./cart-operations";
@@ -8,7 +9,7 @@ export { calculateCartTotals } from "./cart-operations";
 export { getLinePricing, priceCart, type CartLinePricing, type CartPricing } from "./cart-pricing";
 
 // Store
-export { useOrderStore } from "./order-store";
+export { useOrderStore, type ParkedOrder } from "./order-store";
 
 // Order name
 export { normalizeOrderName, ORDER_NAME_MAX_LENGTH } from "./order-name";

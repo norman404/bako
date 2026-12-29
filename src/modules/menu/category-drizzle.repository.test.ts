@@ -6,9 +6,9 @@ import esErrors from "@/i18n/locales/es-MX/errors.json";
 
 import { categoryDrizzleRepository } from "./category-drizzle.repository";
 import { translateMenuError } from "./lib/translate-menu-error";
-import { openMigratedDatabase, runSql, selectRows } from "./sqlite-test-harness";
+import { openMigratedDatabase, runSql, selectRows } from "@/db/sqlite-test-harness";
 
-vi.mock("@tauri-apps/api/core", async () => (await import("./sqlite-test-harness")).tauriCoreMock);
+vi.mock("@tauri-apps/api/core", async () => (await import("@/db/sqlite-test-harness")).tauriCoreMock);
 
 beforeEach(openMigratedDatabase);
 

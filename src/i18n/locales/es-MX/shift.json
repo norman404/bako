@@ -115,7 +115,11 @@
     "deliveryAlreadyConfirmed": "Este delivery ya fue confirmado. No se registró otro cobro.",
     "invalidDeliveryAmount": "El importe final no es válido.",
     "deliveryEditNotAllowed": "Los deliveries se confirman desde Delivery pendientes; no se modifican como ventas locales.",
-    "closedShift": "El turno ya está cerrado. No se puede modificar su cobro."
+    "closedShift": "El turno ya está cerrado. No se puede modificar su cobro.",
+    "emptyOrder": "El pedido necesita al menos un producto.",
+    "saleNotReopenable": "Esta venta ya no se puede reabrir: su turno está cerrado o no es de hoy.",
+    "orderChangedElsewhere": "El pedido cambió mientras lo tenías abierto. Descarta los cambios y vuelve a abrirlo.",
+    "changeReasonRequired": "Escribe el motivo de la devolución."
   },
   "platformTotal": "Pagado en app",
   "salesByChannel": "Ventas por origen",
@@ -158,5 +162,39 @@
   "showAllSales": "Ver todas",
   "mixedPayment": "Mixto",
   "reprintShort": "Reimprimir",
-  "reprintOrderShort": "Ticket"
+  "reprintOrderShort": "Ticket",
+  "reopen": {
+    "button": "Ventas",
+    "searchLabel": "Buscar venta",
+    "searchPlaceholder": "Número o nombre",
+    "empty": "No hay ventas para reabrir",
+    "noMatches": "Sin resultados",
+    "loadFailed": "No se pudieron cargar las ventas.",
+    "confirm": "Reabrir",
+    "title": "Pedido #{{ticketNumber}}",
+    "discard": "Descartar cambios",
+    "paid": "Ya pagado",
+    "new": "Nuevo",
+    "removed": "Quitado",
+    "restoreItem": "Regresar {{productName}}",
+    "emptyOrder": "Deja al menos un producto",
+    "toCharge": "Por cobrar",
+    "toRefund": "Por devolver",
+    "charge": "Cobrar",
+    "refund": "Devolver",
+    "terminal": "Cobro en la terminal",
+    "refundCash": "Devolver en efectivo",
+    "refundCard": "Devolver a la tarjeta",
+    "reasonPlaceholder": "Pidió uno de más"
+  },
+  "history": {
+    "title": "Historial",
+    "modified": "Modificado",
+    "sale": "Venta",
+    "added_one": "Se agregó {{count}} {{name}}",
+    "added_other": "Se agregaron {{count}} {{name}}",
+    "removed_one": "Se quitó {{count}} {{name}}",
+    "removed_other": "Se quitaron {{count}} {{name}}",
+    "paymentChanged": "Cambió la forma de pago"
+  }
 }

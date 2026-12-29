@@ -27,6 +27,7 @@ import {
 import { formatOrderMoment } from "../lib/shift-dates";
 import { sortShiftList } from "../list-order";
 import type { ShiftReportOrder } from "../shift";
+import { OrderHistory } from "./OrderHistory";
 
 const FILTERS: { value: SalesFilter; labelKey: string }[] = [
   { value: SALES_FILTER.ALL, labelKey: "filterAll" },
@@ -169,7 +170,8 @@ function SaleRow({ order, isOpen, onToggle, onAction }: SaleRowProps) {
           </span>{" "}
           {isDelivery && order.orderName ? <span className="text-sm text-text-dim">{channel}</span> : null}{" "}
           {order.isPending ? <Badge variant="warning">{t("order:delivery.pending")}</Badge> : null}{" "}
-          {order.isVoided ? <Badge variant="destructive">{t("orderVoidedBadge")}</Badge> : null}
+          {order.isVoided ? <Badge variant="destructive">{t("orderVoidedBadge")}</Badge> : null}{" "}
+          {order.changes.length > 0 ? <Badge variant="outline">{t("history.modified")}</Badge> : null}
         </span>{" "}
         <span className="hidden text-right @xl:block">{t("productCount", { count: order.itemCount })}</span>{" "}
         <span className="hidden @xl:block">{payment ? labelPayment(payment) : null}</span>{" "}
@@ -232,6 +234,7 @@ function SaleDetail({ id, order, onAction }: SaleDetailProps) {
             ) : null}
           </AmountList>
         ) : null}
+        <OrderHistory soldAt={order.createdAt} changes={order.changes} />
       </div>
       {onAction && actions.length > 0 ? (
         <div role="group" aria-label={t("orderActions")} className="grid grid-cols-2 gap-2 @xl:flex">

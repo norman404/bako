@@ -3,9 +3,9 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import type { ModifierGroupType } from "./modifier-group";
 import { modifierGroupDrizzleRepository } from "./modifier-group-drizzle.repository";
 import type { ModifierGroupUpsertInput } from "./ports";
-import { openMigratedDatabase, selectRows } from "./sqlite-test-harness";
+import { openMigratedDatabase, selectRows } from "@/db/sqlite-test-harness";
 
-vi.mock("@tauri-apps/api/core", async () => (await import("./sqlite-test-harness")).tauriCoreMock);
+vi.mock("@tauri-apps/api/core", async () => (await import("@/db/sqlite-test-harness")).tauriCoreMock);
 
 const NOTES: ModifierGroupUpsertInput = { name: "Notas", type: "text", required: false, sortOrder: 0, options: [] };
 

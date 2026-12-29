@@ -1,5 +1,7 @@
 import type { OrderChannel } from "@/modules/order";
 
+import type { OrderChange } from "./order-changes";
+
 export interface OrderDetailItemModifier {
   groupId: string | null;
   groupName: string;
@@ -30,6 +32,7 @@ export interface OrderDetailItem {
   modifiers: OrderDetailItemModifier[];
   // Products included in a composite line; empty for regular lines.
   children: OrderDetailItemChild[];
+  createdAt: Date;
 }
 
 export interface OrderDetailPromotion {
@@ -66,6 +69,7 @@ export interface OrderDetail {
   payments: OrderDetailPayment[];
   items: OrderDetailItem[];
   promotions: OrderDetailPromotion[];
+  changes: OrderChange[];
   isVoided: boolean;
   voidedAt: Date | null;
 }
@@ -93,6 +97,7 @@ export interface UpdateOrderItemInput {
   promotionRef: string | null;
   modifiers: UpdateOrderItemModifierInput[];
   children: UpdateOrderItemChildInput[];
+  createdAt: Date | null;
 }
 
 export interface UpdateOrderPromotionInput {
@@ -114,4 +119,14 @@ export interface UpdateOrderInput {
   items: UpdateOrderItemInput[];
   promotions: UpdateOrderPromotionInput[];
   payments: UpdateOrderPaymentInput[];
+  reason?: string | null;
+}
+
+export interface ReopenableSale {
+  id: string;
+  ticketNumber: number;
+  orderName: string | null;
+  createdAt: Date;
+  total: number;
+  isModified: boolean;
 }

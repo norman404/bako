@@ -23,6 +23,7 @@ The split is deliberate; do not translate a document into the other language whi
 | [`docs/adr/`](adr/README.md) | Spanish |
 | [`docs/database-backups.md`](database-backups.md) | Spanish |
 | [`docs/promotions.md`](promotions.md) | Spanish |
+| [`docs/reopened-sales.md`](reopened-sales.md) | Spanish |
 
 ## Architecture
 
@@ -42,3 +43,4 @@ The split is deliberate; do not translate a document into the other language whi
 
 - [Database backups](database-backups.md) — the export/restore flow exposed in Settings.
 - [Promotions](promotions.md) — scheduled promotions, composite products, and how each sale records the discounts it received.
+- [Reopened sales](reopened-sales.md) — changing a sale that is already paid, charging or refunding the difference, and its change history.

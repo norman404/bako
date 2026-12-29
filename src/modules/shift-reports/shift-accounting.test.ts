@@ -17,7 +17,7 @@ function reportOrders(order: AccountingOrder, shift: AccountingShift, payments: 
     orderId: order.id, channel: "didi", deliveryReference: "APP-42", orderName: null,
     ticketNumber: 42, createdAt: order.createdAt, total: projection.total,
     isPending: projection.isPending, isVoided: projection.isVoided, canModify: projection.canModify,
-    payments: projection.includePayments ? payments : [], itemCount: 2, items: [],
+    payments: projection.includePayments ? payments : [], itemCount: 2, items: [], changes: [],
   }] : [];
 }
 
@@ -81,7 +81,7 @@ describe("delivery shift accounting", () => {
     // Arrange
     const base = {
       deliveryReference: "APP-42", orderName: null, ticketNumber: 1,
-      createdAt: LATER, isPending: false, isVoided: false, canModify: false, itemCount: 1, items: [],
+      createdAt: LATER, isPending: false, isVoided: false, canModify: false, itemCount: 1, items: [], changes: [],
     };
     const orders: ShiftReportOrder[] = [
       { ...base, orderId: "u", channel: "uber", total: 9000, payments: [{ method: "cash", amount: 4000, cashReceived: 4000 }, { method: "platform", amount: 5000, cashReceived: null }] },

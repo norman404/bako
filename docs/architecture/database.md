@@ -64,7 +64,7 @@ The tables, all declared with `sqliteTable(...)`:
 `categoryModifierGroups`, `productModifierGroups`, `orderItemModifiers`,
 `shifts`, `orders`, `payments`, `cashMovements`, `orderItems`, `printers`,
 `systemSettings`, `featureFlags`, `productComponents`, `promotions`, `promotionTargets`,
-`orderPromotions`.
+`orderPromotions`, `orderChanges`.
 
 Delivery orders use `orders.channel`, `delivery_reference`, `confirmed_at`, and
 `financial_shift_id`. `shift_id` preserves the creation shift; money belongs to the

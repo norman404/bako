@@ -9,7 +9,8 @@ import type {
   UpdateCashMovementInput,
 } from "./shift";
 import type { ShiftPersistenceError } from "./errors";
-import type { OrderDetail, UpdateOrderInput } from "./order-management";
+import type { ReopenGuard } from "./order-change-repository";
+import type { OrderDetail, ReopenableSale, UpdateOrderInput } from "./order-management";
 
 export interface ShiftRepository {
   openShift(openingCash: number): ResultAsync<Shift, ShiftPersistenceError>;
@@ -28,6 +29,13 @@ export interface ShiftRepository {
   updateOrder(
     orderId: string,
     input: UpdateOrderInput,
+  ): ResultAsync<OrderDetail, ShiftPersistenceError>;
+
+  listReopenableSales(): ResultAsync<ReopenableSale[], ShiftPersistenceError>;
+  reopenOrder(
+    orderId: string,
+    input: UpdateOrderInput,
+    guard: ReopenGuard,
   ): ResultAsync<OrderDetail, ShiftPersistenceError>;
 
   addCashMovement(

@@ -48,7 +48,13 @@ import {
   type CartPricing,
 } from "@/modules/order";
 import { usePromotions } from "@/modules/promotions";
-import { useActiveShift } from "@/modules/shift-reports";
+import {
+  ReopenedCart,
+  reprintOrder,
+  useActiveShift,
+  useReopenedOrderStore,
+  type OrderDetail,
+} from "@/modules/shift-reports";
 import { useFeatureFlagsStore } from "@/modules/feature-flags";
 import { POS_CATEGORY_FILTER, usePosStore } from "@/modules/pos";
 
@@ -168,6 +174,7 @@ export function PosWorkspace({ onOpenAdmin, onOpenSettings }: PosWorkspaceProps)
     ? (productModifierGroups[customizationProduct.id] ?? [])
     : [];
 
+  const reopenedOrder = useReopenedOrderStore((state) => state.order);
   const createOrderMutation = useCreateOrder();
   const checkoutInFlight = useRef(false);
   const [isProcessingCheckout, setIsProcessingCheckout] = useState(false);
@@ -287,7 +294,7 @@ export function PosWorkspace({ onOpenAdmin, onOpenSettings }: PosWorkspaceProps)
   };
 
   const printKitchenCommands = async (
-    createdOrder: CheckoutOrder,
+    createdOrder: Pick<CheckoutOrder, "channel" | "deliveryReference" | "orderName" | "ticketNumber">,
     cartItems: CartItem[],
   ) => {
     try {
@@ -337,6 +344,11 @@ export function PosWorkspace({ onOpenAdmin, onOpenSettings }: PosWorkspaceProps)
       checkoutInFlight.current = false;
       setIsProcessingCheckout(false);
     }
+  };
+
+  const printUpdatedReceipt = async (order: OrderDetail) => {
+    const printResult = await reprintOrder(order, defaultReceiptPrinter, getReceiptLabels(t), i18n.language);
+    printResult.mapErr((printError) => toast.error(t("toast.printError"), { description: printError.message }));
   };
 
   const categoryNavProps = {
@@ -425,24 +437,37 @@ export function PosWorkspace({ onOpenAdmin, onOpenSettings }: PosWorkspaceProps)
         </div>
       </main>
 
-      <Cart
-        items={synchronizedCartItems}
-        pricing={cartPricing}
-        activeLineId={activeLineId}
-        orderName={orderName}
-        channel={channel}
-        deliveryReference={deliveryReference}
-        isSubmitting={isProcessingCheckout}
-        onChannelChange={setChannel}
-        onDeliveryReferenceChange={setDeliveryReference}
-        onOrderNameChange={setOrderName}
-        onToggleLine={toggleLine}
-        onIncreaseQuantity={handleIncreaseQuantity}
-        onDecreaseQuantity={handleDecreaseQuantity}
-        onRemoveItem={handleRemoveItem}
-        onClearCart={handleClearCart}
-        onCheckout={openCheckout}
-      />
+      {reopenedOrder ? (
+        <ReopenedCart
+          order={reopenedOrder}
+          items={synchronizedCartItems}
+          promotions={promotions}
+          promotionsEnabled={promotionsEnabled}
+          onSaved={(savedOrder, addedItems) => {
+            if (receiptPrintingEnabled) void printUpdatedReceipt(savedOrder);
+            if (comandasEnabled && addedItems.length > 0) void printKitchenCommands(savedOrder, addedItems);
+          }}
+        />
+      ) : (
+        <Cart
+          items={synchronizedCartItems}
+          pricing={cartPricing}
+          activeLineId={activeLineId}
+          orderName={orderName}
+          channel={channel}
+          deliveryReference={deliveryReference}
+          isSubmitting={isProcessingCheckout}
+          onChannelChange={setChannel}
+          onDeliveryReferenceChange={setDeliveryReference}
+          onOrderNameChange={setOrderName}
+          onToggleLine={toggleLine}
+          onIncreaseQuantity={handleIncreaseQuantity}
+          onDecreaseQuantity={handleDecreaseQuantity}
+          onRemoveItem={handleRemoveItem}
+          onClearCart={handleClearCart}
+          onCheckout={openCheckout}
+        />
+      )}
 
       {isCheckoutOpen ? (
         <CheckoutModal

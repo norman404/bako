@@ -115,7 +115,11 @@
     "deliveryAlreadyConfirmed": "This delivery was already confirmed. No additional collection was recorded.",
     "invalidDeliveryAmount": "The final amount is invalid.",
     "deliveryEditNotAllowed": "Confirm deliveries from Pending deliveries; they cannot be edited as local sales.",
-    "closedShift": "This shift is already closed. Its collection cannot be changed."
+    "closedShift": "This shift is already closed. Its collection cannot be changed.",
+    "emptyOrder": "The order needs at least one product.",
+    "saleNotReopenable": "This sale can no longer be reopened: its shift is closed or it is not from today.",
+    "orderChangedElsewhere": "The order changed while you had it open. Discard your changes and open it again.",
+    "changeReasonRequired": "Enter the reason for the refund."
   },
   "platformTotal": "Paid in app",
   "salesByChannel": "Sales by source",
@@ -158,5 +162,39 @@
   "showAllSales": "Show all",
   "mixedPayment": "Mixed",
   "reprintShort": "Reprint",
-  "reprintOrderShort": "Receipt"
+  "reprintOrderShort": "Receipt",
+  "reopen": {
+    "button": "Sales",
+    "searchLabel": "Search sales",
+    "searchPlaceholder": "Number or name",
+    "empty": "No sales to reopen",
+    "noMatches": "No results",
+    "loadFailed": "Could not load the sales.",
+    "confirm": "Reopen",
+    "title": "Order #{{ticketNumber}}",
+    "discard": "Discard changes",
+    "paid": "Already paid",
+    "new": "New",
+    "removed": "Removed",
+    "restoreItem": "Put back {{productName}}",
+    "emptyOrder": "Keep at least one product",
+    "toCharge": "To charge",
+    "toRefund": "To refund",
+    "charge": "Charge",
+    "refund": "Refund",
+    "terminal": "Charge on the terminal",
+    "refundCash": "Refund in cash",
+    "refundCard": "Refund to the card",
+    "reasonPlaceholder": "Ordered one too many"
+  },
+  "history": {
+    "title": "History",
+    "modified": "Modified",
+    "sale": "Sale",
+    "added_one": "Added {{count}} {{name}}",
+    "added_other": "Added {{count}} {{name}}",
+    "removed_one": "Removed {{count}} {{name}}",
+    "removed_other": "Removed {{count}} {{name}}",
+    "paymentChanged": "Payment method changed"
+  }
 }

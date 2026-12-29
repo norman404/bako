@@ -762,6 +762,7 @@ const SHIPPED_MIGRATIONS: &[&str] = &[
     include_str!("../migrations/0033_payments_platform.sql"),
     include_str!("../migrations/0034_promotions.sql"),
     include_str!("../migrations/0035_modifier_repeat.sql"),
+    include_str!("../migrations/0036_order_changes.sql"),
 ];
 
 #[cfg(test)]
@@ -1137,6 +1138,43 @@ mod modifier_repeat_migration {
             // Assert
             assert_eq!((allow_repeat, max_repeat), (0, 3));
             assert!(rejected.is_err());
+        });
+    }
+}
+
+#[cfg(test)]
+mod order_changes_migration {
+    use super::SHIPPED_MIGRATIONS;
+    use sqlx::{Connection, Executor, SqliteConnection};
+
+    // CASE: An installation with sales upgrades to the version that records order changes.
+    // VALIDATES: The sale starts with an empty history and SQLite rejects a change of an unknown sale.
+    #[test]
+    fn should_start_existing_sales_without_changes_when_migration_runs() {
+        tauri::async_runtime::block_on(async {
+            // Arrange
+            let mut db = SqliteConnection::connect("sqlite::memory:").await.unwrap();
+            db.execute("PRAGMA foreign_keys = ON;").await.unwrap();
+            let (order_changes, previous) = SHIPPED_MIGRATIONS.split_last().unwrap();
+            for sql in previous {
+                db.execute(*sql).await.unwrap();
+            }
+            db.execute("INSERT INTO orders (id, ticket_number, total, created_at) VALUES ('sale', 1, 13500, 1)")
+                .await
+                .unwrap();
+            // Act
+            db.execute(*order_changes).await.unwrap();
+            let changes: i64 = sqlx::query_scalar("SELECT count(*) FROM order_changes WHERE order_id = 'sale'")
+                .fetch_one(&mut db)
+                .await
+                .unwrap();
+            let orphan = db
+                .execute("INSERT INTO order_changes (id, order_id, added_items, removed_items, total_before, total_after, cash_change, card_change, created_at)
+                    VALUES ('c', 'missing', '[]', '[]', 0, 0, 0, 0, 1)")
+                .await;
+            // Assert
+            assert_eq!(changes, 0);
+            assert!(orphan.is_err());
         });
     }
 }
