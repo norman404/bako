@@ -1,5 +1,7 @@
 import type { OrderChannel } from "@/modules/order";
 
+import type { OrderChange } from "./order-changes";
+
 export type ShiftStatus = "active" | "closed";
 
 export type CashMovementType = "income" | "expense";
@@ -85,6 +87,7 @@ export interface ShiftReportOrder {
   payments: ShiftReportPayment[];
   itemCount: number;
   items: ShiftReportOrderItem[];
+  changes: OrderChange[];
   isVoided: boolean;
 }
 

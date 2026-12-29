@@ -25,7 +25,7 @@ Cada venta guarda una fila en `order_promotions` por promoción aplicada, con el
 
 ## Editar una venta con promociones
 
-El editor de ventas vuelve a calcular las promociones con **las reglas congeladas en esa venta**, no con la configuración actual, y toma la hora de la venta como hora de cada unidad. Si al quitar productos una promoción deja de aplicar, su descuento y su evidencia desaparecen. Un compuesto conserva su ahorro por unidad. La evidencia se reescribe en la misma transacción que las líneas y los pagos.
+El editor de ventas vuelve a calcular las promociones con **las reglas congeladas en esa venta**, no con la configuración actual ni con la hora. Una promoción que conserva todas sus unidades no se recalcula. Los productos nuevos de una venta reabierta usan las promociones vigentes: ver [`reopened-sales.md`](reopened-sales.md). Si al quitar productos una promoción deja de aplicar, su descuento y su evidencia desaparecen. Un compuesto conserva su ahorro por unidad. La evidencia se reescribe en la misma transacción que las líneas y los pagos.
 
 ## Persistencia
 

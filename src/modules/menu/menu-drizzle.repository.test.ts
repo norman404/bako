@@ -1,9 +1,9 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import { menuDrizzleRepository } from "./menu-drizzle.repository";
-import { failNextStatementMatching, openMigratedDatabase, runSql, selectRows } from "./sqlite-test-harness";
+import { failNextStatementMatching, openMigratedDatabase, runSql, selectRows } from "@/db/sqlite-test-harness";
 
-vi.mock("@tauri-apps/api/core", async () => (await import("./sqlite-test-harness")).tauriCoreMock);
+vi.mock("@tauri-apps/api/core", async () => (await import("@/db/sqlite-test-harness")).tauriCoreMock);
 
 const NIGHT_MENU_ID = "night";
 

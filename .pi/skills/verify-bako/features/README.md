@@ -42,19 +42,20 @@ Read the index, then open the recipe for the changed user path. These journeys d
 13. [Shifts](./shifts.md): required shift, opening, closing and difference.
 14. [Cash movements](./cash-movements.md): money in and out without a sale.
 15. [Edit and void a sale](./sale-corrections.md): correct or cancel a saved order.
-16. [Administration and sales statistics](./administration.md): empty and real totals by period.
+16. [Reopen a paid sale](./reopen-sale.md): add, return or swap products, collect the difference, and read the history.
+17. [Administration and sales statistics](./administration.md): empty and real totals by period.
 
 ### Printing
 
-17. [Printing a sale](./printing.md): printers, test page, ticket and comanda.
-18. [Reprints](./reprints.md): ticket, comanda and shift report.
+18. [Printing a sale](./printing.md): printers, test page, ticket and comanda.
+19. [Reprints](./reprints.md): ticket, comanda and shift report.
 
 ### Settings
 
-19. [Settings window and updates](./settings.md): both entry points, database path, canceled save, and update check.
-20. [Optional features](./features.md): turn areas on and off.
-21. [Language, currency and list order](./regional.md): translate Bako and change the currency.
-22. [Export and restore](./backup.md): save a copy and replace the data with it.
+20. [Settings window and updates](./settings.md): both entry points, database path, canceled save, and update check.
+21. [Optional features](./features.md): turn areas on and off.
+22. [Language, currency and list order](./regional.md): translate Bako and change the currency.
+23. [Export and restore](./backup.md): save a copy and replace the data with it.
 
 ## Not verified here
 

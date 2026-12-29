@@ -28,7 +28,22 @@ interface OrderStore {
   removeItem: (lineId: string) => void;
   toggleLine: (lineId: string) => void;
   clearOrder: () => void;
+  parkOrder: () => ParkedOrder;
+  restoreOrder: (order: ParkedOrder) => void;
 }
+
+export type ParkedOrder = Pick<
+  OrderStore,
+  "currentOrder" | "activeLineId" | "orderName" | "channel" | "deliveryReference"
+>;
+
+const EMPTY_ORDER: ParkedOrder = {
+  currentOrder: [],
+  activeLineId: null,
+  orderName: "",
+  channel: ORDER_CHANNEL.LOCAL,
+  deliveryReference: "",
+};
 
 type CartState = Pick<OrderStore, "currentOrder" | "activeLineId">;
 
@@ -45,12 +60,8 @@ function withRemovedUnits(next: CartItem[], lineId: string): CartState {
   return { currentOrder: next, activeLineId: next.some((item) => item.lineId === lineId) ? lineId : null };
 }
 
-const useOrderStore = create<OrderStore>((set) => ({
-  currentOrder: [],
-  activeLineId: null,
-  orderName: "",
-  channel: ORDER_CHANNEL.LOCAL,
-  deliveryReference: "",
+const useOrderStore = create<OrderStore>((set, get) => ({
+  ...EMPTY_ORDER,
   setChannel: (channel) => set({ channel, deliveryReference: "" }),
   setDeliveryReference: (deliveryReference) => set({ deliveryReference }),
 
@@ -86,7 +97,15 @@ const useOrderStore = create<OrderStore>((set) => ({
   toggleLine: (lineId) =>
     set((state) => ({ activeLineId: state.activeLineId === lineId ? null : lineId })),
 
-  clearOrder: () => set({ currentOrder: [], activeLineId: null, orderName: "", channel: ORDER_CHANNEL.LOCAL, deliveryReference: "" }),
+  clearOrder: () => set(EMPTY_ORDER),
+
+  parkOrder: () => {
+    const { currentOrder, activeLineId, orderName, channel, deliveryReference } = get();
+    set(EMPTY_ORDER);
+    return { currentOrder, activeLineId, orderName, channel, deliveryReference };
+  },
+
+  restoreOrder: (order) => set(order),
 }));
 
 export { useOrderStore };

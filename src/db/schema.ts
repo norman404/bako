@@ -1,5 +1,11 @@
 import { type AnySQLiteColumn, index, integer, primaryKey, sqliteTable, text, uniqueIndex } from "drizzle-orm/sqlite-core";
 
+export interface OrderChangeItemRow {
+  name: string;
+  quantity: number;
+  modifiers: string[];
+}
+
 export const menus = sqliteTable("menus", {
   id: text("id").primaryKey(),
   name: text("name").notNull(),
@@ -324,6 +330,25 @@ export const orderPromotions = sqliteTable(
   ],
 );
 
+export const orderChanges = sqliteTable(
+  "order_changes",
+  {
+    id: text("id").primaryKey(),
+    orderId: text("order_id")
+      .notNull()
+      .references(() => orders.id, { onDelete: "cascade" }),
+    addedItems: text("added_items", { mode: "json" }).$type<OrderChangeItemRow[]>().notNull(),
+    removedItems: text("removed_items", { mode: "json" }).$type<OrderChangeItemRow[]>().notNull(),
+    totalBefore: integer("total_before").notNull(),
+    totalAfter: integer("total_after").notNull(),
+    cashChange: integer("cash_change").notNull(),
+    cardChange: integer("card_change").notNull(),
+    reason: text("reason"),
+    createdAt: integer("created_at", { mode: "timestamp_ms" }).notNull(),
+  },
+  (table) => [index("idx_order_changes_order_id").on(table.orderId)],
+);
+
 export const printers = sqliteTable(
   "printers",
   {
@@ -377,6 +402,7 @@ export type PromotionRow = typeof promotions.$inferSelect;
 export type PromotionTargetRow = typeof promotionTargets.$inferSelect;
 export type ProductComponentRow = typeof productComponents.$inferSelect;
 export type OrderPromotionRow = typeof orderPromotions.$inferSelect;
+export type OrderChangeRow = typeof orderChanges.$inferSelect;
 
 export type OrderInsert = typeof orders.$inferInsert;
 export type PaymentInsert = typeof payments.$inferInsert;

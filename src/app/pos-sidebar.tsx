@@ -5,7 +5,7 @@ import { useTranslation } from "react-i18next";
 import { NavItem } from "@/components/ui/NavItem";
 import { IS_MAC } from "@/lib/platform";
 import { cn } from "@/lib/utils";
-import { CashMovementsButton, DeliveryPendingButton, ShiftButton } from "@/modules/shift-reports";
+import { CashMovementsButton, DeliveryPendingButton, SalesButton, ShiftButton } from "@/modules/shift-reports";
 
 interface PosSidebarProps {
   children?: ReactNode;
@@ -28,6 +28,7 @@ export function PosSidebar({ children, shiftManagementEnabled, onOpenAdmin, onOp
             <CashMovementsButton />
           </>
         ) : null}
+        <SalesButton />
         <DeliveryPendingButton />
         <NavItem icon={LayoutDashboard} label={t("sidebar.administration")} onClick={onOpenAdmin} />
         <NavItem icon={Settings} label={t("sidebar.settings")} onClick={onOpenSettings} />

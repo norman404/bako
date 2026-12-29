@@ -27,6 +27,7 @@ function sale(changes: Partial<ShiftReportOrder>): ShiftReportOrder {
     payments: [],
     itemCount: 1,
     items: [],
+    changes: [],
     isVoided: false,
     ...changes,
   };

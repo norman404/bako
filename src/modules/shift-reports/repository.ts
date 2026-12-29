@@ -16,10 +16,10 @@ import {
   type PaymentRow,
   type ShiftRow,
 } from "@/db/schema";
-import { validatePromotionEvidence } from "@/modules/checkout";
 import { isOrderChannel, ORDER_CHANNEL } from "@/modules/order";
 import { projectShiftOrder, summarizeShiftOrders } from "./shift-accounting";
 import { ShiftPersistenceError } from "./errors";
+import { findOrderChanges, listReopenableSales, loadOrderChanges, saveOrderChange, type ReopenGuard } from "./order-change-repository";
 import { aggregateCategorySales } from "./lib/category-sales";
 import { aggregatePromotions } from "./lib/promotion-summary";
 import type { ShiftRepository } from "./ports";
@@ -39,8 +39,8 @@ import type {
   OrderDetailItem,
   OrderDetailItemModifier,
   OrderDetailPayment,
+  ReopenableSale,
   UpdateOrderInput,
-  UpdateOrderPaymentInput,
 } from "./order-management";
 
 function wrapDbError(context: string) {
@@ -102,58 +102,6 @@ function groupPaymentsByOrder(rows: PaymentRow[]): Map<string, PaymentRow[]> {
   }, new Map<string, PaymentRow[]>());
 }
 
-function validateUpdatePayments(
-  paymentInputs: UpdateOrderPaymentInput[],
-  total: number,
-): ShiftPersistenceError | null {
-  if (paymentInputs.length === 0) {
-    return new ShiftPersistenceError("invalidOrderPayment");
-  }
-
-  const methods = new Set<string>();
-  let appliedTotal = 0;
-
-  for (const payment of paymentInputs) {
-    const method = payment.method.trim().toLowerCase();
-    if (method !== "cash" && method !== "card") {
-      return new ShiftPersistenceError("invalidOrderPayment");
-    }
-
-    if (methods.has(method)) {
-      return new ShiftPersistenceError("invalidOrderPayment");
-    }
-    methods.add(method);
-
-    if (!Number.isInteger(payment.amount) || payment.amount < 0) {
-      return new ShiftPersistenceError("invalidOrderPayment");
-    }
-
-    if (paymentInputs.length > 1 && payment.amount === 0) {
-      return new ShiftPersistenceError("invalidOrderPayment");
-    }
-
-    if (method === "cash") {
-      if (
-        payment.cashReceived === null ||
-        !Number.isInteger(payment.cashReceived) ||
-        payment.cashReceived < payment.amount
-      ) {
-        return new ShiftPersistenceError("invalidOrderPayment");
-      }
-
-      if (paymentInputs.length > 1 && payment.cashReceived !== payment.amount) {
-        return new ShiftPersistenceError("invalidOrderPayment");
-      }
-    } else if (payment.cashReceived !== null) {
-      return new ShiftPersistenceError("invalidOrderPayment");
-    }
-
-    appliedTotal += payment.amount;
-  }
-
-  return appliedTotal === total ? null : new ShiftPersistenceError("invalidOrderPayment");
-}
-
 async function queryOrderDetail(orderId: string): Promise<OrderDetail> {
   const orderRows = await db
     .select({
@@ -194,6 +142,7 @@ async function queryOrderDetail(orderId: string): Promise<OrderDetail> {
       discountAmount: orderItems.discountAmount,
       orderPromotionId: orderItems.orderPromotionId,
       parentOrderItemId: orderItems.parentOrderItemId,
+      createdAt: orderItems.createdAt,
     })
     .from(orderItems)
     .leftJoin(products, eq(products.id, orderItems.productId))
@@ -258,6 +207,7 @@ async function queryOrderDetail(orderId: string): Promise<OrderDetail> {
         categoryId: child.categoryId ?? null,
         quantity: child.quantity,
       })),
+    createdAt: item.createdAt,
   }));
 
   if (!isOrderChannel(orderRow.channel)) throw new ShiftPersistenceError("deliveryRequired");
@@ -280,6 +230,7 @@ async function queryOrderDetail(orderId: string): Promise<OrderDetail> {
       ruleSnapshot: row.ruleSnapshot,
       discountAmount: row.discountAmount,
     })),
+    changes: await findOrderChanges(orderId),
     isVoided: orderRow.voidedAt !== null,
     voidedAt: orderRow.voidedAt ?? null,
   };
@@ -358,6 +309,8 @@ async function queryShiftReport(tx: DatabaseClient, shiftId: string, now: Date):
           .from(orderPromotions)
           .where(inArray(orderPromotions.orderId, orderIds));
 
+  const changesByOrder = await loadOrderChanges(tx, orderIds);
+
   const itemsByOrder = new Map<string, typeof itemRows>();
   for (const item of itemRows) {
     const list = itemsByOrder.get(item.orderId) ?? [];
@@ -398,6 +351,7 @@ async function queryShiftReport(tx: DatabaseClient, shiftId: string, now: Date):
         unitPrice: item.unitPrice,
         discountAmount: item.discountAmount,
       })),
+      changes: changesByOrder.get(orderRow.orderId) ?? [],
       isVoided,
     });
   }
@@ -575,135 +529,26 @@ export const shiftDrizzleRepository: ShiftRepository = {
     input: UpdateOrderInput,
   ): ResultAsync<OrderDetail, ShiftPersistenceError> {
     return ResultAsync.fromPromise(
-      (async () => {
-        const existing = await db
-          .select({ id: orders.id, channel: orders.channel, confirmedAt: orders.confirmedAt, financialShiftId: orders.financialShiftId, voidedAt: orders.voidedAt })
-          .from(orders)
-          .where(eq(orders.id, orderId))
-          .limit(1);
-
-        const order = existing[0];
-        if (!order) {
-          throw new ShiftPersistenceError("orderNotFound", { orderId });
-        }
-
-        if (order.voidedAt !== null) {
-          throw new ShiftPersistenceError("orderAlreadyVoided", { orderId });
-        }
-
-        if (order.channel !== ORDER_CHANNEL.LOCAL) throw new ShiftPersistenceError("deliveryEditNotAllowed");
-
-        const evidenceError = validatePromotionEvidence(input.items, input.promotions);
-        if (evidenceError) {
-          throw new ShiftPersistenceError("invalidOrderPromotion", { cause: evidenceError.code });
-        }
-
-        const newTotal = input.items.reduce(
-          (sum, item) => sum + item.unitPrice * item.quantity - item.discountAmount,
-          0,
-        );
-        const paymentError = validateUpdatePayments(input.payments, newTotal);
-        if (paymentError) {
-          throw paymentError;
-        }
-
-        const normalizedPayments = input.payments.map((payment) => ({
-          id: crypto.randomUUID(),
-          orderId,
-          method: payment.method.trim().toLowerCase(),
-          amount: payment.amount,
-          cashReceived: payment.cashReceived,
-          createdAt: new Date(),
-        }));
-
-        await withTransaction(async (tx) => {
-          const oldItems = await tx
-            .select({ id: orderItems.id })
-            .from(orderItems)
-            .where(eq(orderItems.orderId, orderId));
-
-          const oldItemIds = oldItems.map((r) => r.id);
-          if (oldItemIds.length > 0) {
-            await tx
-              .delete(orderItemModifiers)
-              .where(inArray(orderItemModifiers.orderItemId, oldItemIds));
-            await tx.delete(orderItems).where(inArray(orderItems.id, oldItemIds));
-          }
-          // The evidence is rewritten with the lines: an edited sale keeps exactly the
-          // promotions its remaining items justify.
-          await tx.delete(orderPromotions).where(eq(orderPromotions.orderId, orderId));
-
-          const now = new Date();
-          const promotionIdsByRef = new Map<string, string>();
-          for (const promotion of input.promotions) {
-            const id = crypto.randomUUID();
-            promotionIdsByRef.set(promotion.ref, id);
-            // eslint-disable-next-line no-await-in-loop -- sqlite proxy transaction is sequential
-            await tx.insert(orderPromotions).values({
-              id,
-              orderId,
-              promotionId: promotion.promotionId,
-              kind: promotion.kind,
-              nameSnapshot: promotion.name,
-              ruleSnapshot: promotion.ruleSnapshot,
-              discountAmount: promotion.discountAmount,
-              createdAt: now,
-            });
-          }
-
-          for (const itemInput of input.items) {
-            const itemId = crypto.randomUUID();
-            // eslint-disable-next-line no-await-in-loop -- sqlite proxy transaction is sequential
-            await tx.insert(orderItems).values({
-              id: itemId,
-              orderId,
-              productId: itemInput.productId,
-              quantity: itemInput.quantity,
-              unitPrice: itemInput.unitPrice,
-              unitCost: itemInput.unitCost,
-              discountAmount: itemInput.discountAmount,
-              orderPromotionId: itemInput.promotionRef === null ? null : (promotionIdsByRef.get(itemInput.promotionRef) ?? null),
-              createdAt: now,
-            });
-
-            for (const child of itemInput.children) {
-              // eslint-disable-next-line no-await-in-loop -- sqlite proxy transaction is sequential
-              await tx.insert(orderItems).values({
-                id: crypto.randomUUID(),
-                orderId,
-                productId: child.productId,
-                quantity: child.quantity,
-                unitPrice: 0,
-                unitCost: 0,
-                parentOrderItemId: itemId,
-                createdAt: now,
-              });
-            }
-
-            for (const mod of itemInput.modifiers) {
-              // eslint-disable-next-line no-await-in-loop -- sqlite proxy transaction is sequential
-              await tx.insert(orderItemModifiers).values({
-                id: crypto.randomUUID(),
-                orderItemId: itemId,
-                groupId: mod.groupId,
-                groupName: mod.groupName,
-                optionId: mod.optionId,
-                optionName: mod.optionName ?? "",
-                priceDelta: mod.priceDelta,
-                textValue: mod.textValue,
-                createdAt: now,
-              });
-            }
-          }
-
-          await tx.delete(payments).where(eq(payments.orderId, orderId));
-          await tx.insert(payments).values(normalizedPayments);
-          await tx.update(orders).set({ total: newTotal }).where(eq(orders.id, orderId));
-        });
-
-        return queryOrderDetail(orderId);
-      })(),
+      saveOrderChange(orderId, input).then(() => queryOrderDetail(orderId)),
       wrapDbError("Failed to update order"),
+    );
+  },
+
+  reopenOrder(
+    orderId: string,
+    input: UpdateOrderInput,
+    guard: ReopenGuard,
+  ): ResultAsync<OrderDetail, ShiftPersistenceError> {
+    return ResultAsync.fromPromise(
+      saveOrderChange(orderId, input, guard).then(() => queryOrderDetail(orderId)),
+      wrapDbError("Failed to save the reopened order"),
+    );
+  },
+
+  listReopenableSales(): ResultAsync<ReopenableSale[], ShiftPersistenceError> {
+    return ResultAsync.fromPromise(
+      listReopenableSales(new Date()),
+      wrapDbError("Failed to list reopenable sales"),
     );
   },
 

@@ -10,7 +10,7 @@ use tauri_plugin_sql::{Builder as SqlBuilder, Migration, MigrationKind};
 
 pub const DATABASE_FILENAME: &str = "bako.db";
 pub const DATABASE_URL: &str = "sqlite:bako.db";
-pub const CURRENT_MIGRATION_VERSION: i64 = 35;
+pub const CURRENT_MIGRATION_VERSION: i64 = 36;
 
 #[tauri::command]
 async fn open_settings_window(app: tauri::AppHandle) -> Result<(), String> {
@@ -252,9 +252,15 @@ pub fn run() {
             kind: MigrationKind::Up,
         },
         Migration {
-            version: CURRENT_MIGRATION_VERSION,
+            version: 35,
             description: "modifier_repeat",
             sql: include_str!("../migrations/0035_modifier_repeat.sql"),
+            kind: MigrationKind::Up,
+        },
+        Migration {
+            version: CURRENT_MIGRATION_VERSION,
+            description: "order_changes",
+            sql: include_str!("../migrations/0036_order_changes.sql"),
             kind: MigrationKind::Up,
         },
     ];

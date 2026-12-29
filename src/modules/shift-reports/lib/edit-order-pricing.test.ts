@@ -18,6 +18,7 @@ const LATTES: OrderDetailItem = {
   promotionName: "2x1 Latte",
   modifiers: [],
   children: [],
+  createdAt: new Date(2026, 8, 21, 12, 5),
 };
 
 const BUNDLE: OrderDetailItem = {
@@ -36,6 +37,7 @@ const BUNDLE: OrderDetailItem = {
     { productId: "latte", productName: "Latte", categoryId: "coffee", quantity: 2 },
     { productId: "bagel", productName: "Bagel", categoryId: "bakery", quantity: 4 },
   ],
+  createdAt: new Date(2026, 8, 21, 12, 5),
 };
 
 const ORDER: OrderDetail = {
@@ -74,6 +76,7 @@ const ORDER: OrderDetail = {
       discountAmount: 4_000,
     },
   ],
+  changes: [],
   isVoided: false,
   voidedAt: null,
 };
@@ -124,15 +127,13 @@ describe("priceEditedOrder", () => {
     expect(pricing.total).toBe(5_000);
   });
 
-  // CASE: A 2x1 sale had lattes with a $20 topping and one latte is removed then re-added in quantity.
+  // CASE: A 2x1 sale had four lattes with a $20 topping and two are removed.
   // VALIDATES: Re-pricing an edit discounts only the base price, so toppings stay charged.
   it("should keep charging toppings when re-pricing an edited sale", () => {
     // Arrange
     const withTopping: OrderDetailItem = {
       ...LATTES,
-      quantity: 2,
       unitPrice: 7_000,
-      discountAmount: 5_000,
       modifiers: [
         { groupId: "toppings", groupName: "Toppings", optionId: "extra", optionName: "Extra", textValue: null, priceDelta: 2_000 },
       ],
@@ -140,7 +141,7 @@ describe("priceEditedOrder", () => {
     const order: OrderDetail = { ...ORDER, items: [withTopping] };
 
     // Act
-    const pricing = priceEditedOrder(order, [withTopping]);
+    const pricing = priceEditedOrder(order, [{ ...withTopping, quantity: 2 }]);
 
     // Assert
     expect(pricing.items[0]).toMatchObject({ quantity: 2, unitPrice: 7_000, discountAmount: 5_000 });

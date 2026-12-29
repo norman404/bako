@@ -58,6 +58,7 @@ function createOrder(overrides: Partial<ShiftReportOrder> = {}): ShiftReportOrde
     payments: [{ method: "cash", amount: 50_000, cashReceived: 50_000 }],
     itemCount: 3,
     items: [],
+    changes: [],
     isVoided: false,
     ...overrides,
   };
