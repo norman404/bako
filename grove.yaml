@@ -3,3 +3,4 @@ project: Bako
 base: main
 commands:
   test: [bun, run, test]
+regenerable: [node_modules, dist, src-tauri/target, src-tauri/gen/schemas]
